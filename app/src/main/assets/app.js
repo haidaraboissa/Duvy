@@ -1,5 +1,6 @@
 const T = {
- ar:{id:"البريد الإلكتروني أو رقم الهاتف مع رمز البلد",have:"عندي حساب",nohave:"إنشاء حساب جديد",bad_id:"اكتب بريداً صحيحاً، أو رقماً يبدأ بـ + ورمز البلد",short:"كلمة السر 6 أحرف على الأقل",
+ ar:{nudges:"النكزات",nudge:"انكز",as_notify:"إشعار هادي",as_alert:"تنبيه (صوت واهتزاز)",sent:"وصلت النكزة 💗",wait:"النكزة الجاية بعد",min:"دقيقة",got:"نكزك",back_nudge:"رد النكزة",close:"إغلاق",seen:"شافها",unseen:"لسا ما شافها",from_me:"منك",
+  occ:"المناسبات",occ_title:"اسم المناسبة",occ_note:"ملاحظة أو تجهيزات (اختياري)",add:"إضافة",left:"باقي",ago:"مضى",today:"اليوم! 🎉",none:"ما في شي لسا",remove:"حذف",id:"البريد الإلكتروني أو رقم الهاتف مع رمز البلد",have:"عندي حساب",nohave:"إنشاء حساب جديد",bad_id:"اكتب بريداً صحيحاً، أو رقماً يبدأ بـ + ورمز البلد",short:"كلمة السر 6 أحرف على الأقل",
   wrong:"البيانات أو كلمة السر خاطئة",exists:"الحساب موجود، سجّل الدخول",closed:"التسجيل الجديد متوقف حالياً",
   chat:"المحادثة",settings:"الإعدادات",back:"رجوع",since:"مرتبطين من",days:"يوم",msgs:"رسالة",words:"كلمة",emojis:"إيموشن",
   reply:"رد",del_me:"حذف عندي",del_all:"حذف للجميع",cancel:"إلغاء",deleted:"🚫 رسالة محذوفة",sure_del:"متأكد من الحذف؟",photo:"📷 صورة",vid:"🎬 فيديو",aud:"🎤 صوت",
@@ -9,7 +10,8 @@ const T = {
   write:"اكتب رسالة",send:"إرسال",unpair:"فك الارتباط",confirm:"متأكد من فك الارتباط؟ ستختفي المحادثة عند الطرفين.",
   logout:"خروج",big:"الملف كبير، الحد 10 ميغا",bad:"نوع الملف غير مدعوم",mic:"تعذر استخدام الميكروفون",nokey:"المفتاح غير موجود. راجع خطوة SUPABASE_KEY وأعد البناء.",
   age:"التطبيق لعمر 18 سنة وما فوق",code_bad:"الكود خاطئ أو منتهي",net:"مشكلة بالاتصال، حاول مجدداً",confirm_email:"أوقف خيار Confirm email في Supabase"},
- en:{id:"Email, or phone number with country code",have:"I have an account",nohave:"Create a new account",bad_id:"Enter a valid email, or a number starting with + and country code",short:"Password needs at least 6 characters",
+ en:{nudges:"Nudges",nudge:"Nudge",as_notify:"Quiet notice",as_alert:"Alert (sound and vibration)",sent:"Nudge sent 💗",wait:"Next nudge in",min:"min",got:"nudged you",back_nudge:"Nudge back",close:"Close",seen:"Seen",unseen:"Not seen yet",from_me:"You",
+  occ:"Occasions",occ_title:"Occasion name",occ_note:"Note or preparations (optional)",add:"Add",left:"In",ago:"Passed",today:"Today! 🎉",none:"Nothing yet",remove:"Delete",id:"Email, or phone number with country code",have:"I have an account",nohave:"Create a new account",bad_id:"Enter a valid email, or a number starting with + and country code",short:"Password needs at least 6 characters",
   wrong:"Wrong details or password",exists:"Account exists, please log in",closed:"New sign-ups are closed",
   chat:"Chat",settings:"Settings",back:"Back",since:"Together since",days:"days",msgs:"messages",words:"words",emojis:"emojis",
   reply:"Reply",del_me:"Delete for me",del_all:"Delete for everyone",cancel:"Cancel",deleted:"🚫 Message deleted",sure_del:"Delete?",photo:"📷 Photo",vid:"🎬 Video",aud:"🎤 Audio",
@@ -39,6 +41,7 @@ let session = null, timer = null, me = null, couple = null;
 try { session = JSON.parse(localStorage.getItem("session")); } catch(e) {}
 
 function keep(s){
+  if (!s){ couple = null; const p = document.getElementById("pop"); if (p) p.remove(); }
   if (s) localStorage.setItem("hasAccount","1");
   session = s ? {access_token:s.access_token, refresh_token:s.refresh_token, uid:s.user.id} : null;
   localStorage.setItem("session", JSON.stringify(session));
@@ -79,6 +82,7 @@ function message(e){
   if (m.includes("Invalid login")) return t("wrong");
   if (m.includes("already registered")) return t("exists");
   if (m.includes("Signups not allowed")) return t("closed");
+  if (m.includes("TOO_SOON")) return t("wait") + " " + (m.split(":")[1]||15) + " " + t("min");
   if (m.includes("AGE")) return t("age");
   if (m.includes("CODE")) return t("code_bad");
   if (e instanceof TypeError) return t("net");
@@ -169,12 +173,16 @@ function showHome(){
     <div class="card"><div>${t("since")}</div><b id="since"></b><div id="days"></div></div>
     <div class="stats"><div><b id="s_m">…</b>${t("msgs")}</div><div><b id="s_w">…</b>${t("words")}</div><div><b id="s_e">…</b>${t("emojis")}</div></div>
     <button id="open">💬 ${t("chat")}</button>
+    <button class="alt" id="nud">👉❤️ ${t("nudges")}</button>
+    <button class="alt" id="occ">📅 ${t("occ")}</button>
     <button class="alt" id="set">⚙️ ${t("settings")}</button></div>`);
   const from = new Date(couple.since);
   $("since").textContent = from.toLocaleDateString(lang);
   $("days").textContent = Math.floor((Date.now()-from)/86400000) + " " + t("days");
   $("open").onclick = showChat;
   $("set").onclick = showSettings;
+  $("nud").onclick = showNudges;
+  $("occ").onclick = showOccasions;
   const el = $("s_m");
   rpc("couple_stats").then(r => {
     if (!el.isConnected) return;
@@ -379,6 +387,114 @@ function showChat(){
   });
 
   timer = setTimeout(poll, 0);
+}
+
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const when = d => new Date(d).toLocaleString(lang, {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+
+function showNudges(){
+  back = showHome;
+  screen(t("nudges"), `<div class="page">
+    <div class="poke">👉<span>❤️</span></div>
+    <select id="style"><option value="notify">${t("as_notify")}</option><option value="alert">${t("as_alert")}</option></select>
+    <button id="poke">${t("nudge")}</button><div id="note"></div><div id="items"></div></div>`, `<button id="back">${t("back")}</button>`);
+  $("back").onclick = showHome;
+  const items = $("items");
+  const load = async()=>{
+    const rows = await api("/rest/v1/nudges?select=*&couple_id=eq."+couple.id+"&order=id.desc&limit=20");
+    items.replaceChildren(...rows.map(n => {
+      const mine = n.sender===session.uid;
+      return el("div","row", (mine ? t("from_me") : couple.partner_name) + (n.reply_to ? " ↩️" : "") + " · " + when(n.created_at)
+        + (mine ? " · " + t(n.seen_at ? "seen" : "unseen") : ""));
+    }));
+  };
+  $("poke").onclick = e => run(e.target, async()=>{
+    await rpc("send_nudge", {p_style:$("style").value});
+    $("note").textContent = t("sent");
+    await load();
+  });
+  load().catch(fail);
+}
+
+function ring(){
+  if (navigator.vibrate) navigator.vibrate([400,150,400,150,400]);
+  try {
+    const a = new AudioContext(), o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = 880; g.gain.value = .2; o.connect(g); g.connect(a.destination);
+    o.start(); o.stop(a.currentTime + .7); o.onended = ()=>a.close();
+  } catch(e){}
+}
+
+// تعمل ما دام التطبيق مفتوحاً، على أي شاشة
+let checking = false;
+async function checkNudges(){
+  if (checking || !session || !couple || document.hidden || $("pop")) return;
+  checking = true;
+  try {
+    const rows = await api("/rest/v1/nudges?select=*&couple_id=eq."+couple.id+"&sender=neq."+session.uid+"&seen_at=is.null&order=id.desc&limit=1");
+    if (rows.length && couple && !$("pop")) popNudge(rows[0]);
+  } catch(e){}
+  checking = false;
+}
+function popNudge(n){
+  const pop = el("div"), card = el("div","card"), poke = el("div","poke");
+  pop.id = "pop";
+  poke.append("👉", el("span","","❤️"));
+  card.append(poke, el("b","",t("got")+" "+couple.partner_name));
+  const done = ()=>rpc("see_nudges").then(()=>pop.remove());
+  const problem = el("div","err");
+  const button = (label, cls, fn) => {
+    const b = el("button",cls,label);
+    b.onclick = ()=>{ b.disabled = true; fn().catch(e=>{ problem.textContent = message(e); b.disabled = false; }); };
+    card.append(b);
+  };
+  if (!n.reply_to) button(t("back_nudge"), "", ()=>rpc("send_nudge",{p_style:"notify", p_reply_to:n.id}).then(done));
+  button(t("close"), "alt", done);
+  card.append(problem); pop.append(card); document.body.append(pop);
+  if (n.style==="alert") ring();
+}
+setInterval(checkNudges, 5000);
+
+function showOccasions(){
+  back = showHome;
+  screen(t("occ"), `<div class="page">
+    <input id="o_title" maxlength="80" placeholder="${t("occ_title")}">
+    <input id="o_day" type="date">
+    <input id="o_note" maxlength="300" placeholder="${t("occ_note")}">
+    <button id="o_add">${t("add")}</button><div id="items"></div></div>`, `<button id="back">${t("back")}</button>`);
+  $("back").onclick = showHome;
+  const items = $("items");
+  const load = async()=>{
+    const rows = await api("/rest/v1/occasions?select=*&couple_id=eq."+couple.id+"&order=day.asc");
+    const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const left = o => Math.round((Date.parse(o.day) - today) / 86400000);
+    // القادمة أولاً ثم الماضية
+    rows.sort((x,y) => (left(x)<0) - (left(y)<0));
+    items.replaceChildren(...rows.map(o => {
+      const d = left(o), card = el("div","card item");
+      card.append(el("b","",o.title), el("div","",o.day),
+        el("div","count", d===0 ? t("today") : t(d>0?"left":"ago") + " " + Math.abs(d) + " " + t("days")));
+      if (o.note) card.append(el("div","",o.note));
+      const del = el("button","faded",t("remove"));
+      del.onclick = ()=>{ if (confirm(t("sure_del"))) run(del, async()=>{ await api("/rest/v1/occasions?id=eq."+o.id, {method:"DELETE"}); await load(); }); };
+      card.append(del);
+      return card;
+    }));
+    if (!rows.length) items.append(el("p","",t("none")));
+  };
+  $("o_add").onclick = e => run(e.target, async()=>{
+    const title = $("o_title").value.trim(), day = $("o_day").value;
+    if (!title || !day) return;
+    await api("/rest/v1/occasions", {json:{couple_id:couple.id, title, day, note:$("o_note").value.trim()||null}, headers:{Prefer:"return=minimal"}});
+    $("o_title").value = $("o_note").value = $("o_day").value = "";
+    await load();
+  });
+  load().catch(fail);
 }
 
 async function route(){
