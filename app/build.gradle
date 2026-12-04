@@ -1,0 +1,21 @@
+plugins { id "com.android.application" }
+android {
+    namespace "com.duvy.app"
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.duvy.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "0.1"
+    }
+    // مفتاح توقيع للتجربة فقط، ليس للنشر
+    signingConfigs {
+        debug {
+            storeFile file("test.keystore")
+            storePassword "duvytest"
+            keyAlias "duvy"
+            keyPassword "duvytest"
+        }
+    }
+}
