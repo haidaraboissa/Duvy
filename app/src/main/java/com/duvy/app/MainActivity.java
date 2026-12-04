@@ -129,6 +129,18 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        web.evaluateJavascript("window.setVisible && window.setVisible(true)", null);
+    }
+
+    @Override
+    protected void onStop() {
+        web.evaluateJavascript("window.setVisible && window.setVisible(false)", null);
+        super.onStop();
+    }
+
+    @Override
     public void onBackPressed() {
         web.evaluateJavascript("!!(window.goBack && window.goBack())", handled -> {
             if (!"true".equals(handled)) finish();

@@ -54,18 +54,48 @@ function showDraw(){
   screen(t("draw"), `<div class="page">
     <small>${t("draw_hint")}</small>
     <canvas id="pad" width="600" height="750"></canvas>
+    <div class="line"><button class="alt" id="d_kiss">${t("kiss")}</button><button class="alt" id="d_fog">${t("fog")}</button></div>
+    <small id="k_hint" hidden>${t("kiss_hint")}</small>
+    <div class="line"><button class="alt" id="d_photo">🖼️ ${t("photo_add")}</button><button class="alt" id="d_lip">👄 ${t("lip_photo")}</button></div>
+    <label>${t("opacity")}<input type="range" id="d_alpha" min="10" max="100" value="45"></label>
+    <input type="file" id="d_file" accept="image/*" hidden>
     <div class="colors" id="colors"></div>
     <div class="line"><button class="alt" id="d_er">${t("eraser")}</button><button class="alt" id="d_un">${t("undo")}</button><button class="alt" id="d_cl">${t("clear")}</button></div>
     <div class="line"><input id="d_word" maxlength="30" placeholder="${t("word")}"><button class="alt" id="d_put">${t("put")}</button></div>
     <div id="note"></div><button id="d_send">${t("send_draw")}</button></div>`, backButton());
   $("back").onclick = showHome;
   const pad = $("pad"), g = pad.getContext("2d"), history = [];
-  let color = "#e91e63", erasing = false, drawing = false, used = false;
+  let color = "#e91e63", erasing = false, drawing = false, used = false, kissing = false, blend = false;
   const white = ()=>{ g.fillStyle = "#fff"; g.fillRect(0,0,pad.width,pad.height); };
   const snap = ()=>{ history.push(g.getImageData(0,0,pad.width,pad.height)); if (history.length>15) history.shift(); };
   const at = e => { const r = pad.getBoundingClientRect(); return [(e.clientX-r.left)*pad.width/r.width, (e.clientY-r.top)*pad.height/r.height]; };
   white();
+  const setKiss = on => { kissing = on; $("d_kiss").classList.toggle("on", on); $("k_hint").hidden = !on; };
+  $("d_kiss").onclick = ()=>setKiss(!kissing);
+  $("d_fog").onclick = ()=>{ snap(); fog(g, pad.width, pad.height); used = true; setKiss(true); };
+  const pick = multiply => { blend = multiply; $("d_file").click(); };
+  $("d_photo").onclick = ()=>pick(false);
+  $("d_lip").onclick = ()=>pick(true);
+  $("d_file").onchange = ()=>run(null, async()=>{
+    const f = $("d_file").files[0]; $("d_file").value = "";
+    if (!f) return;
+    const img = await loadImage(f);
+    if (!pad.isConnected) return;
+    const k = Math.min(pad.width/img.width, pad.height/img.height), w = img.width*k, h = img.height*k;
+    snap(); g.save();
+    g.globalAlpha = Number($("d_alpha").value)/100;
+    // الدمج بالضرب يخفي الورقة البيضاء ويبقي أثر الشفاه
+    if (blend) g.globalCompositeOperation = "multiply";
+    g.drawImage(img, (pad.width-w)/2, (pad.height-h)/2, w, h);
+    g.restore(); used = true;
+  });
   pad.onpointerdown = e => {
+    if (kissing){
+      snap(); used = true;
+      const [x,y] = at(e), touch = Math.max(e.width||0, e.height||0);
+      lips(g, x, y, Math.min(300, Math.max(150, touch*4)));
+      return;
+    }
     pad.setPointerCapture(e.pointerId); snap(); drawing = used = true;
     g.strokeStyle = erasing ? "#fff" : color; g.lineWidth = erasing ? 40 : 9; g.lineCap = g.lineJoin = "round";
     const [x,y] = at(e); g.beginPath(); g.moveTo(x,y); g.lineTo(x+.1,y); g.stroke();
@@ -74,10 +104,10 @@ function showDraw(){
   pad.onpointerup = pad.onpointercancel = ()=>{ drawing = false; };
   ["#e91e63","#d50000","#ff9100","#ffd600","#00c853","#00b0ff","#304ffe","#aa00ff","#111111"].forEach(c => {
     const b = el("button","dot"); b.style.background = c;
-    b.onclick = ()=>{ color = c; erasing = false; $("d_er").classList.remove("on"); };
+    b.onclick = ()=>{ color = c; erasing = false; setKiss(false); $("d_er").classList.remove("on"); };
     $("colors").append(b);
   });
-  $("d_er").onclick = ()=>{ erasing = !erasing; $("d_er").classList.toggle("on", erasing); };
+  $("d_er").onclick = ()=>{ setKiss(false); erasing = !erasing; $("d_er").classList.toggle("on", erasing); };
   $("d_un").onclick = ()=>{ const last = history.pop(); if (last) g.putImageData(last,0,0); };
   $("d_cl").onclick = ()=>{ snap(); white(); used = false; };
   $("d_put").onclick = ()=>{
@@ -174,21 +204,37 @@ async function askPlay(kind, title, url){
   await rpc("ask_play", {p_kind:kind, p_title:title.slice(0,120) || t(kind), p_url:url});
   ping(); if ($("note")) $("note").textContent = t("asked");
 }
-function showMusic(){
-  back = showHome;
+function showMusic(from){
+  const leave = typeof from==="function" ? from : showHome;
+  back = leave;
   const countries = ["SY","LB","JO","EG","SA","AE","IQ","MA","DZ","TR","FR","DE","ES","BR","PT","US","GB","CN"];
   screen(t("music"), `<div class="page"><div id="note"></div>
     <div class="card"><b>🎵 ${t("song")}</b>
-      <input id="y_words" placeholder="${t("search")}"><a class="link" id="y_find">${t("yt_find")}</a>
-      <input id="y_link" dir="ltr" placeholder="${t("yt_paste")}"><button id="y_send">${t("yt_send")}</button></div>
+      <input id="y_words" placeholder="${t("song_find")}"><button id="y_search">${t("search")}</button><div id="songs"></div>
+      <details><summary>${t("link_alt")}</summary><input id="y_link" dir="ltr" placeholder="${t("yt_paste")}"><button id="y_send">${t("yt_send")}</button></details></div>
     <div class="card"><b>📻 ${t("radio")}</b>
       <select id="r_c"><option value="">${t("all_c")}</option></select>
       <input id="r_name" placeholder="${t("station")}"><button id="r_go">${t("search")}</button><div id="items"></div></div></div>`, backButton());
-  $("back").onclick = showHome;
+  $("back").onclick = leave;
   let names = null; try { names = new Intl.DisplayNames([lang], {type:"region"}); } catch(e){}
   countries.forEach(c => { const o = el("option","",names ? names.of(c) : c); o.value = c; $("r_c").append(o); });
-  const find = ()=>{ $("y_find").href = "https://m.youtube.com/results?search_query=" + encodeURIComponent($("y_words").value); };
-  $("y_words").oninput = find; find();
+  $("y_search").onclick = e => run(e.target, async()=>{
+    const words = $("y_words").value.trim(), songs = $("songs");
+    if (!words) return;
+    songs.replaceChildren(el("p","","⏳"));
+    let found;
+    // رسالة الخطأ تظهر تحت زر البحث مباشرة
+    try { found = await findSongs(words); } catch(x){ songs.replaceChildren(el("p","err",message(x))); return; }
+    songs.replaceChildren(...found.map(s => {
+      const b = el("button","alt song"), img = el("img"), text = el("span");
+      img.src = s.img; text.append(el("b","",s.title), el("small","",s.by)); b.append(img, text);
+      // يبعت الطلب ويرجع للمحادثة ليسمعوها وهم يدردشون
+      b.onclick = ()=>run(b, async()=>{ await askPlay("song", s.title, s.id); showChat(); });
+      return b;
+    }));
+    if (!found.length) songs.append(el("p","",t("no_res")));
+  });
+  $("y_words").onkeydown = e => { if (e.key==="Enter") $("y_search").click(); };
   $("y_send").onclick = e => run(e.target, async()=>{
     const id = videoId($("y_link").value);
     if (!id) throw new Error(t("yt_bad"));

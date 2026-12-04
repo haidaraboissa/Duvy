@@ -95,6 +95,7 @@ function message(e){
   if (m.includes("TOO_SOON")) return t("wait") + " " + (m.split(":")[1]||15) + " " + t("min");
   if (m.includes("UPSET_LIMIT")) return t("up_limit");
   if (m.includes("DRAW_LIMIT")) return t("draw_limit");
+  if (m.includes("BAD_DATE")) return t("bad_date");
   if (m.includes("AGE")) return t("age");
   if (m.includes("CODE")) return t("code_bad");
   if (e instanceof TypeError) return t("net");
@@ -184,13 +185,17 @@ function showHome(){
   screen(couple.partner_name, `<div class="page">
     <div id="gift" class="featured"></div>
     <div id="upset"></div>
-    <div class="card"><div>${t("since")}</div><b id="since"></b><div id="days"></div></div>
+    <div id="temple"></div>
     <div class="stats"><div><b id="s_m">…</b>${t("msgs")}</div><div><b id="s_w">…</b>${t("words")}</div><div><b id="s_e">…</b>${t("emojis")}</div><div><b id="s_g">…</b>${t("gifts")}</div></div>
     <div class="grid" id="grid"></div>
     <div id="note"></div><div id="hint"></div></div>`);
+  heartHeader(); beatNow();
+  const shown = couple.since;
+  rpc("my_couple").then(c => { if (c && couple && c.id===couple.id && c.since!==shown && $("temple")){ couple = c; showHome(); } }).catch(()=>{});
+  $("temple").append(roman());
   const from = new Date(couple.since);
   $("since").textContent = from.toLocaleDateString(lang);
-  $("days").textContent = Math.floor((Date.now()-from)/86400000) + " " + t("days");
+  $("days").textContent = Math.max(0, Math.round((new Date().setHours(12,0,0,0) - new Date(from).setHours(12,0,0,0))/86400000)) + " " + t("days");
   const female = me.gender==="female";
   [["open","💬",t("chat"),showChat,"#ff6a88","#ff99ac"],
    ["nud","👉",t("nudges"),showNudges,"#f857a6","#ff5858"],
@@ -199,11 +204,12 @@ function showHome(){
    ["mus","🎧",t("music"),showMusic,"#4776e6","#8e54e9"],
    ["occ","📅",t("occ"),showOccasions,"#00c6ff","#0072ff"],
    ...(female ? [["mood","🌸",t("mood"),showMood,"#ee9ca7","#c471ed"]] : []),
-   ["loc","📍",t("loc_t"),()=>sendLocation($("loc")),"#56ab2f","#a8e063"],
+   ["loc",MAP_ICON,t("loc_t"),()=>sendLocation($("loc")),"#56ab2f","#a8e063"],
    ["ups","💔",t("upset"),showUpset,"#614385","#516395"],
    ["set","⚙️",t("settings"),showSettings,"#8e9eab","#b5c3ce"]
   ].forEach(([id, icon, label, go, c1, c2]) => {
-    const b = el("button","tile"), round = el("span","round",icon);
+    const b = el("button","tile"), round = el("span","round");
+    if (icon.startsWith("<svg")) round.innerHTML = icon; else round.textContent = icon;
     b.id = id; round.style.background = `linear-gradient(135deg,${c1},${c2})`;
     b.append(round, el("span","",label)); b.onclick = go; $("grid").append(b);
   });
@@ -237,6 +243,7 @@ function showSettings(){
     <button class="faded" id="unpair">${t("unpair")}</button></div>`, `<button id="back">${t("back")}</button>`);
   $("back").onclick = showHome;
   bindLogout();
+  extraSettings(document.querySelector(".page"));
   $("unpair").onclick = e => {
     if (confirm(t("confirm")) && confirm(t("confirm2"))) run(e.target, async()=>{ await rpc("unpair"); await route(); });
   };
@@ -250,12 +257,13 @@ function showChat(){
     <div id="list"></div>
     <div id="quote" hidden><span id="qtext"></span><button class="alt" id="q_x">✕</button></div>
     <footer>
-      <button class="alt" id="attach">📎</button><button class="alt" id="mic">🎤</button>
+      <button class="alt" id="attach">📎</button><button class="alt" id="mic">${whisper()}</button>
       <input type="text" id="text" maxlength="4000" placeholder="${t("write")}">
       <button id="send">${t("send")}</button>
       <input type="file" id="file" accept="image/*,video/*,audio/*" hidden>
-    </footer>`, `<button id="back">${t("back")}</button>`);
+    </footer>`, `<button id="tunes">🎵</button> <button id="back">${t("back")}</button>`);
   $("back").onclick = showHome;
+  $("tunes").onclick = ()=>showMusic(showChat);
   const list = $("list"), seen = new Set(), known = new Map(), picked = new Set(), hidden = new Set();
   let last = 0, busy = null, replyTo = null;
   const boxOf = id => list.querySelector(`[data-id="${id}"]`);
@@ -449,7 +457,7 @@ function showChat(){
     r.onstop = () => {
       rec = null; stream.getTracks().forEach(x=>x.stop());
       if (!list.isConnected) return;
-      $("mic").textContent = "🎤";
+      $("mic").innerHTML = whisper();
       const type = "audio/" + ((r.mimeType||"audio/webm").split("/")[1]);
       run($("mic"), ()=>sendFile(new Blob(chunks,{type}), type));
     };
