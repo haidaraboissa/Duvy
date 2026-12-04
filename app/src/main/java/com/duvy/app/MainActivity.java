@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.GeolocationPermissions;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -18,7 +19,9 @@ import java.io.IOException;
 
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.duvy";
-    private static final int PICK = 1, MIC = 2;
+    private static final int PICK = 1, MIC = 2, LOC = 3;
+    private GeolocationPermissions.Callback geoCallback;
+    private String geoOrigin;
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest micRequest;
@@ -32,6 +35,7 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setGeolocationEnabled(true);
         s.setAllowFileAccess(false);
         // لتشغيل صوت تنبيه النكزة دون لمس
         s.setMediaPlaybackRequiresUserGesture(false);
@@ -53,7 +57,16 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                return !HOST.equals(r.getUrl().getHost());
+                Uri u = r.getUrl();
+                if (HOST.equals(u.getHost())) return false;
+                // روابط الخريطة فقط تُفتح خارج التطبيق
+                if ("https".equals(u.getScheme()) && "maps.google.com".equals(u.getHost())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, u));
+                    } catch (Exception ignored) {
+                    }
+                }
+                return true;
             }
         });
 
@@ -73,6 +86,20 @@ public class MainActivity extends Activity {
                     return false;
                 }
                 return true;
+            }
+
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                if (!HOST.equals(Uri.parse(origin).getHost())) {
+                    cb.invoke(origin, false, false);
+                } else if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    cb.invoke(origin, true, false);
+                } else {
+                    geoCallback = cb;
+                    geoOrigin = origin;
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION}, LOC);
+                }
             }
 
             @Override
@@ -116,6 +143,12 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        if (code == LOC && geoCallback != null) {
+            boolean ok = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+            geoCallback.invoke(geoOrigin, ok, false);
+            geoCallback = null;
+            return;
+        }
         if (code != MIC || micRequest == null) return;
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
             micRequest.grant(micRequest.getResources());

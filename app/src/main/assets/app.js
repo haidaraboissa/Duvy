@@ -1,5 +1,10 @@
 const T = {
- ar:{nudges:"النكزات",nudge:"انكز",as_notify:"إشعار هادي",as_alert:"تنبيه (صوت واهتزاز)",sent:"وصلت النكزة 💗",wait:"النكزة الجاية بعد",min:"دقيقة",got:"نكزك",back_nudge:"رد النكزة",close:"إغلاق",seen:"شافها",unseen:"لسا ما شافها",from_me:"منك",
+ ar:{loc:"ابعت موقعي",loc_ask:"إرسال موقعك الحالي لشريكك مرة واحدة؟",loc_ok:"انبعت موقعك ✓",loc_fail:"تعذر تحديد الموقع. فعّل الـ GPS واسمح للتطبيق",map:"📍 افتح الموقع على الخريطة",
+  mood:"مزاجي",mood_p:"مزاجها",last:"أول يوم من آخر موعد",cyc:"كل كم يوم بيتكرر؟",len:"كم يوم بيستمر؟",share:"بتحبي حبيبك يشوف مؤشر مزاجك ليراعيكي؟ (بيشوف المؤشر بس، مو التواريخ)",
+  stop:"احذف بياناتي",saved:"انحفظ ✓",est:"مؤشر تقديري وتفاعلي. كل وحدة وإلها طبيعتها، وما بيصلح للحمل أو منعه أو لأي قرار طبي.",update:"حدّثي تاريخ آخر موعد ليرجع المؤشر",
+  p_rest:"أيام تعب",p_up:"طاقة عم ترجع",p_glow:"أيام حلوة",p_calm:"أيام هادية",p_soft:"أيام حساسة",
+  h_rest:"يمكن تكون تعبانة ومزعوجة هالأيام. تحمّلها ودلّلها، هي بتحبك.",h_up:"يمكن تكون طاقتها عم ترجع. وقت حلو لمشروع أو حديث سوا.",h_glow:"يمكن تكون مشتاقتلك. قلّلها كلمة حلوة 💗",h_calm:"أيام هادية غالباً. اسألها كيف يومها.",h_soft:"يمكن تكون حساسة أكتر من العادة. خليك لطيف وطوّل بالك.",
+  nudges:"النكزات",nudge:"انكز",as_notify:"إشعار هادي",as_alert:"تنبيه (صوت واهتزاز)",sent:"وصلت النكزة 💗",wait:"النكزة الجاية بعد",min:"دقيقة",got:"نكزك",back_nudge:"رد النكزة",close:"إغلاق",seen:"شافها",unseen:"لسا ما شافها",from_me:"منك",
   occ:"المناسبات",occ_title:"اسم المناسبة",occ_note:"ملاحظة أو تجهيزات (اختياري)",add:"إضافة",left:"باقي",ago:"مضى",today:"اليوم! 🎉",none:"ما في شي لسا",remove:"حذف",id:"البريد الإلكتروني أو رقم الهاتف مع رمز البلد",have:"عندي حساب",nohave:"إنشاء حساب جديد",bad_id:"اكتب بريداً صحيحاً، أو رقماً يبدأ بـ + ورمز البلد",short:"كلمة السر 6 أحرف على الأقل",
   wrong:"البيانات أو كلمة السر خاطئة",exists:"الحساب موجود، سجّل الدخول",closed:"التسجيل الجديد متوقف حالياً",
   chat:"المحادثة",settings:"الإعدادات",back:"رجوع",since:"مرتبطين من",days:"يوم",msgs:"رسالة",words:"كلمة",emojis:"إيموشن",
@@ -10,7 +15,12 @@ const T = {
   write:"اكتب رسالة",send:"إرسال",unpair:"فك الارتباط",confirm:"متأكد من فك الارتباط؟ ستختفي المحادثة عند الطرفين.",
   logout:"خروج",big:"الملف كبير، الحد 10 ميغا",bad:"نوع الملف غير مدعوم",mic:"تعذر استخدام الميكروفون",nokey:"المفتاح غير موجود. راجع خطوة SUPABASE_KEY وأعد البناء.",
   age:"التطبيق لعمر 18 سنة وما فوق",code_bad:"الكود خاطئ أو منتهي",net:"مشكلة بالاتصال، حاول مجدداً",confirm_email:"أوقف خيار Confirm email في Supabase"},
- en:{nudges:"Nudges",nudge:"Nudge",as_notify:"Quiet notice",as_alert:"Alert (sound and vibration)",sent:"Nudge sent 💗",wait:"Next nudge in",min:"min",got:"nudged you",back_nudge:"Nudge back",close:"Close",seen:"Seen",unseen:"Not seen yet",from_me:"You",
+ en:{loc:"Send my location",loc_ask:"Send your current location to your partner once?",loc_ok:"Location sent ✓",loc_fail:"Could not get location. Turn on GPS and allow the app",map:"📍 Open location on map",
+  mood:"My mood",mood_p:"Her mood",last:"First day of your last period",cyc:"Repeats every how many days?",len:"Lasts how many days?",share:"Let your partner see your mood indicator so he can be considerate? (Indicator only, no dates)",
+  stop:"Delete my data",saved:"Saved ✓",est:"An estimate for fun and care. Everyone is different. Not for pregnancy, contraception or medical decisions.",update:"Update your last date to restore the indicator",
+  p_rest:"Tired days",p_up:"Energy returning",p_glow:"Bright days",p_calm:"Calm days",p_soft:"Sensitive days",
+  h_rest:"She may be tired or uncomfortable. Be patient and spoil her.",h_up:"Her energy may be returning. A good time to plan something.",h_glow:"She may be missing you. Say something sweet 💗",h_calm:"Likely calm days. Ask about her day.",h_soft:"She may be more sensitive than usual. Be gentle.",
+  nudges:"Nudges",nudge:"Nudge",as_notify:"Quiet notice",as_alert:"Alert (sound and vibration)",sent:"Nudge sent 💗",wait:"Next nudge in",min:"min",got:"nudged you",back_nudge:"Nudge back",close:"Close",seen:"Seen",unseen:"Not seen yet",from_me:"You",
   occ:"Occasions",occ_title:"Occasion name",occ_note:"Note or preparations (optional)",add:"Add",left:"In",ago:"Passed",today:"Today! 🎉",none:"Nothing yet",remove:"Delete",id:"Email, or phone number with country code",have:"I have an account",nohave:"Create a new account",bad_id:"Enter a valid email, or a number starting with + and country code",short:"Password needs at least 6 characters",
   wrong:"Wrong details or password",exists:"Account exists, please log in",closed:"New sign-ups are closed",
   chat:"Chat",settings:"Settings",back:"Back",since:"Together since",days:"days",msgs:"messages",words:"words",emojis:"emojis",
@@ -175,6 +185,9 @@ function showHome(){
     <button id="open">💬 ${t("chat")}</button>
     <button class="alt" id="nud">👉❤️ ${t("nudges")}</button>
     <button class="alt" id="occ">📅 ${t("occ")}</button>
+    <button class="alt" id="mood" hidden></button>
+    <div id="hint"></div>
+    <button class="alt" id="loc">📍 ${t("loc")}</button><div id="note"></div>
     <button class="alt" id="set">⚙️ ${t("settings")}</button></div>`);
   const from = new Date(couple.since);
   $("since").textContent = from.toLocaleDateString(lang);
@@ -183,10 +196,23 @@ function showHome(){
   $("set").onclick = showSettings;
   $("nud").onclick = showNudges;
   $("occ").onclick = showOccasions;
-  const el = $("s_m");
+  $("loc").onclick = e => sendLocation($("loc"));
+  const moodButton = $("mood"), hint = $("hint");
+  if (me.gender==="female"){
+    moodButton.hidden = false; moodButton.textContent = "🌸 " + t("mood"); moodButton.onclick = showMood;
+  } else {
+    rpc("mood_phase", {p_today:todayIso(), p_partner:true}).then(phase => {
+      if (!hint.isConnected || !FACE[phase]) return;
+      const card = gauge(phase);
+      card.prepend(el("div","",t("mood_p")));
+      card.append(el("p","",t("h_"+phase)), el("small","",t("est")));
+      hint.append(card);
+    }).catch(()=>{});
+  }
+  const count = $("s_m");
   rpc("couple_stats").then(r => {
-    if (!el.isConnected) return;
-    el.textContent = r.messages; $("s_w").textContent = r.words; $("s_e").textContent = r.emojis;
+    if (!count.isConnected) return;
+    count.textContent = r.messages; $("s_w").textContent = r.words; $("s_e").textContent = r.emojis;
   }).catch(fail);
 }
 
@@ -219,7 +245,7 @@ function showChat(){
   const list = $("list"), seen = new Set(), known = new Map(), picked = new Set(), hidden = new Set();
   let last = 0, busy = null, replyTo = null;
   const boxOf = id => list.querySelector(`[data-id="${id}"]`);
-  const preview = m => !m ? "…" : m.deleted ? t("deleted") : m.kind==="text" ? m.body.slice(0,80) : t({image:"photo",video:"vid",audio:"aud"}[m.kind]);
+  const preview = m => !m ? "…" : m.deleted ? t("deleted") : m.kind==="text" ? (MAP.test(m.body) ? t("map") : m.body.slice(0,80)) : t({image:"photo",video:"vid",audio:"aud"}[m.kind]);
 
   function quoteText(box, m){
     const q = box.querySelector(".q");
@@ -267,6 +293,7 @@ function showChat(){
       for (const p of paths) await api("/storage/v1/object/media/"+p, {method:"DELETE"});
       await rpc("delete_messages", {p_ids:ids, p_everyone:everyone});
       ids.forEach(everyone ? markDeleted : remove);
+      if (everyone) ping();
       clear();
     });
   };
@@ -289,6 +316,11 @@ function showChat(){
     if (m.deleted){
       const c = document.createElement("div");
       c.className = "content gone"; c.textContent = t("deleted"); box.append(c);
+    } else if (m.kind==="text" && MAP.test(m.body)){
+      const c = el("a","content",t("map"));
+      c.href = m.body.match(MAP)[1];
+      c.onclick = e => { if (picked.size) e.preventDefault(); };
+      box.append(c);
     } else if (m.kind==="text"){
       const c = document.createElement("div");
       c.className = "content"; c.textContent = m.body; box.append(c);
@@ -304,43 +336,53 @@ function showChat(){
     time.className = "time";
     time.textContent = new Date(m.created_at).toLocaleTimeString(lang, {hour:"2-digit",minute:"2-digit"});
     box.append(time);
-    const after = [...list.children].find(c => Number(c.dataset.id) > m.id);
+    const after = [...list.children].find(c => Number(c.dataset.id) > m.id || c.classList.contains("pending"));
     list.insertBefore(box, after || null);
   }
 
   function load(){
     if (!busy) busy = (async()=>{
       const base = "/rest/v1/messages?select=*&couple_id=eq."+couple.id+"&hidden_by=not.cs.{"+session.uid+"}";
-      const rows = last
-        ? await api(base+"&id=gt."+Math.max(0,last-20)+"&order=id.asc&limit=200")
-        : (await api(base+"&order=id.desc&limit=100")).reverse();
+      const [rows, gone] = await Promise.all([
+        last ? api(base+"&id=gt."+Math.max(0,last-20)+"&order=id.asc&limit=200")
+             : api(base+"&order=id.desc&limit=100").then(r=>r.reverse()),
+        api("/rest/v1/messages?select=id,deleted,hidden_by&couple_id=eq."+couple.id+"&or=(deleted.is.true,hidden_by.cs.{"+session.uid+"})&order=id.desc&limit=1000")
+      ]);
       if (!list.isConnected) return;
       const bottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
-      const before = seen.size;
+      const first = !seen.size, before = seen.size;
       rows.forEach(draw);
-      const gone = await api("/rest/v1/messages?select=id,deleted,hidden_by&couple_id=eq."+couple.id+"&or=(deleted.is.true,hidden_by.cs.{"+session.uid+"})&order=id.desc&limit=1000");
-      if (!list.isConnected) return;
       gone.forEach(g => (g.hidden_by||[]).includes(session.uid) ? remove(g.id) : markDeleted(g.id));
-      if (seen.size>before && bottom) list.scrollTop = list.scrollHeight;
+      if (seen.size>before && (bottom || first)) list.scrollTop = list.scrollHeight;
     })().finally(()=>busy=null);
     return busy;
   }
 
+  let polls = 0;
   async function poll(){
     const mine = timer;
     try {
-      const c = await rpc("my_couple");
-      if (!list.isConnected) return;
-      if (!c) return route();
+      if (polls++ % 5 === 0){
+        const c = await rpc("my_couple");
+        if (!list.isConnected) return;
+        if (!c) return route();
+      }
       await load();
     } catch(e){ fail(e); }
     if (list.isConnected && timer===mine) timer = setTimeout(poll, 3000);
   }
+  // عند وصول إشعار: إن كانت قراءة جارية، نقرأ مرة أخرى بعدها
+  const refreshNow = async()=>{ if (busy) await busy.catch(()=>{}); if (list.isConnected) await load().catch(fail); };
+  onPing = ()=>{ if (list.isConnected) refreshNow(); };
 
   const post = async fields => {
     await api("/rest/v1/messages", {json:{couple_id:couple.id, sender:session.uid, ...fields}, headers:{Prefer:"return=minimal"}});
-    if (busy) await busy;
-    await load(); list.scrollTop = list.scrollHeight;
+    ping();
+  };
+  const settle = async pending => {
+    await refreshNow();
+    if (pending) pending.remove();
+    list.scrollTop = list.scrollHeight;
   };
 
   async function sendFile(blob, mime){
@@ -352,14 +394,29 @@ function showChat(){
     await api("/storage/v1/object/media/"+path, {method:"POST", body:blob, headers:{"Content-Type":mime.split(";")[0]}});
     await post({kind, media_path:path, reply_to:replyTo});
     setReply(null);
+    await settle();
   }
 
-  $("send").onclick = e => run(e.target, async()=>{
-    const body = $("text").value.trim();
+  // الرسالة تظهر فوراً بعلامة ⏳ ثم تُرسل بالترتيب
+  let queue = Promise.resolve();
+  $("send").onclick = () => {
+    const input = $("text"), body = input.value.trim();
     if (!body) return;
-    await post({kind:"text", body, reply_to:replyTo});
-    $("text").value = ""; setReply(null);
-  });
+    const reply_to = replyTo;
+    input.value = ""; setReply(null); input.focus();
+    $("err").textContent = "";
+    const pending = el("div","msg me pending", body);
+    pending.append(el("div","time","⏳"));
+    list.append(pending); list.scrollTop = list.scrollHeight;
+    queue = queue.then(async()=>{
+      try { await post({kind:"text", body, reply_to}); await settle(pending); }
+      catch(e){
+        pending.remove(); fail(e);
+        input.value = input.value ? body + " " + input.value : body;
+      }
+    });
+  };
+  $("text").onkeydown = e => { if (e.key==="Enter") $("send").onclick(); };
   $("attach").onclick = ()=>$("file").click();
   $("file").onchange = () => run($("attach"), async()=>{
     const f = $("file").files[0];
@@ -415,6 +472,7 @@ function showNudges(){
   };
   $("poke").onclick = e => run(e.target, async()=>{
     await rpc("send_nudge", {p_style:$("style").value});
+    ping();
     $("note").textContent = t("sent");
     await load();
   });
@@ -453,7 +511,7 @@ function popNudge(n){
     b.onclick = ()=>{ b.disabled = true; fn().catch(e=>{ problem.textContent = message(e); b.disabled = false; }); };
     card.append(b);
   };
-  if (!n.reply_to) button(t("back_nudge"), "", ()=>rpc("send_nudge",{p_style:"notify", p_reply_to:n.id}).then(done));
+  if (!n.reply_to) button(t("back_nudge"), "", ()=>rpc("send_nudge",{p_style:"notify", p_reply_to:n.id}).then(()=>{ ping(); return done(); }));
   button(t("close"), "alt", done);
   card.append(problem); pop.append(card); document.body.append(pop);
   if (n.style==="alert") ring();
@@ -495,6 +553,91 @@ function showOccasions(){
     await load();
   });
   load().catch(fail);
+}
+
+// قناة فورية: إشعار فارغ "في جديد" بدون أي محتوى، والقراءة تبقى من القاعدة المحمية
+let live = null, liveFor = null, onPing = null, beat = null;
+function connectLive(){
+  const id = session && couple ? couple.id : null;
+  if (liveFor === id && (!id || (live && live.readyState < 2))) return;
+  if (live) live.close();
+  clearInterval(beat); live = null; liveFor = id;
+  if (!id || !window.WebSocket) return;
+  try {
+    const ws = new WebSocket(CONFIG.url.replace(/^http/,"ws") + "/realtime/v1/websocket?vsn=1.0.0&apikey=" + encodeURIComponent(CONFIG.key));
+    live = ws;
+    const topic = "realtime:duvy-" + id;
+    let ref = 1;
+    const put = (tp, event, payload) => ws.readyState===1 && ws.send(JSON.stringify({topic:tp, event, payload, ref:String(ref++)}));
+    ws.onopen = () => {
+      put(topic, "phx_join", {config:{broadcast:{self:false}, presence:{key:""}, private:false}});
+      beat = setInterval(()=>put("phoenix","heartbeat",{}), 25000);
+    };
+    ws.onmessage = e => {
+      let d; try { d = JSON.parse(e.data); } catch(x){ return; }
+      if (d.topic===topic && d.event==="broadcast"){ if (onPing) onPing(); checkNudges(); }
+    };
+    ws.ping_partner = () => put(topic, "broadcast", {type:"broadcast", event:"ping", payload:{}});
+  } catch(e){ live = null; }
+}
+const ping = () => { if (live && live.ping_partner) live.ping_partner(); };
+setInterval(connectLive, 3000);
+
+// ---- الموقع: يُرسل مرة واحدة بطلب صاحبه ----
+const MAP = /^📍 (https:\/\/maps\.google\.com\/\?q=-?\d+\.\d+,-?\d+\.\d+)$/;
+function sendLocation(btn){
+  if (!confirm(t("loc_ask"))) return;
+  run(btn, async()=>{
+    const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, ()=>no(new Error(t("loc_fail"))), {enableHighAccuracy:true, timeout:30000}));
+    const body = "📍 https://maps.google.com/?q=" + pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
+    await api("/rest/v1/messages", {json:{couple_id:couple.id, sender:session.uid, kind:"text", body}, headers:{Prefer:"return=minimal"}});
+    ping();
+    if ($("note")) $("note").textContent = t("loc_ok");
+  });
+}
+
+// ---- مؤشر المزاج ----
+const FACE = {rest:["🥺",25], up:["🙂",65], glow:["🥰",95], calm:["😌",60], soft:["🌧️",35]};
+function gauge(phase){
+  const box = el("div","card"), bar = el("div","bar"), fill = el("i");
+  fill.style.width = FACE[phase][1] + "%"; bar.append(fill);
+  box.append(el("div","face",FACE[phase][0]), el("b","",t("p_"+phase)), bar);
+  return box;
+}
+const todayIso = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+
+function showMood(){
+  back = showHome;
+  screen(t("mood"), `<div class="page"><div id="now"></div>
+    <label>${t("last")}<input id="m_last" type="date"></label>
+    <label>${t("cyc")}<input id="m_cyc" type="number" inputmode="numeric" min="21" max="40" value="28"></label>
+    <label>${t("len")}<input id="m_len" type="number" inputmode="numeric" min="2" max="10" value="5"></label>
+    <label class="check"><input id="m_share" type="checkbox">${t("share")}</label>
+    <button id="m_save">${t("save")}</button><div id="note"></div>
+    <small>${t("est")}</small>
+    <button class="faded" id="m_del">${t("stop")}</button></div>`, `<button id="back">${t("back")}</button>`);
+  $("back").onclick = showHome;
+  $("m_last").max = todayIso();
+  const now = $("now");
+  const show = async()=>{
+    const phase = await rpc("mood_phase", {p_today:todayIso(), p_partner:false});
+    if (!now.isConnected) return;
+    now.replaceChildren(...(phase ? [phase==="old" ? el("p","",t("update")) : gauge(phase)] : []));
+  };
+  run($("m_save"), async()=>{
+    const rows = await api("/rest/v1/cycles?select=*&user_id=eq."+session.uid);
+    const c = rows[0];
+    if (c && now.isConnected){ $("m_last").value = c.last_start; $("m_cyc").value = c.cycle_len; $("m_len").value = c.period_len; $("m_share").checked = c.share; }
+    await show();
+  });
+  $("m_save").onclick = e => run(e.target, async()=>{
+    if (!$("m_last").value) return;
+    await rpc("save_cycle", {p_last:$("m_last").value, p_cycle:Number($("m_cyc").value), p_period:Number($("m_len").value), p_share:$("m_share").checked});
+    $("note").textContent = t("saved"); ping(); await show();
+  });
+  $("m_del").onclick = e => { if (confirm(t("sure_del"))) run(e.target, async()=>{
+    await api("/rest/v1/cycles?user_id=eq."+session.uid, {method:"DELETE"}); ping(); showMood();
+  }); };
 }
 
 async function route(){
