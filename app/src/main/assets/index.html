@@ -58,11 +58,52 @@ label.check{display:flex;gap:8px;align-items:flex-start}
 label.check input{width:auto;margin-top:3px}
 .page>*{flex-shrink:0}
 .err{color:#b00020;min-height:20px;text-align:center;font-size:14px;padding:0 8px}
+/* المظهر */
+body{display:flex;flex-direction:column;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><g fill='%23ff6f91' fill-opacity='.16'><path d='M40 62C22 50 20 40 25 34c5-5 12-3 15 3 3-6 10-8 15-3 5 6 3 16-15 28z'/><path d='M135 150c-11-7-12-13-9-17 3-3 7-2 9 2 2-4 6-5 9-2 3 4 2 10-9 17z'/></g><g fill='%23ffb300' fill-opacity='.28'><path d='M130 30l4 10 11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1z'/><path d='M55 125l2 6 7 1-5 4 1 7-5-4-6 4 2-7-5-4 7-1z'/></g><g fill='%239c6bff' fill-opacity='.18'><circle cx='95' cy='90' r='3'/><circle cx='165' cy='95' r='2'/><circle cx='15' cy='165' r='2.5'/></g></svg>") repeat,linear-gradient(160deg,#ffe3ec,#f3e5ff 50%,#e0f0ff)}
+html,body{background-color:#fff0f6}
+#app{flex:1;min-height:0;height:auto}
+header{background:linear-gradient(90deg,#ff5f8f,#b76bff);border-radius:0 0 22px 22px;box-shadow:0 3px 10px #b76bff55}
+header b{font-size:19px}
+button{border-radius:24px;background:linear-gradient(90deg,#ff5f8f,#b76bff);box-shadow:0 2px 6px #b76bff44}
+button.alt{background:#ffffffcc;color:#9c27b0;border:1px solid #f3c4e0}
+button.faded{background:transparent;box-shadow:none}
+header button{background:#ffffff33;box-shadow:none;border-radius:18px}
+input,select{border-radius:22px;border-color:#f0bcd8;background:#ffffffdd}
+.card,.stats div,.row{background:#ffffffd9;border-radius:22px;box-shadow:0 4px 14px #c774e833}
+.card{display:flex;flex-direction:column;gap:8px}
+.stats{gap:6px}.stats div{padding:10px 2px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
+button.tile{background:none;box-shadow:none;color:var(--ink);padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px}
+.round{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 5px 12px #0003,inset 0 2px 6px #fff8}
+.msg{background:#fff;border-radius:18px}.msg.me{background:linear-gradient(135deg,#ffd6e7,#ead9ff)}
+footer{background:#ffffffcc}footer button{width:44px;height:44px;padding:0;border-radius:50%;flex-shrink:0}
+.featured{text-align:center;font-size:56px;animation:beat 2s infinite}.featured:empty{display:none}
+.word{font-family:cursive;font-weight:bold;color:#e91e63;font-size:.55em}
+.gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button.gift{background:#ffffffd9;color:var(--ink);padding:0;aspect-ratio:1;border-radius:50%;font-size:34px;overflow:hidden}
+button.gift.on{outline:3px solid #ff5f8f}
+canvas{width:100%;max-width:340px;align-self:center;background:#fff;border-radius:18px;box-shadow:0 4px 14px #0002;touch-action:none}
+.colors{display:flex;justify-content:space-between}
+button.dot{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #fff}
+.line{display:flex;gap:8px;align-items:center}.line>*{flex:1;min-width:0}
+button.on{outline:3px solid #ff5f8f}
+.banner{border:2px solid #b39ddb}
+.memory img{max-width:100%;border-radius:14px}.said{background:#fff0f6;border-radius:12px;padding:5px 10px;overflow-wrap:anywhere}
+#pop img{max-width:100%;max-height:60vh;border-radius:14px}
+#pop .card{background:#fff;text-align:center;max-height:90vh;overflow:auto}
+a.link{text-align:center;color:#9c27b0}
+#player{background:#fff;padding:6px 8px;box-shadow:0 2px 8px #0002}
+#player .line b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+#player .line button{flex:0 0 auto;padding:6px 12px}
+#player audio{width:100%}
+#player iframe{width:100%;min-width:200px;height:200px;border:0;border-radius:12px}
 </style>
 </head>
 <body>
+<div id="player" hidden></div>
 <div id="app"></div>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script src="extra.js"></script>
 </body>
 </html>

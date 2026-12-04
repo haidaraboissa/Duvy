@@ -51,7 +51,7 @@ let session = null, timer = null, me = null, couple = null;
 try { session = JSON.parse(localStorage.getItem("session")); } catch(e) {}
 
 function keep(s){
-  if (!s){ couple = null; const p = document.getElementById("pop"); if (p) p.remove(); }
+  if (!s){ couple = null; const pl = document.getElementById("player"); if (pl){ pl.replaceChildren(); pl.hidden = true; } const p = document.getElementById("pop"); if (p) p.remove(); }
   if (s) localStorage.setItem("hasAccount","1");
   session = s ? {access_token:s.access_token, refresh_token:s.refresh_token, uid:s.user.id} : null;
   localStorage.setItem("session", JSON.stringify(session));
@@ -93,6 +93,8 @@ function message(e){
   if (m.includes("already registered")) return t("exists");
   if (m.includes("Signups not allowed")) return t("closed");
   if (m.includes("TOO_SOON")) return t("wait") + " " + (m.split(":")[1]||15) + " " + t("min");
+  if (m.includes("UPSET_LIMIT")) return t("up_limit");
+  if (m.includes("DRAW_LIMIT")) return t("draw_limit");
   if (m.includes("AGE")) return t("age");
   if (m.includes("CODE")) return t("code_bad");
   if (e instanceof TypeError) return t("net");
@@ -180,27 +182,40 @@ function showPair(){
 function showHome(){
   back = null;
   screen(couple.partner_name, `<div class="page">
+    <div id="gift" class="featured"></div>
+    <div id="upset"></div>
     <div class="card"><div>${t("since")}</div><b id="since"></b><div id="days"></div></div>
-    <div class="stats"><div><b id="s_m">…</b>${t("msgs")}</div><div><b id="s_w">…</b>${t("words")}</div><div><b id="s_e">…</b>${t("emojis")}</div></div>
-    <button id="open">💬 ${t("chat")}</button>
-    <button class="alt" id="nud">👉❤️ ${t("nudges")}</button>
-    <button class="alt" id="occ">📅 ${t("occ")}</button>
-    <button class="alt" id="mood" hidden></button>
-    <div id="hint"></div>
-    <button class="alt" id="loc">📍 ${t("loc")}</button><div id="note"></div>
-    <button class="alt" id="set">⚙️ ${t("settings")}</button></div>`);
+    <div class="stats"><div><b id="s_m">…</b>${t("msgs")}</div><div><b id="s_w">…</b>${t("words")}</div><div><b id="s_e">…</b>${t("emojis")}</div><div><b id="s_g">…</b>${t("gifts")}</div></div>
+    <div class="grid" id="grid"></div>
+    <div id="note"></div><div id="hint"></div></div>`);
   const from = new Date(couple.since);
   $("since").textContent = from.toLocaleDateString(lang);
   $("days").textContent = Math.floor((Date.now()-from)/86400000) + " " + t("days");
-  $("open").onclick = showChat;
-  $("set").onclick = showSettings;
-  $("nud").onclick = showNudges;
-  $("occ").onclick = showOccasions;
-  $("loc").onclick = e => sendLocation($("loc"));
-  const moodButton = $("mood"), hint = $("hint");
-  if (me.gender==="female"){
-    moodButton.hidden = false; moodButton.textContent = "🌸 " + t("mood"); moodButton.onclick = showMood;
-  } else {
+  const female = me.gender==="female";
+  [["open","💬",t("chat"),showChat,"#ff6a88","#ff99ac"],
+   ["nud","👉",t("nudges"),showNudges,"#f857a6","#ff5858"],
+   ["gif","🎁",t("gifts"),showGifts,"#f7971e","#ffd200"],
+   ["drw","🎨",t("draw"),showDraw,"#11998e","#38ef7d"],
+   ["mus","🎧",t("music"),showMusic,"#4776e6","#8e54e9"],
+   ["occ","📅",t("occ"),showOccasions,"#00c6ff","#0072ff"],
+   ...(female ? [["mood","🌸",t("mood"),showMood,"#ee9ca7","#c471ed"]] : []),
+   ["loc","📍",t("loc_t"),()=>sendLocation($("loc")),"#56ab2f","#a8e063"],
+   ["ups","💔",t("upset"),showUpset,"#614385","#516395"],
+   ["set","⚙️",t("settings"),showSettings,"#8e9eab","#b5c3ce"]
+  ].forEach(([id, icon, label, go, c1, c2]) => {
+    const b = el("button","tile"), round = el("span","round",icon);
+    b.id = id; round.style.background = `linear-gradient(135deg,${c1},${c2})`;
+    b.append(round, el("span","",label)); b.onclick = go; $("grid").append(b);
+  });
+  const hint = $("hint"), gift = $("gift"), count = $("s_m");
+  upsetInto($("upset")).catch(()=>{});
+  api("/rest/v1/gifts?select=kind,featured,recipient&limit=1000").then(rows => {
+    if (!count.isConnected) return;
+    $("s_g").textContent = rows.length;
+    const f = rows.find(g => g.featured && g.recipient===session.uid);
+    if (f) gift.append(giftView(f.kind));
+  }).catch(()=>{});
+  if (!female){
     rpc("mood_phase", {p_today:todayIso(), p_partner:true}).then(phase => {
       if (!hint.isConnected || !FACE[phase]) return;
       const card = gauge(phase);
@@ -209,7 +224,6 @@ function showHome(){
       hint.append(card);
     }).catch(()=>{});
   }
-  const count = $("s_m");
   rpc("couple_stats").then(r => {
     if (!count.isConnected) return;
     count.textContent = r.messages; $("s_w").textContent = r.words; $("s_e").textContent = r.emojis;
@@ -575,7 +589,7 @@ function connectLive(){
     };
     ws.onmessage = e => {
       let d; try { d = JSON.parse(e.data); } catch(x){ return; }
-      if (d.topic===topic && d.event==="broadcast"){ if (onPing) onPing(); checkNudges(); }
+      if (d.topic===topic && d.event==="broadcast"){ if (onPing) onPing(); checkNudges(); checkExtra(); }
     };
     ws.ping_partner = () => put(topic, "broadcast", {type:"broadcast", event:"ping", payload:{}});
   } catch(e){ live = null; }
@@ -657,4 +671,3 @@ async function route(){
 }
 // زر الرجوع في أندرويد
 window.goBack = () => { if (!back) return false; back(); return true; };
-route();

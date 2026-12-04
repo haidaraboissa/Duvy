@@ -57,10 +57,12 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                // الإطارات الداخلية (مشغل يوتيوب) تعمل داخل الصفحة
+                if (!r.isForMainFrame()) return false;
                 Uri u = r.getUrl();
                 if (HOST.equals(u.getHost())) return false;
                 // روابط الخريطة فقط تُفتح خارج التطبيق
-                if ("https".equals(u.getScheme()) && "maps.google.com".equals(u.getHost())) {
+                if ("https".equals(u.getScheme()) && ("maps.google.com".equals(u.getHost()) || "m.youtube.com".equals(u.getHost()))) {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, u));
                     } catch (Exception ignored) {
