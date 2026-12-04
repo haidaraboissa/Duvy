@@ -26,8 +26,11 @@ const signed = (img, path) => api("/storage/v1/object/sign/media/"+path, {json:{
 function showGifts(){
   back = showHome;
   screen(t("gifts"), `<div class="page"><b>${t("send_gift")}</b><div class="gifts" id="shop"></div><div id="note"></div>
-    <small>${t("test_free")}</small><b>${t("box")}</b><small>${t("pick_show")}</small><div class="gifts" id="mybox"></div></div>`, backButton());
+    <small>${t("test_free")}</small><b>${t("box")}</b><small>${t("pick_show")}</small><div class="gifts" id="mybox"></div>
+    <label class="check"><input id="g_hide" type="checkbox">${t("hide_gift")}</label></div>`, backButton());
   $("back").onclick = showHome;
+  $("g_hide").checked = !!localStorage.getItem("hideGift");
+  $("g_hide").onchange = ()=>{ $("g_hide").checked ? localStorage.setItem("hideGift","1") : localStorage.removeItem("hideGift"); };
   const mybox = $("mybox");
   const load = async()=>{
     const rows = await api("/rest/v1/gifts?select=*&recipient=eq."+session.uid+"&order=id.desc&limit=200");
@@ -127,7 +130,10 @@ function showDraw(){
       const blob = await new Promise(ok => pad.toBlob(ok, "image/png"));
       const path = `${couple.id}/draw-${crypto.randomUUID()}.png`;
       await api("/storage/v1/object/media/"+path, {method:"POST", body:blob, headers:{"Content-Type":"image/png"}});
-      await rpc("send_drawing", {p_path:path}); ping();
+      // نسخة مصغرة ليعرضها موبايل الشريك والتطبيق مسكر
+      const small = el("canvas"); small.width = 480; small.height = 600;
+      small.getContext("2d").drawImage(pad, 0, 0, 480, 600);
+      await rpc("send_drawing", {p_path:path, p_preview:small.toDataURL("image/jpeg", .75)}); ping();
       history.length = 0; white(); used = false;
       await count(); $("note").textContent = t("draw_sent") + " — " + $("note").textContent;
     });
@@ -199,7 +205,12 @@ async function stations(country, name){
   }
   throw new Error(t("net"));
 }
-const videoId = v => { const m = v.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/); return m ? m[1] : null; };
+// أندرويد يعيد الأغنية المختارة من يوتيوب، فتُرسل ونرجع للمحادثة لنسمعها ونحن ندردش
+window.songPicked = (id, title) => {
+  if (!couple) return;
+  showChat();
+  askPlay("song", title, id).catch(fail);
+};
 async function askPlay(kind, title, url){
   await rpc("ask_play", {p_kind:kind, p_title:title.slice(0,120) || t(kind), p_url:url});
   ping(); if ($("note")) $("note").textContent = t("asked");
@@ -209,40 +220,16 @@ function showMusic(from){
   back = leave;
   const countries = ["SY","LB","JO","EG","SA","AE","IQ","MA","DZ","TR","FR","DE","ES","BR","PT","US","GB","CN"];
   screen(t("music"), `<div class="page"><div id="note"></div>
-    <div class="card"><b>🎵 ${t("song")}</b>
-      <input id="y_words" placeholder="${t("song_find")}"><button id="y_search">${t("search")}</button><div id="songs"></div>
-      <details><summary>${t("link_alt")}</summary><input id="y_link" dir="ltr" placeholder="${t("yt_paste")}"><button id="y_send">${t("yt_send")}</button></details></div>
+    <button id="y_find">${t("find_song")}</button>
     <div class="card"><b>📻 ${t("radio")}</b>
       <select id="r_c"><option value="">${t("all_c")}</option></select>
       <input id="r_name" placeholder="${t("station")}"><button id="r_go">${t("search")}</button><div id="items"></div></div></div>`, backButton());
   $("back").onclick = leave;
   let names = null; try { names = new Intl.DisplayNames([lang], {type:"region"}); } catch(e){}
   countries.forEach(c => { const o = el("option","",names ? names.of(c) : c); o.value = c; $("r_c").append(o); });
-  $("y_search").onclick = e => run(e.target, async()=>{
-    const words = $("y_words").value.trim(), songs = $("songs");
-    if (!words) return;
-    songs.replaceChildren(el("p","","⏳"));
-    let found;
-    // رسالة الخطأ تظهر تحت زر البحث مباشرة
-    try { found = await findSongs(words); } catch(x){ songs.replaceChildren(el("p","err",message(x))); return; }
-    songs.replaceChildren(...found.map(s => {
-      const b = el("button","alt song"), img = el("img"), text = el("span");
-      img.src = s.img; text.append(el("b","",s.title), el("small","",s.by)); b.append(img, text);
-      // يبعت الطلب ويرجع للمحادثة ليسمعوها وهم يدردشون
-      b.onclick = ()=>run(b, async()=>{ await askPlay("song", s.title, s.id); showChat(); });
-      return b;
-    }));
-    if (!found.length) songs.append(el("p","",t("no_res")));
-  });
-  $("y_words").onkeydown = e => { if (e.key==="Enter") $("y_search").click(); };
-  $("y_send").onclick = e => run(e.target, async()=>{
-    const id = videoId($("y_link").value);
-    if (!id) throw new Error(t("yt_bad"));
-    let title = "";
-    try { title = (await (await fetch("https://www.youtube.com/oembed?format=json&url=https://youtu.be/"+id)).json()).title || ""; } catch(x){}
-    await askPlay("song", title, id);
-    $("y_link").value = "";
-  });
+  $("y_find").onclick = ()=>{
+    if (native({cmd:"song", send:t("song_send"), hint:t("song_hint")}) !== "ok") $("note").textContent = t("song_phone");
+  };
   $("r_go").onclick = e => run(e.target, async()=>{
     const items = $("items"), list = await stations($("r_c").value, $("r_name").value.trim());
     items.replaceChildren(...list.map(s => {
@@ -278,12 +265,28 @@ function popup(){
   return {pop, card};
 }
 let watching = false;
+function toast(text){
+  document.querySelectorAll(".toast").forEach(x=>x.remove());
+  const box = el("button","toast",text);
+  box.onclick = ()=>{ box.remove(); showChat(); };
+  document.body.append(box); setTimeout(()=>box.remove(), 6000);
+}
+// رسالة جديدة والتطبيق مفتوح على شاشة غير المحادثة
+async function newMessage(mine){
+  const m = (await api("/rest/v1/messages?select=id,body&couple_id=eq."+mine+"&sender=neq."+session.uid+"&order=id.desc&limit=1"))[0];
+  if (!m || !couple || couple.id!==mine) return;
+  const key = "seen-"+mine, last = Number(localStorage.getItem(key)||0);
+  if (m.id <= last) return;
+  localStorage.setItem(key, m.id);
+  if (last && !document.getElementById("list")) toast(t(MAP.test(m.body||"") ? "got_loc" : "got_msg"));
+}
 async function checkExtra(){
   if (watching || !session || !couple || document.hidden) return;
   watching = true;
   const mine = couple.id;
   const same = () => couple && couple.id===mine;
   try {
+    await newMessage(mine);
     const p = (await api("/rest/v1/plays?select=*&couple_id=eq."+mine+"&order=id.desc&limit=1"))[0];
     if (!same()) return;
     const fresh = p && p.status==="accepted" && Date.now()-new Date(p.answered_at) < 3*3600000;

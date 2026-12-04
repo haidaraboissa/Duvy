@@ -1,7 +1,7 @@
 const T = {
  ar:{loc:"ابعت موقعي",loc_ask:"إرسال موقعك الحالي لشريكك مرة واحدة؟",loc_ok:"انبعت موقعك ✓",loc_fail:"تعذر تحديد الموقع. فعّل الـ GPS واسمح للتطبيق",map:"📍 افتح الموقع على الخريطة",
   mood:"مزاجي",mood_p:"مزاجها",last:"أول يوم من آخر موعد",cyc:"كل كم يوم بيتكرر؟",len:"كم يوم بيستمر؟",share:"بتحبي حبيبك يشوف مؤشر مزاجك ليراعيكي؟ (بيشوف المؤشر بس، مو التواريخ)",
-  stop:"احذف بياناتي",saved:"انحفظ ✓",est:"مؤشر تقديري وتفاعلي. كل وحدة وإلها طبيعتها، وما بيصلح للحمل أو منعه أو لأي قرار طبي.",update:"حدّثي تاريخ آخر موعد ليرجع المؤشر",
+  stop:"احذف بياناتي",saved:"انحفظ ✓",update:"حدّثي تاريخ آخر موعد ليرجع المؤشر",
   p_rest:"أيام تعب",p_up:"طاقة عم ترجع",p_glow:"أيام حلوة",p_calm:"أيام هادية",p_soft:"أيام حساسة",
   h_rest:"يمكن تكون تعبانة ومزعوجة هالأيام. تحمّلها ودلّلها، هي بتحبك.",h_up:"يمكن تكون طاقتها عم ترجع. وقت حلو لمشروع أو حديث سوا.",h_glow:"يمكن تكون مشتاقتلك. قلّلها كلمة حلوة 💗",h_calm:"أيام هادية غالباً. اسألها كيف يومها.",h_soft:"يمكن تكون حساسة أكتر من العادة. خليك لطيف وطوّل بالك.",
   nudges:"النكزات",nudge:"انكز",as_notify:"إشعار هادي",as_alert:"تنبيه (صوت واهتزاز)",sent:"وصلت النكزة 💗",wait:"النكزة الجاية بعد",min:"دقيقة",got:"نكزك",back_nudge:"رد النكزة",close:"إغلاق",seen:"شافها",unseen:"لسا ما شافها",from_me:"منك",
@@ -17,7 +17,7 @@ const T = {
   age:"التطبيق لعمر 18 سنة وما فوق",code_bad:"الكود خاطئ أو منتهي",net:"مشكلة بالاتصال، حاول مجدداً",confirm_email:"أوقف خيار Confirm email في Supabase"},
  en:{loc:"Send my location",loc_ask:"Send your current location to your partner once?",loc_ok:"Location sent ✓",loc_fail:"Could not get location. Turn on GPS and allow the app",map:"📍 Open location on map",
   mood:"My mood",mood_p:"Her mood",last:"First day of your last period",cyc:"Repeats every how many days?",len:"Lasts how many days?",share:"Let your partner see your mood indicator so he can be considerate? (Indicator only, no dates)",
-  stop:"Delete my data",saved:"Saved ✓",est:"An estimate for fun and care. Everyone is different. Not for pregnancy, contraception or medical decisions.",update:"Update your last date to restore the indicator",
+  stop:"Delete my data",saved:"Saved ✓",update:"Update your last date to restore the indicator",
   p_rest:"Tired days",p_up:"Energy returning",p_glow:"Bright days",p_calm:"Calm days",p_soft:"Sensitive days",
   h_rest:"She may be tired or uncomfortable. Be patient and spoil her.",h_up:"Her energy may be returning. A good time to plan something.",h_glow:"She may be missing you. Say something sweet 💗",h_calm:"Likely calm days. Ask about her day.",h_soft:"She may be more sensitive than usual. Be gentle.",
   nudges:"Nudges",nudge:"Nudge",as_notify:"Quiet notice",as_alert:"Alert (sound and vibration)",sent:"Nudge sent 💗",wait:"Next nudge in",min:"min",got:"nudged you",back_nudge:"Nudge back",close:"Close",seen:"Seen",unseen:"Not seen yet",from_me:"You",
@@ -51,7 +51,7 @@ let session = null, timer = null, me = null, couple = null;
 try { session = JSON.parse(localStorage.getItem("session")); } catch(e) {}
 
 function keep(s){
-  if (!s){ couple = null; const pl = document.getElementById("player"); if (pl){ pl.replaceChildren(); pl.hidden = true; } const p = document.getElementById("pop"); if (p) p.remove(); }
+  if (!s){ localStorage.removeItem("devFor"); if (typeof native==="function") native({cmd:"stop"}); couple = null; const pl = document.getElementById("player"); if (pl){ pl.replaceChildren(); pl.hidden = true; } const p = document.getElementById("pop"); if (p) p.remove(); }
   if (s) localStorage.setItem("hasAccount","1");
   session = s ? {access_token:s.access_token, refresh_token:s.refresh_token, uid:s.user.id} : null;
   localStorage.setItem("session", JSON.stringify(session));
@@ -137,7 +137,10 @@ function showAuth(signup = !localStorage.getItem("hasAccount")){
 }
 
 function logoutButton(){ return `<button id="out">${t("logout")}</button>`; }
-function bindLogout(){ $("out").onclick = ()=>{ keep(null); showAuth(); }; }
+function bindLogout(){ $("out").onclick = async()=>{
+  try { await rpc("unregister_device"); } catch(e){}
+  keep(null); showAuth();
+}; }
 
 function showProfile(){
   back = null;
@@ -183,56 +186,58 @@ function showPair(){
 function showHome(){
   back = null;
   screen(couple.partner_name, `<div class="page">
-    <div id="gift" class="featured"></div>
     <div id="upset"></div>
     <div id="temple"></div>
-    <div class="stats"><div><b id="s_m">…</b>${t("msgs")}</div><div><b id="s_w">…</b>${t("words")}</div><div><b id="s_e">…</b>${t("emojis")}</div><div><b id="s_g">…</b>${t("gifts")}</div></div>
+    <div id="gift" class="featured"></div>
+    <div class="stats" id="stats"></div>
     <div class="grid" id="grid"></div>
-    <div id="note"></div><div id="hint"></div></div>`);
+    <div id="note"></div><div id="hint"></div><div id="perms"></div></div>`);
   heartHeader(); beatNow();
   const shown = couple.since;
   rpc("my_couple").then(c => { if (c && couple && c.id===couple.id && c.since!==shown && $("temple")){ couple = c; showHome(); } }).catch(()=>{});
-  $("temple").append(roman());
+  $("temple").append(wreath());
   const from = new Date(couple.since);
   $("since").textContent = from.toLocaleDateString(lang);
   $("days").textContent = Math.max(0, Math.round((new Date().setHours(12,0,0,0) - new Date(from).setHours(12,0,0,0))/86400000)) + " " + t("days");
+  [["s_m","msgs"],["s_w","words"],["s_e","emojis"],["s_g","gifts"],["s_h","hours"]].forEach(([id,k]) => $("stats").append(statShape(id, t(k))));
   const female = me.gender==="female";
-  [["open","💬",t("chat"),showChat,"#ff6a88","#ff99ac"],
-   ["nud","👉",t("nudges"),showNudges,"#f857a6","#ff5858"],
-   ["gif","🎁",t("gifts"),showGifts,"#f7971e","#ffd200"],
-   ["drw","🎨",t("draw"),showDraw,"#11998e","#38ef7d"],
-   ["mus","🎧",t("music"),showMusic,"#4776e6","#8e54e9"],
-   ["occ","📅",t("occ"),showOccasions,"#00c6ff","#0072ff"],
-   ...(female ? [["mood","🌸",t("mood"),showMood,"#ee9ca7","#c471ed"]] : []),
-   ["loc",MAP_ICON,t("loc_t"),()=>sendLocation($("loc")),"#56ab2f","#a8e063"],
-   ["ups","💔",t("upset"),showUpset,"#614385","#516395"],
-   ["set","⚙️",t("settings"),showSettings,"#8e9eab","#b5c3ce"]
-  ].forEach(([id, icon, label, go, c1, c2]) => {
+  [["open",t("chat"),showChat],
+   ["nud",t("nudges"),showNudges],
+   ["gif",t("gifts"),showGifts],
+   ["drw",t("draw"),showDraw],
+   ["occ",t("occ"),showOccasions],
+   ...(female ? [["mood",t("mood"),showMood]] : []),
+   ["loc",t("loc_t"),()=>sendLocation($("loc"))],
+   ["ups",t("upset"),showUpset],
+   ["set",t("settings"),showSettings]
+  ].forEach(([id, label, go]) => {
     const b = el("button","tile"), round = el("span","round");
-    if (icon.startsWith("<svg")) round.innerHTML = icon; else round.textContent = icon;
-    b.id = id; round.style.background = `linear-gradient(135deg,${c1},${c2})`;
-    b.append(round, el("span","",label)); b.onclick = go; $("grid").append(b);
+    round.innerHTML = ICONS[id];
+    b.id = id; b.append(round, el("span","",label)); b.onclick = go; $("grid").append(b);
   });
-  const hint = $("hint"), gift = $("gift"), count = $("s_m");
+  playIcons();
+  const hint = $("hint"), gift = $("gift"), stats = $("stats"), card = permsCard();
+  if (card) $("perms").append(card);
+  linkDevice().catch(()=>{});
   upsetInto($("upset")).catch(()=>{});
   api("/rest/v1/gifts?select=kind,featured,recipient&limit=1000").then(rows => {
-    if (!count.isConnected) return;
-    $("s_g").textContent = rows.length;
+    if (!stats.isConnected) return;
+    setStat("s_g", rows.length);
     const f = rows.find(g => g.featured && g.recipient===session.uid);
-    if (f) gift.append(giftView(f.kind));
+    if (f && !localStorage.getItem("hideGift")) gift.append(giftView(f.kind));
   }).catch(()=>{});
   if (!female){
     rpc("mood_phase", {p_today:todayIso(), p_partner:true}).then(phase => {
       if (!hint.isConnected || !FACE[phase]) return;
       const card = gauge(phase);
       card.prepend(el("div","",t("mood_p")));
-      card.append(el("p","",t("h_"+phase)), el("small","",t("est")));
+      card.append(el("p","",t("h_"+phase)));
       hint.append(card);
     }).catch(()=>{});
   }
   rpc("couple_stats").then(r => {
-    if (!count.isConnected) return;
-    count.textContent = r.messages; $("s_w").textContent = r.words; $("s_e").textContent = r.emojis;
+    if (!stats.isConnected) return;
+    setStat("s_m", r.messages); setStat("s_w", r.words); setStat("s_e", r.emojis); setStat("s_h", r.hours || 0);
   }).catch(fail);
 }
 
@@ -264,6 +269,13 @@ function showChat(){
     </footer>`, `<button id="tunes">🎵</button> <button id="back">${t("back")}</button>`);
   $("back").onclick = showHome;
   $("tunes").onclick = ()=>showMusic(showChat);
+  const head = document.querySelector("header"), typing = el("small","",t("typing"));
+  head.className = "talk"; typing.id = "typing"; typing.hidden = true;
+  const middle = el("div"); middle.append(heartBox(), typing); $("title").replaceWith(middle);
+  let typedAt = 0;
+  const setTyping = on => { typedAt = on ? Date.now() : 0; rpc("set_typing", {p_on:on}).then(ping).catch(()=>{}); };
+  const checkTyping = ()=>rpc("partner_typing").then(v => { typing.hidden = !v; }).catch(()=>{});
+  const typingWatch = setInterval(()=>{ if (!list.isConnected) return clearInterval(typingWatch); if (!document.hidden) checkTyping(); }, 2500);
   const list = $("list"), seen = new Set(), known = new Map(), picked = new Set(), hidden = new Set();
   let last = 0, busy = null, replyTo = null;
   const boxOf = id => list.querySelector(`[data-id="${id}"]`);
@@ -395,7 +407,7 @@ function showChat(){
   }
   // عند وصول إشعار: إن كانت قراءة جارية، نقرأ مرة أخرى بعدها
   const refreshNow = async()=>{ if (busy) await busy.catch(()=>{}); if (list.isConnected) await load().catch(fail); };
-  onPing = ()=>{ if (list.isConnected) refreshNow(); };
+  onPing = ()=>{ if (list.isConnected){ refreshNow(); checkTyping(); } };
 
   const post = async fields => {
     await api("/rest/v1/messages", {json:{couple_id:couple.id, sender:session.uid, ...fields}, headers:{Prefer:"return=minimal"}});
@@ -426,6 +438,7 @@ function showChat(){
     if (!body) return;
     const reply_to = replyTo;
     input.value = ""; setReply(null); input.focus();
+    if (typedAt) setTyping(false);
     $("err").textContent = "";
     const pending = el("div","msg me pending", body);
     pending.append(el("div","time","⏳"));
@@ -439,6 +452,10 @@ function showChat(){
     });
   };
   $("text").onkeydown = e => { if (e.key==="Enter") $("send").onclick(); };
+  $("text").oninput = ()=>{
+    if (!$("text").value) { if (typedAt) setTyping(false); }
+    else if (Date.now() - typedAt > 3000) setTyping(true);
+  };
   $("attach").onclick = ()=>$("file").click();
   $("file").onchange = () => run($("attach"), async()=>{
     const f = $("file").files[0];
@@ -636,7 +653,6 @@ function showMood(){
     <label>${t("len")}<input id="m_len" type="number" inputmode="numeric" min="2" max="10" value="5"></label>
     <label class="check"><input id="m_share" type="checkbox">${t("share")}</label>
     <button id="m_save">${t("save")}</button><div id="note"></div>
-    <small>${t("est")}</small>
     <button class="faded" id="m_del">${t("stop")}</button></div>`, `<button id="back">${t("back")}</button>`);
   $("back").onclick = showHome;
   $("m_last").max = todayIso();

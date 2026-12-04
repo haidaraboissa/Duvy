@@ -2,6 +2,13 @@ package com.duvy.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.os.PowerManager;
+import android.provider.Settings;
+import android.webkit.JsPromptResult;
+import org.json.JSONObject;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -19,7 +26,8 @@ import java.io.IOException;
 
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.duvy";
-    private static final int PICK = 1, MIC = 2, LOC = 3;
+    private static final int PICK = 1, MIC = 2, LOC = 3, NOTIFY = 4, SONG = 5;
+    static volatile boolean visible;
     private GeolocationPermissions.Callback geoCallback;
     private String geoOrigin;
     private WebView web;
@@ -73,6 +81,19 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            // قناة الأوامر بين الصفحة وأندرويد، وتُقبل فقط من صفحات التطبيق نفسه
+            @Override
+            public boolean onJsPrompt(WebView v, String url, String message, String value, JsPromptResult result) {
+                if (!"duvy".equals(message) || !HOST.equals(Uri.parse(url).getHost())) return false;
+                String answer = "";
+                try {
+                    answer = command(new JSONObject(value));
+                } catch (Exception ignored) {
+                }
+                result.confirm(answer);
+                return true;
+            }
+
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -126,16 +147,81 @@ public class MainActivity extends Activity {
         });
 
         web.loadUrl("https://" + HOST + "/index.html");
+        DuvyService.start(this);
+    }
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences(DuvyService.PREFS, MODE_PRIVATE);
+    }
+
+    private String command(JSONObject c) throws Exception {
+        switch (c.getString("cmd")) {
+            case "setup": {
+                SharedPreferences.Editor e = prefs().edit();
+                // حساب أو ربط جديد: نبدأ العدّ من الصفر دون إشعارات قديمة
+                if (!c.getString("device").equals(prefs().getString("device", ""))) e.clear();
+                e.putString("url", c.getString("url")).putString("apikey", c.getString("key"))
+                        .putString("device", c.getString("device")).putString("texts", c.getJSONObject("texts").toString()).apply();
+                DuvyService.start(this);
+                return "ok";
+            }
+            case "stop":
+                prefs().edit().clear().apply();
+                stopService(new Intent(this, DuvyService.class));
+                return "ok";
+            case "status": {
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                PowerManager power = (PowerManager) getSystemService(POWER_SERVICE);
+                return new JSONObject()
+                        .put("notify", nm.areNotificationsEnabled())
+                        .put("battery", Build.VERSION.SDK_INT < 23 || power.isIgnoringBatteryOptimizations(getPackageName()))
+                        .put("overlay", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this))
+                        .put("device", prefs().contains("device"))
+                        .toString();
+            }
+            case "notify":
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, NOTIFY);
+                } else if (!((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).areNotificationsEnabled()) {
+                    open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+                }
+                return "ok";
+            case "battery":
+                if (Build.VERSION.SDK_INT >= 23) {
+                    open(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+                }
+                return "ok";
+            case "overlay":
+                if (Build.VERSION.SDK_INT >= 23) {
+                    open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+                }
+                return "ok";
+            case "song":
+                startActivityForResult(new Intent(this, PickSongActivity.class)
+                        .putExtra("send", c.getString("send")).putExtra("hint", c.getString("hint")), SONG);
+                return "ok";
+            default:
+                return "";
+        }
+    }
+
+    private void open(Intent i) {
+        try {
+            startActivity(i);
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
     protected void onStart() {
         super.onStart();
+        visible = true;
         web.evaluateJavascript("window.setVisible && window.setVisible(true)", null);
     }
 
     @Override
     protected void onStop() {
+        visible = false;
         web.evaluateJavascript("window.setVisible && window.setVisible(false)", null);
         super.onStop();
     }
@@ -149,6 +235,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
+        if (code == SONG && result == RESULT_OK && data != null) {
+            web.evaluateJavascript("window.songPicked && window.songPicked(" + JSONObject.quote(data.getStringExtra("id"))
+                    + "," + JSONObject.quote(data.getStringExtra("title")) + ")", null);
+        }
         if (code == PICK && fileCallback != null) {
             fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             fileCallback = null;
