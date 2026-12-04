@@ -98,6 +98,13 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("!!(window.goBack && window.goBack())", handled -> {
+            if (!"true".equals(handled)) finish();
+        });
+    }
+
+    @Override
     protected void onActivityResult(int code, int result, Intent data) {
         if (code == PICK && fileCallback != null) {
             fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));

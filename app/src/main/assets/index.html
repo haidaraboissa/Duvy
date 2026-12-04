@@ -26,6 +26,21 @@ button:disabled{opacity:.5}
 footer{display:flex;gap:6px;padding:8px;background:#fff}
 footer input[type=text]{flex:1;min-width:0}
 footer button{padding:10px 12px}
+[hidden]{display:none!important}
+.card,.stats div{background:#fff;border-radius:14px;padding:14px;text-align:center;box-shadow:0 1px 3px #0002}
+.card b{font-size:22px}
+.stats{display:flex;gap:8px}
+.stats div{flex:1;min-width:0}
+.stats b{display:block;font-size:22px;color:var(--main)}
+.grow{flex:1}
+button.faded{margin-top:auto;background:transparent;color:#9a8a90;border:1px solid #ddd;font-size:13px}
+.msg{-webkit-user-select:none;user-select:none}
+.msg.sel{outline:2px solid var(--main);background:#f6c6d6}
+.q{border-inline-start:3px solid var(--main);background:#0000000d;border-radius:6px;padding:4px 8px;margin-bottom:4px;font-size:13px;opacity:.8}
+.gone{opacity:.6;font-style:italic}
+#bar,#quote{display:flex;gap:6px;align-items:center;padding:8px;background:var(--soft)}
+#bar button{font-size:13px;padding:8px}
+#bar b,#qtext{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .err{color:#b00020;min-height:20px;text-align:center;font-size:14px;padding:0 8px}
 </style>
 </head>

@@ -1,11 +1,19 @@
 const T = {
- ar:{email:"البريد الإلكتروني",pass:"كلمة السر (6 أحرف على الأقل)",login:"دخول",signup:"حساب جديد",
+ ar:{id:"البريد الإلكتروني أو رقم الهاتف مع رمز البلد",have:"عندي حساب",nohave:"إنشاء حساب جديد",bad_id:"اكتب بريداً صحيحاً، أو رقماً يبدأ بـ + ورمز البلد",short:"كلمة السر 6 أحرف على الأقل",
+  wrong:"البيانات أو كلمة السر خاطئة",exists:"الحساب موجود، سجّل الدخول",closed:"التسجيل الجديد متوقف حالياً",
+  chat:"المحادثة",settings:"الإعدادات",back:"رجوع",since:"مرتبطين من",days:"يوم",msgs:"رسالة",words:"كلمة",emojis:"إيموشن",
+  reply:"رد",del_me:"حذف عندي",del_all:"حذف للجميع",cancel:"إلغاء",deleted:"🚫 رسالة محذوفة",sure_del:"متأكد من الحذف؟",photo:"📷 صورة",vid:"🎬 فيديو",aud:"🎤 صوت",
+  confirm2:"تأكيد أخير: هل تريد فك الارتباط فعلاً؟",email:"البريد الإلكتروني",pass:"كلمة السر (6 أحرف على الأقل)",login:"دخول",signup:"حساب جديد",
   profile:"عرّفنا عليك",name:"اسمك",gender:"الجنس",male:"ذكر",female:"أنثى",birth:"تاريخ الميلاد",save:"حفظ",
   pair:"اربط حسابك مع شريكك",make:"أنشئ كود",or:"أو أدخل كود شريكك",join:"ربط",waiting:"أرسل هذا الكود لشريكك (صالح 24 ساعة)",
   write:"اكتب رسالة",send:"إرسال",unpair:"فك الارتباط",confirm:"متأكد من فك الارتباط؟ ستختفي المحادثة عند الطرفين.",
   logout:"خروج",big:"الملف كبير، الحد 10 ميغا",bad:"نوع الملف غير مدعوم",mic:"تعذر استخدام الميكروفون",nokey:"المفتاح غير موجود. راجع خطوة SUPABASE_KEY وأعد البناء.",
   age:"التطبيق لعمر 18 سنة وما فوق",code_bad:"الكود خاطئ أو منتهي",net:"مشكلة بالاتصال، حاول مجدداً",confirm_email:"أوقف خيار Confirm email في Supabase"},
- en:{email:"Email",pass:"Password (at least 6 characters)",login:"Log in",signup:"Create account",
+ en:{id:"Email, or phone number with country code",have:"I have an account",nohave:"Create a new account",bad_id:"Enter a valid email, or a number starting with + and country code",short:"Password needs at least 6 characters",
+  wrong:"Wrong details or password",exists:"Account exists, please log in",closed:"New sign-ups are closed",
+  chat:"Chat",settings:"Settings",back:"Back",since:"Together since",days:"days",msgs:"messages",words:"words",emojis:"emojis",
+  reply:"Reply",del_me:"Delete for me",del_all:"Delete for everyone",cancel:"Cancel",deleted:"🚫 Message deleted",sure_del:"Delete?",photo:"📷 Photo",vid:"🎬 Video",aud:"🎤 Audio",
+  confirm2:"Last confirmation: really unlink?",email:"Email",pass:"Password (at least 6 characters)",login:"Log in",signup:"Create account",
   profile:"About you",name:"Your name",gender:"Gender",male:"Male",female:"Female",birth:"Birth date",save:"Save",
   pair:"Link with your partner",make:"Create a code",or:"Or enter your partner's code",join:"Link",waiting:"Send this code to your partner (valid 24 hours)",
   write:"Write a message",send:"Send",unpair:"Unlink",confirm:"Unlink? The chat will disappear for both of you.",
@@ -17,12 +25,21 @@ const t = k => T[lang][k];
 document.documentElement.lang = lang;
 document.documentElement.dir = lang==="ar" ? "rtl" : "ltr";
 
+const latin = s => s.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6f0);
+function loginName(v){
+  v = latin(v).trim().toLowerCase();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return v;
+  const n = v.replace(/[\s\-()]/g,"").replace(/^00/,"+");
+  return /^\+[1-9]\d{7,14}$/.test(n) ? "p"+n.slice(1)+"@phone.duvy.app" : null;
+}
 const $ = id => document.getElementById(id);
 const app = $("app");
+let back = null;
 let session = null, timer = null, me = null, couple = null;
 try { session = JSON.parse(localStorage.getItem("session")); } catch(e) {}
 
 function keep(s){
+  if (s) localStorage.setItem("hasAccount","1");
   session = s ? {access_token:s.access_token, refresh_token:s.refresh_token, uid:s.user.id} : null;
   localStorage.setItem("session", JSON.stringify(session));
 }
@@ -59,6 +76,9 @@ const rpc = (fn, args={}) => api("/rest/v1/rpc/"+fn, {json:args});
 
 function message(e){
   const m = String(e && e.message || e);
+  if (m.includes("Invalid login")) return t("wrong");
+  if (m.includes("already registered")) return t("exists");
+  if (m.includes("Signups not allowed")) return t("closed");
   if (m.includes("AGE")) return t("age");
   if (m.includes("CODE")) return t("code_bad");
   if (e instanceof TypeError) return t("net");
@@ -78,19 +98,24 @@ function screen(title, html, actions=""){
   $("title").textContent = title;
 }
 
-function showAuth(){
+function showAuth(signup = !localStorage.getItem("hasAccount")){
+  back = null;
   screen("Duvy", `<div class="page">
-    <input id="email" type="email" dir="ltr" placeholder="${t("email")}">
+    <input id="ident" dir="ltr" inputmode="email" autocapitalize="off" autocomplete="username">
+    <small>${t("id")}</small>
     <input id="pass" type="password" dir="ltr" placeholder="${t("pass")}">
-    <button id="in">${t("login")}</button><button class="alt" id="up">${t("signup")}</button></div>`);
-  const auth = (btn, path) => run(btn, async()=>{
+    <button id="go">${t(signup?"signup":"login")}</button>
+    <button class="alt" id="swap">${t(signup?"have":"nohave")}</button></div>`);
+  $("swap").onclick = ()=>showAuth(!signup);
+  $("go").onclick = e => run(e.target, async()=>{
+    const email = loginName($("ident").value), password = $("pass").value;
+    if (!email) throw new Error(t("bad_id"));
+    if (password.length < 6) throw new Error(t("short"));
     keep(null);
-    const data = await api(path, {json:{email:$("email").value.trim(), password:$("pass").value}});
+    const data = await api(signup ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password", {json:{email, password}});
     if (!data.access_token) throw new Error(t("confirm_email"));
-    keep(data); await route();
+    keep(data); localStorage.setItem("hasAccount","1"); await route();
   });
-  $("in").onclick = e => auth(e.target, "/auth/v1/token?grant_type=password");
-  $("up").onclick = e => auth(e.target, "/auth/v1/signup");
   if (!CONFIG.key || CONFIG.key.startsWith("__")) fail(t("nokey"));
 }
 
@@ -98,6 +123,7 @@ function logoutButton(){ return `<button id="out">${t("logout")}</button>`; }
 function bindLogout(){ $("out").onclick = ()=>{ keep(null); showAuth(); }; }
 
 function showProfile(){
+  back = null;
   screen(t("profile"), `<div class="page">
     <input id="name" maxlength="30" placeholder="${t("name")}">
     <select id="gender"><option value="">${t("gender")}</option><option value="male">${t("male")}</option><option value="female">${t("female")}</option></select>
@@ -112,10 +138,11 @@ function showProfile(){
 }
 
 function showPair(){
+  back = null;
   screen(t("pair"), `<div class="page">
     <button id="make">${t("make")}</button><div id="mine"></div>
     <p>${t("or")}</p>
-    <input id="code" dir="ltr" maxlength="8" autocapitalize="characters">
+    <input id="code" dir="ltr" inputmode="numeric" maxlength="8" autocomplete="off">
     <button class="alt" id="join">${t("join")}</button></div>`, logoutButton());
   bindLogout();
   $("make").onclick = e => run(e.target, async()=>{
@@ -124,7 +151,7 @@ function showPair(){
     $("shown").textContent = code;
   });
   $("join").onclick = e => run(e.target, async()=>{
-    const ok = await rpc("join_code", {p_code:$("code").value.trim().toUpperCase()});
+    const ok = await rpc("join_code", {p_code:latin($("code").value).replace(/\s/g,"").toUpperCase()});
     if (!ok) throw new Error("CODE");
     await route();
   });
@@ -136,30 +163,133 @@ function showPair(){
   timer = setTimeout(watch, 4000);
 }
 
+function showHome(){
+  back = null;
+  screen(couple.partner_name, `<div class="page">
+    <div class="card"><div>${t("since")}</div><b id="since"></b><div id="days"></div></div>
+    <div class="stats"><div><b id="s_m">…</b>${t("msgs")}</div><div><b id="s_w">…</b>${t("words")}</div><div><b id="s_e">…</b>${t("emojis")}</div></div>
+    <button id="open">💬 ${t("chat")}</button>
+    <button class="alt" id="set">⚙️ ${t("settings")}</button></div>`);
+  const from = new Date(couple.since);
+  $("since").textContent = from.toLocaleDateString(lang);
+  $("days").textContent = Math.floor((Date.now()-from)/86400000) + " " + t("days");
+  $("open").onclick = showChat;
+  $("set").onclick = showSettings;
+  const el = $("s_m");
+  rpc("couple_stats").then(r => {
+    if (!el.isConnected) return;
+    el.textContent = r.messages; $("s_w").textContent = r.words; $("s_e").textContent = r.emojis;
+  }).catch(fail);
+}
+
+function showSettings(){
+  back = showHome;
+  screen(t("settings"), `<div class="page grow">
+    <button class="alt" id="out">${t("logout")}</button>
+    <button class="faded" id="unpair">${t("unpair")}</button></div>`, `<button id="back">${t("back")}</button>`);
+  $("back").onclick = showHome;
+  bindLogout();
+  $("unpair").onclick = e => {
+    if (confirm(t("confirm")) && confirm(t("confirm2"))) run(e.target, async()=>{ await rpc("unpair"); await route(); });
+  };
+}
+
 function showChat(){
-  screen(couple.partner_name, `<div id="list"></div>
+  back = showHome;
+  screen(couple.partner_name, `<div id="bar" hidden>
+      <b id="count"></b><button id="b_reply">${t("reply")}</button><button id="b_me">${t("del_me")}</button><button id="b_all">${t("del_all")}</button><button id="b_x">✕</button>
+    </div>
+    <div id="list"></div>
+    <div id="quote" hidden><span id="qtext"></span><button class="alt" id="q_x">✕</button></div>
     <footer>
       <button class="alt" id="attach">📎</button><button class="alt" id="mic">🎤</button>
       <input type="text" id="text" maxlength="4000" placeholder="${t("write")}">
       <button id="send">${t("send")}</button>
       <input type="file" id="file" accept="image/*,video/*,audio/*" hidden>
-    </footer>`, `<button id="unpair">${t("unpair")}</button> ${logoutButton()}`);
-  bindLogout();
-  const list = $("list"), seen = new Set();
-  let last = 0, busy = null;
+    </footer>`, `<button id="back">${t("back")}</button>`);
+  $("back").onclick = showHome;
+  const list = $("list"), seen = new Set(), known = new Map(), picked = new Set(), hidden = new Set();
+  let last = 0, busy = null, replyTo = null;
+  const boxOf = id => list.querySelector(`[data-id="${id}"]`);
+  const preview = m => !m ? "…" : m.deleted ? t("deleted") : m.kind==="text" ? m.body.slice(0,80) : t({image:"photo",video:"vid",audio:"aud"}[m.kind]);
+
+  function quoteText(box, m){
+    const q = box.querySelector(".q");
+    if (q) q.textContent = preview(known.get(m.reply_to));
+  }
+  function selection(){
+    list.querySelectorAll(".msg").forEach(b=>b.classList.toggle("sel", picked.has(Number(b.dataset.id))));
+    $("bar").hidden = !picked.size;
+    $("count").textContent = picked.size;
+    $("b_reply").hidden = picked.size!==1 || known.get([...picked][0]).deleted;
+    $("b_all").hidden = ![...picked].every(id => known.get(id).sender===session.uid && !known.get(id).deleted);
+  }
+  const clear = ()=>{ picked.clear(); selection(); };
+  const toggle = id => { picked.has(id) ? picked.delete(id) : picked.add(id); selection(); };
+  function setReply(m){
+    replyTo = m ? m.id : null;
+    $("quote").hidden = !m;
+    $("qtext").textContent = m ? preview(m) : "";
+  }
+  function markDeleted(id){
+    const m = known.get(id), box = boxOf(id);
+    if (!m || !box || m.deleted) return;
+    m.deleted = true;
+    box.querySelectorAll(".q,.content").forEach(x=>x.remove());
+    const c = document.createElement("div");
+    c.className = "content gone"; c.textContent = t("deleted");
+    box.prepend(c);
+    list.querySelectorAll(".msg").forEach(b => { const r = known.get(Number(b.dataset.id)); if (r.reply_to===id) quoteText(b, r); });
+    if (replyTo===id) setReply(null);
+  }
+  function remove(id){
+    hidden.add(id); picked.delete(id);
+    const box = boxOf(id); if (box) box.remove();
+  }
+
+  $("b_x").onclick = clear;
+  $("q_x").onclick = ()=>setReply(null);
+  $("b_reply").onclick = ()=>{ setReply(known.get([...picked][0])); clear(); $("text").focus(); };
+  const erase = (btn, everyone) => {
+    if (!confirm(t("sure_del"))) return;
+    run(btn, async()=>{
+      const ids = [...picked];
+      const paths = everyone ? ids.map(id=>known.get(id).media_path).filter(Boolean) : [];
+      // الملفات أولاً: بعد الحذف لا يبقى مسارها محفوظاً
+      for (const p of paths) await api("/storage/v1/object/media/"+p, {method:"DELETE"});
+      await rpc("delete_messages", {p_ids:ids, p_everyone:everyone});
+      ids.forEach(everyone ? markDeleted : remove);
+      clear();
+    });
+  };
+  $("b_me").onclick = e => erase(e.target, false);
+  $("b_all").onclick = e => erase(e.target, true);
 
   function draw(m){
-    if (seen.has(m.id)) return;
+    if (seen.has(m.id) || hidden.has(m.id)) return;
+    known.set(m.id, m);
     seen.add(m.id); last = Math.max(last, m.id);
     const box = document.createElement("div");
     box.className = "msg" + (m.sender===session.uid ? " me" : "");
     box.dataset.id = m.id;
-    if (m.kind==="text") box.append(document.createTextNode(m.body));
-    else {
+    box.oncontextmenu = e => { e.preventDefault(); toggle(m.id); };
+    box.onclick = () => { if (picked.size) toggle(m.id); };
+    if (m.reply_to){
+      const q = document.createElement("div");
+      q.className = "q"; box.append(q); quoteText(box, m);
+    }
+    if (m.deleted){
+      const c = document.createElement("div");
+      c.className = "content gone"; c.textContent = t("deleted"); box.append(c);
+    } else if (m.kind==="text"){
+      const c = document.createElement("div");
+      c.className = "content"; c.textContent = m.body; box.append(c);
+    } else {
       const el = document.createElement(m.kind==="image" ? "img" : m.kind);
       if (m.kind!=="image"){ el.controls = true; el.preload = "metadata"; }
       api("/storage/v1/object/sign/media/"+m.media_path, {json:{expiresIn:86400}})
         .then(r => el.src = CONFIG.url + "/storage/v1" + r.signedURL).catch(fail);
+      el.className = "content";
       box.append(el);
     }
     const time = document.createElement("div");
@@ -172,7 +302,7 @@ function showChat(){
 
   function load(){
     if (!busy) busy = (async()=>{
-      const base = "/rest/v1/messages?select=*&couple_id=eq."+couple.id;
+      const base = "/rest/v1/messages?select=*&couple_id=eq."+couple.id+"&hidden_by=not.cs.{"+session.uid+"}";
       const rows = last
         ? await api(base+"&id=gt."+Math.max(0,last-20)+"&order=id.asc&limit=200")
         : (await api(base+"&order=id.desc&limit=100")).reverse();
@@ -180,6 +310,9 @@ function showChat(){
       const bottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
       const before = seen.size;
       rows.forEach(draw);
+      const gone = await api("/rest/v1/messages?select=id,deleted,hidden_by&couple_id=eq."+couple.id+"&or=(deleted.is.true,hidden_by.cs.{"+session.uid+"})&order=id.desc&limit=1000");
+      if (!list.isConnected) return;
+      gone.forEach(g => (g.hidden_by||[]).includes(session.uid) ? remove(g.id) : markDeleted(g.id));
       if (seen.size>before && bottom) list.scrollTop = list.scrollHeight;
     })().finally(()=>busy=null);
     return busy;
@@ -209,14 +342,15 @@ function showChat(){
     const ext = (mime.split("/")[1]||"bin").split(";")[0].replace(/[^a-z0-9]/gi,"");
     const path = `${couple.id}/${crypto.randomUUID()}.${ext}`;
     await api("/storage/v1/object/media/"+path, {method:"POST", body:blob, headers:{"Content-Type":mime.split(";")[0]}});
-    await post({kind, media_path:path});
+    await post({kind, media_path:path, reply_to:replyTo});
+    setReply(null);
   }
 
   $("send").onclick = e => run(e.target, async()=>{
     const body = $("text").value.trim();
     if (!body) return;
-    await post({kind:"text", body});
-    $("text").value = "";
+    await post({kind:"text", body, reply_to:replyTo});
+    $("text").value = ""; setReply(null);
   });
   $("attach").onclick = ()=>$("file").click();
   $("file").onchange = () => run($("attach"), async()=>{
@@ -244,9 +378,6 @@ function showChat(){
     setTimeout(()=>{ if (r.state==="recording") r.stop(); }, 120000);
   });
 
-  $("unpair").onclick = e => {
-    if (confirm(t("confirm"))) run(e.target, async()=>{ await rpc("unpair"); await route(); });
-  };
   timer = setTimeout(poll, 0);
 }
 
@@ -258,11 +389,13 @@ async function route(){
     me = rows[0];
     if (!me) return showProfile();
     couple = await rpc("my_couple");
-    couple ? showChat() : showPair();
+    couple ? showHome() : showPair();
   } catch(e){
     if (!session) return;
     screen("Duvy", `<div class="page"><button id="again">↻</button></div>`, logoutButton());
     bindLogout(); $("again").onclick = route; fail(e);
   }
 }
+// زر الرجوع في أندرويد
+window.goBack = () => { if (!back) return false; back(); return true; };
 route();
