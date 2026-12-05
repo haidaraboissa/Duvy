@@ -4,7 +4,7 @@ const T = {
   stop:"احذف بياناتي",saved:"انحفظ ✓",update:"حدّثي تاريخ آخر موعد ليرجع المؤشر",
   p_rest:"أيام تعب",p_up:"طاقة عم ترجع",p_glow:"أيام حلوة",p_calm:"أيام هادية",p_soft:"أيام حساسة",
   h_rest:"يمكن تكون تعبانة ومزعوجة هالأيام. تحمّلها ودلّلها، هي بتحبك.",h_up:"يمكن تكون طاقتها عم ترجع. وقت حلو لمشروع أو حديث سوا.",h_glow:"يمكن تكون مشتاقتلك. قلّلها كلمة حلوة 💗",h_calm:"أيام هادية غالباً. اسألها كيف يومها.",h_soft:"يمكن تكون حساسة أكتر من العادة. خليك لطيف وطوّل بالك.",
-  nudges:"النكزات",nudge:"انكز",as_notify:"إشعار هادي",as_alert:"تنبيه (صوت واهتزاز)",sent:"وصلت النكزة 💗",wait:"النكزة الجاية بعد",min:"دقيقة",got:"نكزك",back_nudge:"رد النكزة",close:"إغلاق",seen:"شافها",unseen:"لسا ما شافها",from_me:"منك",
+  nudges:"اشتقتلك",nudge:"ابعت اشتقتلك",as_notify:"إشعار هادي",as_alert:"تنبيه (صوت واهتزاز)",sent:"وصلت اشتقتلك 💗",wait:"فيك تبعتها بعد",min:"دقيقة",got:"💗 اشتقتلك… من",back_nudge:"وأنا كمان",close:"إغلاق",seen:"شافها",unseen:"لسا ما شافها",from_me:"منك",
   occ:"المناسبات",occ_title:"اسم المناسبة",occ_note:"ملاحظة أو تجهيزات (اختياري)",add:"إضافة",left:"باقي",ago:"مضى",today:"اليوم! 🎉",none:"ما في شي لسا",remove:"حذف",id:"البريد الإلكتروني أو رقم الهاتف مع رمز البلد",have:"عندي حساب",nohave:"إنشاء حساب جديد",bad_id:"اكتب بريداً صحيحاً، أو رقماً يبدأ بـ + ورمز البلد",short:"كلمة السر 6 أحرف على الأقل",
   wrong:"البيانات أو كلمة السر خاطئة",exists:"الحساب موجود، سجّل الدخول",closed:"التسجيل الجديد متوقف حالياً",
   chat:"المحادثة",settings:"الإعدادات",back:"رجوع",since:"مرتبطين من",days:"يوم",msgs:"رسالة",words:"كلمة",emojis:"إيموشن",
@@ -20,7 +20,7 @@ const T = {
   stop:"Delete my data",saved:"Saved ✓",update:"Update your last date to restore the indicator",
   p_rest:"Tired days",p_up:"Energy returning",p_glow:"Bright days",p_calm:"Calm days",p_soft:"Sensitive days",
   h_rest:"She may be tired or uncomfortable. Be patient and spoil her.",h_up:"Her energy may be returning. A good time to plan something.",h_glow:"She may be missing you. Say something sweet 💗",h_calm:"Likely calm days. Ask about her day.",h_soft:"She may be more sensitive than usual. Be gentle.",
-  nudges:"Nudges",nudge:"Nudge",as_notify:"Quiet notice",as_alert:"Alert (sound and vibration)",sent:"Nudge sent 💗",wait:"Next nudge in",min:"min",got:"nudged you",back_nudge:"Nudge back",close:"Close",seen:"Seen",unseen:"Not seen yet",from_me:"You",
+  nudges:"Miss you",nudge:"Send miss you",as_notify:"Quiet notice",as_alert:"Alert (sound and vibration)",sent:"Sent 💗",wait:"You can send again in",min:"min",got:"💗 Miss you… from",back_nudge:"Me too",close:"Close",seen:"Seen",unseen:"Not seen yet",from_me:"You",
   occ:"Occasions",occ_title:"Occasion name",occ_note:"Note or preparations (optional)",add:"Add",left:"In",ago:"Passed",today:"Today! 🎉",none:"Nothing yet",remove:"Delete",id:"Email, or phone number with country code",have:"I have an account",nohave:"Create a new account",bad_id:"Enter a valid email, or a number starting with + and country code",short:"Password needs at least 6 characters",
   wrong:"Wrong details or password",exists:"Account exists, please log in",closed:"New sign-ups are closed",
   chat:"Chat",settings:"Settings",back:"Back",since:"Together since",days:"days",msgs:"messages",words:"words",emojis:"emojis",
@@ -92,6 +92,8 @@ function message(e){
   if (m.includes("Invalid login")) return t("wrong");
   if (m.includes("already registered")) return t("exists");
   if (m.includes("Signups not allowed")) return t("closed");
+  if (m.includes("TOUCH_SOON")) return t("touch_soon");
+  if (m.includes("LETTER_TIME")) return t("letter_time");
   if (m.includes("TOO_SOON")) return t("wait") + " " + (m.split(":")[1]||15) + " " + t("min");
   if (m.includes("UPSET_LIMIT")) return t("up_limit");
   if (m.includes("DRAW_LIMIT")) return t("draw_limit");
@@ -206,6 +208,8 @@ function showHome(){
    ["gif",t("gifts"),showGifts],
    ["drw",t("draw"),showDraw],
    ["occ",t("occ"),showOccasions],
+   ["let",t("letters"),showLetters],
+   ["mem",t("memories"),showMemories],
    ...(female ? [["mood",t("mood"),showMood]] : []),
    ["loc",t("loc_t"),()=>sendLocation($("loc"))],
    ["ups",t("upset"),showUpset],
@@ -257,7 +261,7 @@ function showSettings(){
 function showChat(){
   back = showHome;
   screen(couple.partner_name, `<div id="bar" hidden>
-      <b id="count"></b><button id="b_reply">${t("reply")}</button><button id="b_me">${t("del_me")}</button><button id="b_all">${t("del_all")}</button><button id="b_x">✕</button>
+      <b id="count"></b><button id="b_mem">${t("mem_add")}</button><button id="b_reply">${t("reply")}</button><button id="b_me">${t("del_me")}</button><button id="b_all">${t("del_all")}</button><button id="b_x">✕</button>
     </div>
     <div id="list"></div>
     <div id="quote" hidden><span id="qtext"></span><button class="alt" id="q_x">✕</button></div>
@@ -289,6 +293,7 @@ function showChat(){
     list.querySelectorAll(".msg").forEach(b=>b.classList.toggle("sel", picked.has(Number(b.dataset.id))));
     $("bar").hidden = !picked.size;
     $("count").textContent = picked.size;
+    $("b_mem").hidden = ![...picked].every(id => !known.get(id).deleted);
     $("b_reply").hidden = picked.size!==1 || known.get([...picked][0]).deleted;
     $("b_all").hidden = ![...picked].every(id => known.get(id).sender===session.uid && !known.get(id).deleted);
   }
@@ -316,6 +321,9 @@ function showChat(){
   }
 
   $("b_x").onclick = clear;
+  $("b_mem").onclick = e => run(e.target, async()=>{
+    await rpc("add_memories", {p_ids:[...picked]}); clear(); ping(); toast(t("mem_added"), showMemories);
+  });
   $("q_x").onclick = ()=>setReply(null);
   $("b_reply").onclick = ()=>{ setReply(known.get([...picked][0])); clear(); $("text").focus(); };
   const erase = (btn, everyone) => {
@@ -482,6 +490,7 @@ function showChat(){
     setTimeout(()=>{ if (r.state==="recording") r.stop(); }, 120000);
   });
 
+  app.append(touchButton());
   timer = setTimeout(poll, 0);
 }
 
@@ -636,11 +645,10 @@ function sendLocation(btn){
 }
 
 // ---- مؤشر المزاج ----
-const FACE = {rest:["🥺",25], up:["🙂",65], glow:["🥰",95], calm:["😌",60], soft:["🌧️",35]};
+const FACE = {rest:"🥺", up:"🙂", glow:"🥰", calm:"😌", soft:"🌧️"};
 function gauge(phase){
-  const box = el("div","card"), bar = el("div","bar"), fill = el("i");
-  fill.style.width = FACE[phase][1] + "%"; bar.append(fill);
-  box.append(el("div","face",FACE[phase][0]), el("b","",t("p_"+phase)), bar);
+  const box = el("div","moodbox");
+  box.append(el("div","face",FACE[phase]), el("b","",t("p_"+phase)));
   return box;
 }
 const todayIso = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };

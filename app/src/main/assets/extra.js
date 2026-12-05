@@ -1,15 +1,15 @@
 // مزعوج منك، الهدايا، الرسمة، الراديو والأغاني
-Object.assign(T.ar, {gifts:"الهدايا",draw:"رسمة",music:"راديو وأغاني",upset:"مزعوج منك",loc_t:"موقعي",
+Object.assign(T.ar, {gifts:"الهدايا",draw:"من إيدي لقلبك",music:"راديو وأغاني",upset:"مزعوج منك",loc_t:"موقعي",
   send_gift:"اختار هدية وابعتها",gift_sent:"انبعتت الهدية 💝",box:"صندوق هداياي",pick_show:"اكبس على هدية لتظهر بالواجهة",test_free:"بالنسخة التجريبية الهدايا بلا دفع",g_love:"بحبك",g_miss:"اشتقتلك",new_gift:"إلك هدية من",
-  eraser:"ممحاة",undo:"تراجع",clear:"مسح",word:"اكتب كلمة",put:"ضيفها",send_draw:"ابعت الرسمة",draw_left:"باقي إلك اليوم",draw_sent:"انبعتت رسمتك 🎨",draw_limit:"خلصت رسمتين اليوم",draw_hint:"بتظهر لشريكك 5 ثواني لما يفتح التطبيق",
+  eraser:"ممحاة",undo:"تراجع",clear:"مسح",word:"اكتب كلمة",put:"ضيفها",send_draw:"ابعتها",draw_left:"باقي إلك اليوم",draw_sent:"وصلت من إيدك لقلبه 💌",draw_limit:"خلصت المرتين لليوم",draw_hint:"بتظهر لشريكك 5 ثواني لما يفتح التطبيق",
   up_on:"أنا مزعوج منك كتير",up_off:"خلص، ما عاد مزعوج 💞",up_mine:"إنت بحالة مزعوج منك",up_other:"فات بحالة مزعوج منك كتير",up_rules:"طول ما الحالة شغالة، لكل واحد: رسالتين وصورة بالساعة، ومقطع صوت ومقطع فيديو باليوم. وبتوصلكم ذكرى حلوة مرتين باليوم.",up_limit:"وصلت للحد المسموح بحالة مزعوج منك",
-  m_title:"تذكروا… 💗",m_chat:"من حديثكم",m_photo:"صورة بعتها",m_nudges:"أكتر يوم نكزتوا بعض",m_times:"نكزة",m_time:"أكتر يوم حكيتوا فيه، تقريباً",m_min:"دقيقة",m_song:"غنية اختارها",
+  m_title:"تذكروا… 💗",m_chat:"من حديثكم",m_photo:"صورة بعتها",m_nudges:"أكتر يوم اشتقتوا لبعض",m_times:"مرة",m_time:"أكتر يوم حكيتوا فيه، تقريباً",m_min:"دقيقة",m_song:"غنية اختارها",
   radio:"راديو",song:"أغنية خاصة",all_c:"كل البلاد",search:"بحث",station:"اسم المحطة (اختياري)",no_res:"ما في نتائج",yt_find:"دوّر بيوتيوب",yt_paste:"الصق رابط الأغنية من يوتيوب",yt_send:"اهدي الأغنية",yt_bad:"الرابط مو صحيح",asked:"انبعت الطلب، ناطرين الموافقة",wants_radio:"بدو تسمعوا راديو",wants_song:"مهديك أغنية",yes:"موافق",no:"لا"});
-Object.assign(T.en, {gifts:"Gifts",draw:"Drawing",music:"Radio & songs",upset:"Upset with you",loc_t:"My location",
+Object.assign(T.en, {gifts:"Gifts",draw:"From me to you",music:"Radio & songs",upset:"Upset with you",loc_t:"My location",
   send_gift:"Pick a gift to send",gift_sent:"Gift sent 💝",box:"My gift box",pick_show:"Tap a gift to show it on the home screen",test_free:"Gifts are free in the test version",g_love:"Love you",g_miss:"Miss you",new_gift:"A gift from",
   eraser:"Eraser",undo:"Undo",clear:"Clear",word:"Write a word",put:"Add",send_draw:"Send drawing",draw_left:"Left today",draw_sent:"Drawing sent 🎨",draw_limit:"Both drawings used today",draw_hint:"Your partner sees it for 5 seconds on opening the app",
   up_on:"I am really upset with you",up_off:"I'm not upset anymore 💞",up_mine:"You are in upset mode",up_other:"is really upset with you",up_rules:"While on, each of you can send 2 messages and 1 photo per hour, 1 audio and 1 video per day. You both get a sweet memory twice a day.",up_limit:"Limit reached in upset mode",
-  m_title:"Remember… 💗",m_chat:"From your chat",m_photo:"A photo sent by",m_nudges:"Your biggest nudge day",m_times:"nudges",m_time:"Your longest chat day, about",m_min:"minutes",m_song:"A song chosen by",
+  m_title:"Remember… 💗",m_chat:"From your chat",m_photo:"A photo sent by",m_nudges:"The day you missed each other most",m_times:"times",m_time:"Your longest chat day, about",m_min:"minutes",m_song:"A song chosen by",
   radio:"Radio",song:"A song for you",all_c:"All countries",search:"Search",station:"Station name (optional)",no_res:"No results",yt_find:"Search YouTube",yt_paste:"Paste the YouTube link",yt_send:"Dedicate song",yt_bad:"Invalid link",asked:"Request sent, waiting",wants_radio:"wants to listen to the radio together",wants_song:"dedicated a song to you",yes:"Accept",no:"No"});
 
 const GIFTS = {heart:"💖",kiss:"💋",bear:"🧸",rose:"🌹",letter:"💌",bouquet:"💐",love:"g_love",miss:"g_miss"};
@@ -51,82 +51,145 @@ function showGifts(){
   load().catch(fail);
 }
 
-// ===== الرسمة =====
+// ===== من إيدي لقلبك =====
+// ثلاث طبقات: الصورة تحت، ثم الرسم والبصمات، ثم الكتابة فوق (تبقى قابلة للتعديل حتى الإرسال)
 function showDraw(){
   back = showHome;
   screen(t("draw"), `<div class="page">
     <small>${t("draw_hint")}</small>
     <canvas id="pad" width="600" height="750"></canvas>
-    <div class="line"><button class="alt" id="d_kiss">${t("kiss")}</button><button class="alt" id="d_fog">${t("fog")}</button></div>
-    <small id="k_hint" hidden>${t("kiss_hint")}</small>
-    <div class="line"><button class="alt" id="d_photo">🖼️ ${t("photo_add")}</button><button class="alt" id="d_lip">👄 ${t("lip_photo")}</button></div>
-    <label>${t("opacity")}<input type="range" id="d_alpha" min="10" max="100" value="45"></label>
+    <div class="line"><button class="alt" id="d_kiss">${t("kiss")}</button><button class="alt" id="d_heart">${t("heart_btn")}</button><button class="alt" id="d_photo">🖼️ ${t("photo_add")}</button></div>
+    <small id="k_hint" hidden></small>
+    <div id="d_pbox" hidden><label>${t("opacity")}<input type="range" id="d_alpha" min="10" max="100"></label><button class="alt" id="d_pdel">${t("photo_del")}</button></div>
     <input type="file" id="d_file" accept="image/*" hidden>
     <div class="colors" id="colors"></div>
     <div class="line"><button class="alt" id="d_er">${t("eraser")}</button><button class="alt" id="d_un">${t("undo")}</button><button class="alt" id="d_cl">${t("clear")}</button></div>
     <div class="line"><input id="d_word" maxlength="30" placeholder="${t("word")}"><button class="alt" id="d_put">${t("put")}</button></div>
+    <div id="d_tbox" class="card" hidden><small>${t("txt_hint")}</small><label>${t("txt_size")}<input type="range" id="d_size" min="24" max="200"></label>
+      <div class="line"><button id="d_ok">${t("done")}</button><button class="alt" id="d_tdel">${t("remove")}</button></div></div>
     <div id="note"></div><button id="d_send">${t("send_draw")}</button></div>`, backButton());
   $("back").onclick = showHome;
-  const pad = $("pad"), g = pad.getContext("2d"), history = [];
-  let color = "#e91e63", erasing = false, drawing = false, used = false, kissing = false, blend = false;
-  const white = ()=>{ g.fillStyle = "#fff"; g.fillRect(0,0,pad.width,pad.height); };
-  const snap = ()=>{ history.push(g.getImageData(0,0,pad.width,pad.height)); if (history.length>15) history.shift(); };
-  const at = e => { const r = pad.getBoundingClientRect(); return [(e.clientX-r.left)*pad.width/r.width, (e.clientY-r.top)*pad.height/r.height]; };
-  white();
-  const setKiss = on => { kissing = on; $("d_kiss").classList.toggle("on", on); $("k_hint").hidden = !on; };
-  $("d_kiss").onclick = ()=>setKiss(!kissing);
-  $("d_fog").onclick = ()=>{ snap(); fog(g, pad.width, pad.height); used = true; setKiss(true); };
-  const pick = multiply => { blend = multiply; $("d_file").click(); };
-  $("d_photo").onclick = ()=>pick(false);
-  $("d_lip").onclick = ()=>pick(true);
+  const pad = $("pad"), g = pad.getContext("2d"), W = pad.width, H = pad.height, history = [];
+  const ink = el("canvas"); ink.width = W; ink.height = H;
+  const k = ink.getContext("2d");
+  let photo = null, alpha = .45, texts = [], chosen = null, drag = null;
+  let color = "#e91e63", erasing = false, drawing = false, used = false, stamp = null;
+
+  function render(outline = true){
+    g.fillStyle = "#fff"; g.fillRect(0,0,W,H);
+    if (photo){
+      const f = Math.min(W/photo.width, H/photo.height), w = photo.width*f, h = photo.height*f;
+      g.globalAlpha = alpha; g.drawImage(photo, (W-w)/2, (H-h)/2, w, h); g.globalAlpha = 1;
+    }
+    g.drawImage(ink, 0, 0);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    texts.forEach(x => {
+      g.font = `bold ${x.size}px sans-serif`; g.fillStyle = x.color; g.fillText(x.text, x.x, x.y);
+      if (outline && x===chosen){
+        const w = g.measureText(x.text).width;
+        g.save(); g.setLineDash([10,8]); g.lineWidth = 3; g.strokeStyle = "#7a0e2e";
+        g.strokeRect(x.x-w/2-8, x.y-x.size*.7, w+16, x.size*1.4); g.restore();
+      }
+    });
+  }
+  const snap = ()=>{
+    history.push({ink:k.getImageData(0,0,W,H), texts:texts.map(x => ({...x})), photo, alpha});
+    if (history.length>15) history.shift();
+  };
+  const panels = ()=>{
+    $("d_pbox").hidden = !photo; $("d_alpha").value = Math.round(alpha*100);
+    $("d_tbox").hidden = !chosen; if (chosen) $("d_size").value = chosen.size;
+  };
+  const choose = x => { chosen = x; panels(); render(); };
+  const setStamp = kind => {
+    stamp = kind;
+    $("d_kiss").classList.toggle("on", kind==="kiss"); $("d_heart").classList.toggle("on", kind==="heart");
+    $("k_hint").hidden = !kind; if (kind) $("k_hint").textContent = t(kind+"_hint");
+  };
+  const eraser = on => { erasing = on; $("d_er").classList.toggle("on", on); };
+  const at = e => { const r = pad.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width, (e.clientY-r.top)*H/r.height]; };
+  const textAt = (x,y) => [...texts].reverse().find(item => {
+    g.font = `bold ${item.size}px sans-serif`;
+    return Math.abs(x-item.x) <= g.measureText(item.text).width/2+15 && Math.abs(y-item.y) <= item.size*.7+10;
+  });
+
+  $("d_kiss").onclick = ()=>{ eraser(false); choose(null); setStamp(stamp==="kiss" ? null : "kiss"); };
+  $("d_heart").onclick = ()=>{ eraser(false); choose(null); setStamp(stamp==="heart" ? null : "heart"); };
+  $("d_photo").onclick = ()=>$("d_file").click();
   $("d_file").onchange = ()=>run(null, async()=>{
     const f = $("d_file").files[0]; $("d_file").value = "";
     if (!f) return;
     const img = await loadImage(f);
     if (!pad.isConnected) return;
-    const k = Math.min(pad.width/img.width, pad.height/img.height), w = img.width*k, h = img.height*k;
-    snap(); g.save();
-    g.globalAlpha = Number($("d_alpha").value)/100;
-    // الدمج بالضرب يخفي الورقة البيضاء ويبقي أثر الشفاه
-    if (blend) g.globalCompositeOperation = "multiply";
-    g.drawImage(img, (pad.width-w)/2, (pad.height-h)/2, w, h);
-    g.restore(); used = true;
+    snap(); photo = img; alpha = .45; used = true; panels(); render();
   });
+  $("d_alpha").oninput = ()=>{ alpha = Number($("d_alpha").value)/100; render(); };
+  $("d_pdel").onclick = ()=>{ snap(); photo = null; panels(); render(); };
+
   pad.onpointerdown = e => {
-    if (kissing){
+    const [x,y] = at(e), hit = textAt(x,y);
+    if (hit){
+      pad.setPointerCapture(e.pointerId); snap();
+      drag = {item:hit, dx:hit.x-x, dy:hit.y-y}; choose(hit); return;
+    }
+    // لمسة خارج الكتابة المحددة تلغي تحديدها فقط
+    if (chosen){ choose(null); return; }
+    if (stamp){
       snap(); used = true;
-      const [x,y] = at(e), touch = Math.max(e.width||0, e.height||0);
-      lips(g, x, y, Math.min(300, Math.max(150, touch*4)));
-      return;
+      const touch = Math.max(e.width||0, e.height||0), size = Math.min(300, Math.max(150, touch*4));
+      if (stamp==="kiss") lips(k, x, y, size); else stampHeart(k, x, y, size, color);
+      render(); return;
     }
     pad.setPointerCapture(e.pointerId); snap(); drawing = used = true;
-    g.strokeStyle = erasing ? "#fff" : color; g.lineWidth = erasing ? 40 : 9; g.lineCap = g.lineJoin = "round";
-    const [x,y] = at(e); g.beginPath(); g.moveTo(x,y); g.lineTo(x+.1,y); g.stroke();
+    k.globalCompositeOperation = erasing ? "destination-out" : "source-over";
+    k.strokeStyle = color; k.lineWidth = erasing ? 40 : 9; k.lineCap = k.lineJoin = "round";
+    k.beginPath(); k.moveTo(x,y); k.lineTo(x+.1,y); k.stroke(); render();
   };
-  pad.onpointermove = e => { if (!drawing) return; const [x,y] = at(e); g.lineTo(x,y); g.stroke(); };
-  pad.onpointerup = pad.onpointercancel = ()=>{ drawing = false; };
-  ["#e91e63","#d50000","#ff9100","#ffd600","#00c853","#00b0ff","#304ffe","#aa00ff","#111111"].forEach(c => {
+  pad.onpointermove = e => {
+    const [x,y] = at(e);
+    if (drag){
+      drag.item.x = Math.min(W, Math.max(0, x+drag.dx)); drag.item.y = Math.min(H, Math.max(0, y+drag.dy)); render();
+    } else if (drawing){ k.lineTo(x,y); k.stroke(); render(); }
+  };
+  pad.onpointerup = pad.onpointercancel = ()=>{ drawing = false; drag = null; k.globalCompositeOperation = "source-over"; };
+
+  ["#e91e63","#d50000","#ff9100","#ffd600","#00c853","#00b0ff","#304ffe","#aa00ff","#111111","#ffffff"].forEach(c => {
     const b = el("button","dot"); b.style.background = c;
-    b.onclick = ()=>{ color = c; erasing = false; setKiss(false); $("d_er").classList.remove("on"); };
+    if (c==="#ffffff") b.style.borderColor = "#bbb";
+    b.onclick = ()=>{
+      color = c;
+      if (chosen){ snap(); chosen.color = c; render(); } else eraser(false);
+    };
     $("colors").append(b);
   });
-  $("d_er").onclick = ()=>{ setKiss(false); erasing = !erasing; $("d_er").classList.toggle("on", erasing); };
-  $("d_un").onclick = ()=>{ const last = history.pop(); if (last) g.putImageData(last,0,0); };
-  $("d_cl").onclick = ()=>{ snap(); white(); used = false; };
+  $("d_er").onclick = ()=>{ setStamp(null); choose(null); eraser(!erasing); };
+  $("d_un").onclick = ()=>{
+    const last = history.pop(); if (!last) return;
+    k.putImageData(last.ink,0,0); texts = last.texts; photo = last.photo; alpha = last.alpha;
+    chosen = null; panels(); render();
+  };
+  $("d_cl").onclick = ()=>{ snap(); k.clearRect(0,0,W,H); texts = []; photo = null; used = false; choose(null); };
   $("d_put").onclick = ()=>{
     const w = $("d_word").value.trim(); if (!w) return;
-    snap(); used = true; g.fillStyle = color; g.font = "bold 64px sans-serif"; g.textAlign = "center";
-    g.fillText(w, pad.width/2, pad.height/2, pad.width-40); $("d_word").value = "";
+    snap(); used = true; setStamp(null); eraser(false);
+    const item = {text:w, x:W/2, y:H/2, size:64, color};
+    texts.push(item); $("d_word").value = ""; choose(item);
   };
+  $("d_size").oninput = ()=>{ if (chosen){ chosen.size = Number($("d_size").value); render(); } };
+  $("d_ok").onclick = ()=>choose(null);
+  $("d_tdel").onclick = ()=>{ snap(); texts = texts.filter(x => x!==chosen); choose(null); };
+  render();
+
   const count = async()=>{
     const n = await rpc("drawings_left"); if (!pad.isConnected) return;
     $("note").textContent = n ? t("draw_left")+": "+n : t("draw_limit");
     $("d_send").disabled = !n;
   };
   $("d_send").onclick = () => {
-    if (!used) return;
+    if (!used || (!texts.length && !photo && !k.getImageData(0,0,W,H).data.some(v => v))) return;
     run($("d_send"), async()=>{
       if (!await rpc("drawings_left")) throw new Error("DRAW_LIMIT");
+      choose(null); render(false);
       const blob = await new Promise(ok => pad.toBlob(ok, "image/png"));
       const path = `${couple.id}/draw-${crypto.randomUUID()}.png`;
       await api("/storage/v1/object/media/"+path, {method:"POST", body:blob, headers:{"Content-Type":"image/png"}});
@@ -134,7 +197,7 @@ function showDraw(){
       const small = el("canvas"); small.width = 480; small.height = 600;
       small.getContext("2d").drawImage(pad, 0, 0, 480, 600);
       await rpc("send_drawing", {p_path:path, p_preview:small.toDataURL("image/jpeg", .75)}); ping();
-      history.length = 0; white(); used = false;
+      history.length = 0; k.clearRect(0,0,W,H); texts = []; photo = null; used = false; panels(); render();
       await count(); $("note").textContent = t("draw_sent") + " — " + $("note").textContent;
     });
   };
@@ -265,10 +328,10 @@ function popup(){
   return {pop, card};
 }
 let watching = false;
-function toast(text){
+function toast(text, go = showChat){
   document.querySelectorAll(".toast").forEach(x=>x.remove());
   const box = el("button","toast",text);
-  box.onclick = ()=>{ box.remove(); showChat(); };
+  box.onclick = ()=>{ box.remove(); go(); };
   document.body.append(box); setTimeout(()=>box.remove(), 6000);
 }
 // رسالة جديدة والتطبيق مفتوح على شاشة غير المحادثة
@@ -287,6 +350,8 @@ async function checkExtra(){
   const same = () => couple && couple.id===mine;
   try {
     await newMessage(mine);
+    // قبل تشغيل ملف 0.8 تفشل هذه وحدها ولا توقف الباقي
+    await checkNew(mine).catch(()=>{});
     const p = (await api("/rest/v1/plays?select=*&couple_id=eq."+mine+"&order=id.desc&limit=1"))[0];
     if (!same()) return;
     const fresh = p && p.status==="accepted" && Date.now()-new Date(p.answered_at) < 3*3600000;

@@ -154,6 +154,18 @@ button.alt{color:var(--main);background:#fffbe8}
 button.tile,button.stat,button.gift{color:var(--ink)}
 button.faded{color:#9a7b80}
 .featured{margin:6px 0}
+.moodbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+#bar{flex-wrap:wrap}
+textarea{width:100%;min-height:90px;padding:12px;border:1px solid #e0bd5c;border-radius:18px;font-size:16px;background:#ffffffdd;font-family:inherit}
+#d_pbox{display:flex;flex-direction:column;gap:6px}
+#app button.touch{position:fixed;inset-inline-end:10px;bottom:78px;width:52px;height:52px;padding:0;border-radius:50%;font-size:26px;background:#fffbe8;border:2px solid #f6c945;z-index:5}
+.burst{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#3d081855;animation:vanish 3.5s forwards}
+.burst .big{font-size:130px;animation:beat .45s infinite}
+.burst b{font-size:36px;color:#ffe38a;text-align:center;text-shadow:0 0 8px #c99a1e,0 0 18px #ffd54f,0 2px 4px #000;animation:blink .35s infinite alternate}
+.burst i{position:absolute;left:50%;top:45%;color:#ffd54f;font-style:normal;text-shadow:0 0 8px #fff1c1;animation:spark 1.3s ease-out infinite}
+@keyframes spark{from{transform:translate(0,0) scale(.3);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.4);opacity:0}}
+@keyframes vanish{85%{opacity:1}to{opacity:0}}
+audio{max-width:100%}
 </style>
 </head>
 <body>
@@ -162,6 +174,7 @@ button.faded{color:#9a7b80}
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script src="style6.js"></script>
+<script src="v8.js"></script>
 <script src="extra.js"></script>
 </body>
 </html>

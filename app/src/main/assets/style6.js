@@ -1,14 +1,14 @@
 // المظهر والإضافات: القلب النابض، الإطار الروماني، أيقونات مرسومة، تاريخ الارتباط
 Object.assign(T.ar, {anniv:"تاريخ ارتباطكم",bad_date:"التاريخ غير صحيح",
-  photo_add:"صورة شفافة",opacity:"شفافية الصورة",kiss:"💋 بوسة",kiss_hint:"بوس الشاشة أو المسها لتطبع البوسة",fog:"مراية بخار",lip_photo:"بصمة من صورة",
+  photo_add:"صورة",heart_btn:"❤️ قلب",photo_del:"شيل الصورة",txt_size:"حجم الكتابة",done:"تم",opacity:"شفافية الصورة",kiss:"💋 بوسة",kiss_hint:"بوس الشاشة أو المسها لتطبع البوسة",heart_hint:"المس الورقة لتطبع قلب",txt_hint:"اسحب الكتابة لتحركها، واختار لونها من الألوان",
   hours:"ساعة حكي",typing:"عم يكتب…",find_song:"🎵 دوّر على أغنية",song_send:"❤️ ابعتها لنسمعها سوا",song_hint:"دوّر على الأغنية وافتحها، وبعدها اكبس هون",song_phone:"البحث بيشتغل من تطبيق الموبايل",hide_gift:"لا تعرض الهدية بالواجهة",
   got_msg:"💬 وصلتك رسالة",got_loc:"📍 وصلك موقع",perm_t:"فعّل التنبيهات",perm_notify:"🔔 اسمح بالإشعارات",perm_battery:"🔋 خليه يشتغل والتطبيق مسكر",perm_overlay:"🎨 اسمح للرسمة تظهر عند فتح الموبايل",
-  n_running:"شغّال لتوصلك رسائل حبيبك",n_message:"💬 رسالة من {n}",n_location:"📍 {n} بعتلك موقع",n_gift:"🎁 هدية من {n}",n_play:"🎵 {n} بدو تسمعوا سوا",n_nudge:"👉 {n} نكزك",n_upset:"💔 {n} مزعوج منك",n_mood:"🌸 تغيّر مزاج {n}",n_drawing:"🎨 رسمة من {n}"});
+  n_running:"شغّال لتوصلك رسائل حبيبك",n_message:"💬 رسالة من {n}",n_location:"📍 {n} بعتلك موقع",n_gift:"🎁 هدية من {n}",n_play:"🎵 {n} بدو تسمعوا سوا",n_nudge:"💗 {n}: اشتقتلك",n_upset:"💔 {n} مزعوج منك",n_mood:"🌸 تغيّر مزاج {n}",n_drawing:"💌 من إيد {n} لقلبك"});
 Object.assign(T.en, {anniv:"Your relationship date",bad_date:"Invalid date",
-  photo_add:"Faded photo",opacity:"Photo opacity",kiss:"💋 Kiss",kiss_hint:"Kiss or touch the screen to leave a print",fog:"Foggy mirror",lip_photo:"Print from photo",
+  photo_add:"Photo",heart_btn:"❤️ Heart",photo_del:"Remove photo",txt_size:"Text size",done:"Done",opacity:"Photo opacity",kiss:"💋 Kiss",kiss_hint:"Kiss or touch the screen to leave a print",heart_hint:"Touch the paper to stamp a heart",txt_hint:"Drag the text to move it, pick its color below",
   hours:"hours of chat",typing:"typing…",find_song:"🎵 Find a song",song_send:"❤️ Send it to listen together",song_hint:"Search, open the song, then tap here",song_phone:"Search works in the phone app",hide_gift:"Don't show the gift on the home screen",
   got_msg:"💬 New message",got_loc:"📍 Location received",perm_t:"Turn on alerts",perm_notify:"🔔 Allow notifications",perm_battery:"🔋 Keep working when closed",perm_overlay:"🎨 Show drawings when the phone opens",
-  n_running:"Running to deliver your partner's messages",n_message:"💬 Message from {n}",n_location:"📍 {n} sent a location",n_gift:"🎁 A gift from {n}",n_play:"🎵 {n} wants to listen together",n_nudge:"👉 {n} nudged you",n_upset:"💔 {n} is upset with you",n_mood:"🌸 {n}'s mood changed",n_drawing:"🎨 A drawing from {n}"});
+  n_running:"Running to deliver your partner's messages",n_message:"💬 Message from {n}",n_location:"📍 {n} sent a location",n_gift:"🎁 A gift from {n}",n_play:"🎵 {n} wants to listen together",n_nudge:"💗 {n} misses you",n_upset:"💔 {n} is upset with you",n_mood:"🌸 {n}'s mood changed",n_drawing:"💌 From {n} to you"});
 
 // رسم أصلي: شخص يهمس بأذن الآخر، حسب جنس المستخدم
 // رأس جانبي ينظر إلى اليسار
@@ -115,7 +115,7 @@ function setStat(id, value){
   num.style.fontSize = [0,24,22,19,16,14][Math.min(5, text.length)] + "px";
 }
 
-// ===== أيقونات الأقسام: تتحرك قليلاً ثم تتوقف =====
+// ===== أيقونات الأقسام =====
 const svg = body => `<svg viewBox="0 0 48 48" width="50" height="50">${body}</svg>`;
 const ICONS = {
   open: svg(`<path d="M6 10h36a3 3 0 013 3v18a3 3 0 01-3 3H22l-11 9v-9H6a3 3 0 01-3-3V13a3 3 0 013-3z" fill="#7a0e2e"/><g fill="#fff1c1"><circle class="a-dot" cx="14" cy="22" r="3.500"/><circle class="a-dot d2" cx="24" cy="22" r="3.500"/><circle class="a-dot d3" cx="34" cy="22" r="3.500"/></g>`),
@@ -128,10 +128,22 @@ const ICONS = {
   ups: svg(`<path class="a-left" d="M23 41C2 28 1 16 8 11c6-4 13-1 15 4l-4 8 7 6z" fill="#7a0e2e"/><path class="a-right" d="M26 41l3-12-7-6 4-8c2-5 9-8 15-4 7 5 6 17-15 30z" fill="#a3173f"/>`),
   set: svg(`<g class="a-spin"><g fill="#7a0e2e">${[0,45,90,135,180,225,270,315].map(d=>`<rect x="20" y="3" width="8" height="10" rx="2" transform="rotate(${d} 24 24)"/>`).join("")}<circle cx="24" cy="24" r="15"/></g><circle cx="24" cy="24" r="6" fill="#fff1c1"/></g>`)
 };
-function playIcons(){
-  const grid = document.getElementById("grid");
+// أيقونة بعد أيقونة: كل واحدة تكمل حركتها، وبعد الأخيرة نبدأ من جديد
+let iconRound = 0;
+async function playIcons(){
+  const grid = document.getElementById("grid"), mine = ++iconRound;
   if (!grid) return;
-  grid.classList.remove("go"); void grid.offsetWidth; grid.classList.add("go");
+  grid.querySelectorAll(".go").forEach(x => x.classList.remove("go"));
+  const pause = ms => new Promise(ok => setTimeout(ok, ms));
+  for (let i=0; mine===iconRound && grid.isConnected; i++){
+    const tile = grid.children[i % grid.children.length];
+    if (!tile || document.hidden){ await pause(1000); continue; }
+    void tile.offsetWidth; tile.classList.add("go");
+    const moves = tile.getAnimations ? tile.getAnimations({subtree:true}) : [];
+    await (moves.length ? Promise.all(moves.map(m => m.finished.catch(()=>{}))) : pause(2500));
+    await pause(150);
+    tile.classList.remove("go");
+  }
 }
 
 // ===== الإشعارات والتطبيق مسكر (أوامر لأندرويد) =====
@@ -140,11 +152,11 @@ function native(cmd){
   return window.prompt("duvy", JSON.stringify(cmd));
 }
 function deviceStatus(){ try { return JSON.parse(native({cmd:"status"})); } catch(e){ return null; } }
-const NOTICES = ["running","message","location","gift","play","nudge","upset","mood","drawing"];
+const NOTICES = ["running","message","location","gift","play","nudge","upset","mood","drawing","touch","letter"];
 let linking = false;
 async function linkDevice(){
   const status = deviceStatus();
-  const mine = session && couple && session.uid + ":" + couple.id;
+  const mine = session && couple && session.uid + ":" + couple.id + ":0.8";
   if (!status || !mine || linking || (status.device && localStorage.getItem("devFor")===mine)) return;
   linking = true;
   try {
@@ -210,7 +222,7 @@ function extraSettings(page){
   });
 }
 
-// ===== الرسمة: صورة شفافة، مراية بخار، وبصمة بوسة =====
+// ===== الرسمة: بصمة البوسة والقلب =====
 function lips(g, x, y, size){
   const c = document.createElement("canvas"); c.width = 240; c.height = 180;
   const l = c.getContext("2d"); l.translate(120,90); l.scale(2,2);
@@ -232,14 +244,12 @@ function lips(g, x, y, size){
   g.drawImage(c, -.6*size, -.45*size, 1.2*size, .9*size);
   g.restore();
 }
-function fog(g, w, h){
-  const grad = g.createLinearGradient(0,0,w,h);
-  grad.addColorStop(0,"#dfe9ee"); grad.addColorStop(.5,"#b9c9d3"); grad.addColorStop(1,"#d5dfe6");
-  g.fillStyle = grad; g.fillRect(0,0,w,h);
-  for (let i=0;i<900;i++){
-    g.fillStyle = `rgba(255,255,255,${.15+Math.random()*.4})`;
-    g.beginPath(); g.arc(Math.random()*w, Math.random()*h, Math.random()*2.6, 0, 7); g.fill();
-  }
+function stampHeart(g, x, y, size, color){
+  g.save(); g.translate(x,y); g.scale(size/100, size/100); g.fillStyle = color;
+  g.beginPath(); g.moveTo(0,40);
+  g.bezierCurveTo(-70,-4,-48,-52,-20,-42); g.bezierCurveTo(-8,-38,-2,-30,0,-22);
+  g.bezierCurveTo(2,-30,8,-38,20,-42); g.bezierCurveTo(48,-52,70,-4,0,40);
+  g.fill(); g.restore();
 }
 function loadImage(file){
   return new Promise((ok, no) => {
