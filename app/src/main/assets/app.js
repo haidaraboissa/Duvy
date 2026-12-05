@@ -96,6 +96,11 @@ function message(e){
   if (m.includes("GARDEN_FED")) return t("garden_fed");
   if (m.includes("GARDEN_STATE")) return t("garden_state");
   if (m.includes("GIFT_LOCKED")) return t("gift_locked");
+  if (m.includes("PET_FULL")) return t("pet_full");
+  if (m.includes("PET_TIRED")) return t("pet_tired");
+  if (m.includes("PET_ASLEEP")) return t("pet_asleep");
+  if (m.includes("PET_LOCKED")) return t("pet_locked");
+  if (m.includes("PET_EXISTS")) return t("pet_exists");
   if (m.includes("GAME_BUSY")) return t("game_busy");
   if (m.includes("GAME_TURN")) return t("game_turn");
   if (m.includes("TOUCH_SOON")) return t("touch_soon");
@@ -218,6 +223,7 @@ function showHome(){
    ["occ",t("occ"),showOccasions],
    ["games",t("games"),showGames],
    ["garden",t("garden"),showGarden],
+   ["pet",t("pet"),showPet],
    ["let",t("letters"),showLetters],
    ["mem",t("memories"),showMemories],
    ...(female ? [["mood",t("mood"),showMood]] : []),

@@ -198,6 +198,22 @@ button.swatch{color:#fff;border:3px solid transparent}button.swatch.on{border-co
 @keyframes drift{to{transform:translateX(46px)}}
 @keyframes flutter{25%{transform:translate(60px,-14px) rotate(12deg)}50%{transform:translate(130px,10px) rotate(-8deg)}75%{transform:translate(50px,16px)}}
 @keyframes fall{from{transform:translateY(-10px);opacity:1}to{transform:translateY(80px);opacity:0}}
+/* حيواننا */
+.stage{position:relative;border-radius:26px;overflow:hidden;box-shadow:0 6px 16px #0003;touch-action:pan-y;transition:filter .6s}
+.stage canvas{display:block;width:100%;height:auto;border-radius:0;background:transparent;box-shadow:none;border:0}
+.stage.room{background:radial-gradient(circle at 18% 20%,#fff9 0 26px,transparent 27px),linear-gradient(#ffe3ec 0 68%,#e9b98a 68%,#d59f6c)}
+.stage.sea{background:linear-gradient(#bdf0ff,#3aa7d8 60%,#1c6ea8 88%,#e8cf8e 88%)}
+.stage.night{filter:brightness(.6) saturate(.8)}
+.stage .big{text-align:center;font-size:140px;padding:40px 0}
+.zz{position:absolute;top:16px;right:22px;font-size:34px;animation:blink 1.4s infinite alternate}
+.bubble{position:absolute;bottom:-20px;border-radius:50%;border:2px solid #fff;background:#ffffff40;animation:up 5s linear infinite;pointer-events:none}
+.rise{position:absolute;bottom:18%;font-style:normal;font-size:28px;opacity:0;animation:rise 1.5s ease-out forwards;pointer-events:none}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.kinds button.on{outline:3px solid #f6c945}
+.meter{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:8px}
+@keyframes up{to{transform:translateY(-520px)}}
+@keyframes rise{20%{opacity:1}to{transform:translateY(-170px);opacity:0}}
+.petname{display:block;text-align:center;font-size:22px}
 /* ستايلات المحادثة */
 #app.chat header.talk{background:var(--head)}
 #app.chat #list{background:var(--room)}
@@ -221,6 +237,8 @@ button.swatch{color:#fff;border:3px solid transparent}button.swatch.on{border-co
 <script src="v8.js"></script>
 <script src="v9.js"></script>
 <script src="garden.js"></script>
+<script src="pet3d.js"></script>
+<script src="pet.js"></script>
 <script src="extra.js"></script>
 </body>
 </html>

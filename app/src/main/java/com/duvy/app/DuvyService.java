@@ -218,7 +218,7 @@ public class DuvyService extends Service {
         boolean tell = ready && !MainActivity.visible;
         SharedPreferences.Editor e = p.edit().putString("name", r.optString("name")).putBoolean("ready", true);
 
-        String[] counters = {"message", "location", "gift", "play", "touch", "letter", "game", "remind", "garden"};
+        String[] counters = {"message", "location", "gift", "play", "touch", "letter", "game", "remind", "garden", "pet"};
         for (int i = 0; i < counters.length; i++) {
             long now = r.optLong(counters[i]);
             if (now > p.getLong(counters[i], 0)) {
