@@ -66,14 +66,15 @@ function heartHeader(){
 
 // ===== تاريخ الارتباط داخل إكليل ورد =====
 function wreath(){
+  const look = STYLES[styleName()];
   const at = (deg, r) => [160 + r*Math.cos(deg*Math.PI/180), 150 + r*Math.sin(deg*Math.PI/180)];
-  let art = `<circle cx="160" cy="150" r="118" fill="#fffaf0" stroke="#6b4a24" stroke-width="3"/><path d="M42 150C50 60 110 28 166 34S284 90 276 160S220 272 154 266S34 220 42 150Z" fill="none" stroke="#5d7a2f" stroke-width="2.5"/>`;
+  let art = `<circle cx="160" cy="150" r="118" fill="${look.paper || "#fffaf0"}" stroke="#6b4a24" stroke-width="3"/><path d="M42 150C50 60 110 28 166 34S284 90 276 160S220 272 154 266S34 220 42 150Z" fill="none" stroke="#5d7a2f" stroke-width="2.5"/>`;
   for (let i=0;i<48;i++){
     const deg = i*7.5, [x,y] = at(deg, i%2 ? 130 : 106);
-    art += `<g transform="translate(${x} ${y}) rotate(${deg + (i%2 ? 35 : 145)})"><path d="M-14 0Q0 -9 14 0Q0 9 -14 0Z" fill="${["#3f8f3a","#6bab3f","#2f7a46"][i%3]}"/><path d="M-12 0H11" stroke="#cfe8a8" stroke-width=".8"/></g>`;
+    art += `<g transform="translate(${x} ${y}) rotate(${deg + (i%2 ? 35 : 145)})"><path d="M-14 0Q0 -9 14 0Q0 9 -14 0Z" fill="${(look.leaves || ["#3f8f3a","#6bab3f","#2f7a46"])[i%3]}"/><path d="M-12 0H11" stroke="#cfe8a8" stroke-width=".8"/></g>`;
   }
   const colors = ["#c2183f","#f48fb1","#ff9800","#ffd54f","#8e44ad","#fff3e0","#e53935","#5c6bc0","#ec407a","#ffb74d"];
-  colors.forEach((c,i) => {
+  (look.flowers ? [...look.flowers, ...look.flowers] : colors).forEach((c,i) => {
     const [x,y] = at(i*36 - 90, 118), size = i%2 ? 8 : 10.5;
     let petals = "";
     for (let k=0;k<6;k++) petals += `<circle cx="${(size*.95*Math.cos(k*Math.PI/3)).toFixed(1)}" cy="${(size*.95*Math.sin(k*Math.PI/3)).toFixed(1)}" r="${size*.72}" fill="${c}" stroke="#0002"/>`;
@@ -82,6 +83,7 @@ function wreath(){
   const box = el("div","wreath");
   box.innerHTML = `<svg viewBox="12 2 296 296">${art}</svg><div><small></small><b id="since"></b><span id="days"></span></div>`;
   box.querySelector("small").textContent = t("since");
+  if (look.ink) box.querySelector("div").style.color = look.ink;
   return box;
 }
 
@@ -152,11 +154,11 @@ function native(cmd){
   return window.prompt("duvy", JSON.stringify(cmd));
 }
 function deviceStatus(){ try { return JSON.parse(native({cmd:"status"})); } catch(e){ return null; } }
-const NOTICES = ["running","message","location","gift","play","nudge","upset","mood","drawing","touch","letter"];
+const NOTICES = ["running","message","location","gift","play","nudge","upset","mood","drawing","touch","letter","game","remind"];
 let linking = false;
 async function linkDevice(){
   const status = deviceStatus();
-  const mine = session && couple && session.uid + ":" + couple.id + ":0.8";
+  const mine = session && couple && session.uid + ":" + couple.id + ":0.9";
   if (!status || !mine || linking || (status.device && localStorage.getItem("devFor")===mine)) return;
   linking = true;
   try {

@@ -211,10 +211,11 @@ function memoryCard(m){
   const date = d => new Date(d).toLocaleDateString(lang);
   if (m.type==="chat"){
     card.append(el("small","",t("m_chat")+" · "+date(m.rows[0].created_at)));
-    m.rows.forEach(r => card.append(el("div","said", nameOf(r.sender)+": "+(r.kind==="text" ? r.body : "📎"))));
+    m.rows.forEach(r => card.append(el("div","said", nameOf(r.sender)+": "+(r.kind==="text" ? r.body : "📎 "+(r.body||"")))));
   } else if (m.type==="photo"){
     const img = el("img"); signed(img, m.path).catch(()=>{});
     card.append(el("small","",t("m_photo")+" "+nameOf(m.sender)+" · "+date(m.at)), img);
+    if (m.caption) card.append(el("div","said",m.caption));
   } else if (m.type==="nudges"){
     card.append(el("div","",t("m_nudges")), el("div","count",m.count+" "+t("m_times")+" · "+date(m.at)));
   } else if (m.type==="time"){
@@ -352,6 +353,7 @@ async function checkExtra(){
     await newMessage(mine);
     // قبل تشغيل ملف 0.8 تفشل هذه وحدها ولا توقف الباقي
     await checkNew(mine).catch(()=>{});
+    await checkGames(mine).catch(()=>{});
     const p = (await api("/rest/v1/plays?select=*&couple_id=eq."+mine+"&order=id.desc&limit=1"))[0];
     if (!same()) return;
     const fresh = p && p.status==="accepted" && Date.now()-new Date(p.answered_at) < 3*3600000;

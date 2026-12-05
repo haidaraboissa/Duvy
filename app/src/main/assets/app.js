@@ -92,6 +92,8 @@ function message(e){
   if (m.includes("Invalid login")) return t("wrong");
   if (m.includes("already registered")) return t("exists");
   if (m.includes("Signups not allowed")) return t("closed");
+  if (m.includes("GAME_BUSY")) return t("game_busy");
+  if (m.includes("GAME_TURN")) return t("game_turn");
   if (m.includes("TOUCH_SOON")) return t("touch_soon");
   if (m.includes("LETTER_TIME")) return t("letter_time");
   if (m.includes("TOO_SOON")) return t("wait") + " " + (m.split(":")[1]||15) + " " + t("min");
@@ -113,6 +115,7 @@ async function run(btn, fn){
 
 function screen(title, html, actions=""){
   clearTimeout(timer); timer = null;
+  app.className = "";
   app.innerHTML = `<header><b id="title"></b><span>${actions}</span></header>${html}<div class="err" id="err"></div>`;
   $("title").textContent = title;
 }
@@ -196,7 +199,8 @@ function showHome(){
     <div id="note"></div><div id="hint"></div><div id="perms"></div></div>`);
   heartHeader(); beatNow();
   const shown = couple.since;
-  rpc("my_couple").then(c => { if (c && couple && c.id===couple.id && c.since!==shown && $("temple")){ couple = c; showHome(); } }).catch(()=>{});
+  const worn = styleName();
+  rpc("my_couple").then(c => { if (c && couple && c.id===couple.id && (c.since!==shown || (c.style||"rose")!==worn) && $("temple")){ couple = c; showHome(); } }).catch(()=>{});
   $("temple").append(wreath());
   const from = new Date(couple.since);
   $("since").textContent = from.toLocaleDateString(lang);
@@ -208,6 +212,7 @@ function showHome(){
    ["gif",t("gifts"),showGifts],
    ["drw",t("draw"),showDraw],
    ["occ",t("occ"),showOccasions],
+   ["games",t("games"),showGames],
    ["let",t("letters"),showLetters],
    ["mem",t("memories"),showMemories],
    ...(female ? [["mood",t("mood"),showMood]] : []),
@@ -253,6 +258,7 @@ function showSettings(){
   $("back").onclick = showHome;
   bindLogout();
   extraSettings(document.querySelector(".page"));
+  $("out").before(styleCard());
   $("unpair").onclick = e => {
     if (confirm(t("confirm")) && confirm(t("confirm2"))) run(e.target, async()=>{ await rpc("unpair"); await route(); });
   };
@@ -273,6 +279,8 @@ function showChat(){
     </footer>`, `<button id="tunes">🎵</button> <button id="back">${t("back")}</button>`);
   $("back").onclick = showHome;
   $("tunes").onclick = ()=>showMusic(showChat);
+  const dress = ()=>{ app.className = "chat st-"+styleName(); };
+  dress();
   const head = document.querySelector("header"), typing = el("small","",t("typing"));
   head.className = "talk"; typing.id = "typing"; typing.hidden = true;
   const middle = el("div"); middle.append(heartBox(), typing); $("title").replaceWith(middle);
@@ -283,7 +291,7 @@ function showChat(){
   const list = $("list"), seen = new Set(), known = new Map(), picked = new Set(), hidden = new Set();
   let last = 0, busy = null, replyTo = null;
   const boxOf = id => list.querySelector(`[data-id="${id}"]`);
-  const preview = m => !m ? "…" : m.deleted ? t("deleted") : m.kind==="text" ? (MAP.test(m.body) ? t("map") : m.body.slice(0,80)) : t({image:"photo",video:"vid",audio:"aud"}[m.kind]);
+  const preview = m => !m ? "…" : m.deleted ? t("deleted") : m.kind==="text" ? (MAP.test(m.body) ? t("map") : m.body.slice(0,80)) : t({image:"photo",video:"vid",audio:"aud"}[m.kind]) + (m.body ? " · "+m.body.slice(0,60) : "");
 
   function quoteText(box, m){
     const q = box.querySelector(".q");
@@ -373,6 +381,7 @@ function showChat(){
         .then(r => el.src = CONFIG.url + "/storage/v1" + r.signedURL).catch(fail);
       el.className = "content";
       box.append(el);
+      if (m.body){ const note = document.createElement("div"); note.className = "content caption"; note.textContent = m.body; box.append(note); }
     }
     const time = document.createElement("div");
     time.className = "time";
@@ -408,6 +417,7 @@ function showChat(){
         const c = await rpc("my_couple");
         if (!list.isConnected) return;
         if (!c) return route();
+        couple = c; dress();
       }
       await load();
     } catch(e){ fail(e); }
@@ -427,14 +437,14 @@ function showChat(){
     list.scrollTop = list.scrollHeight;
   };
 
-  async function sendFile(blob, mime){
+  async function sendFile(blob, mime, caption){
     const kind = mime.split("/")[0];
     if (!["image","video","audio"].includes(kind)) throw new Error(t("bad"));
     if (blob.size > 10*1024*1024) throw new Error(t("big"));
     const ext = (mime.split("/")[1]||"bin").split(";")[0].replace(/[^a-z0-9]/gi,"");
     const path = `${couple.id}/${crypto.randomUUID()}.${ext}`;
     await api("/storage/v1/object/media/"+path, {method:"POST", body:blob, headers:{"Content-Type":mime.split(";")[0]}});
-    await post({kind, media_path:path, reply_to:replyTo});
+    await post({kind, media_path:path, reply_to:replyTo, ...(caption ? {body:caption} : {})});
     setReply(null);
     await settle();
   }
@@ -468,7 +478,11 @@ function showChat(){
   $("file").onchange = () => run($("attach"), async()=>{
     const f = $("file").files[0];
     $("file").value = "";
-    if (f) await sendFile(f, f.type);
+    if (!f) return;
+    if (!f.type.startsWith("image/")) return sendFile(f, f.type);
+    if (f.size > 10*1024*1024) throw new Error(t("big"));
+    const caption = await askCaption(f);
+    if (caption!==null && list.isConnected) await sendFile(f, f.type, caption);
   });
 
   let rec = null;

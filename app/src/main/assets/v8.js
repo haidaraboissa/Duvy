@@ -173,6 +173,7 @@ function showMemories(){
       if (m.kind==="video"){ media.controls = true; media.preload = "metadata"; media.style.maxWidth = "100%"; }
       signed(media, m.media_path).catch(()=>{});
       box.append(media);
+      if (m.body) box.append(el("div","said",m.body));
     }
     if (m.type==="saved"){
       const del = el("button","faded",t("mem_remove"));
