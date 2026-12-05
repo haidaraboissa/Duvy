@@ -160,9 +160,9 @@ function showMemories(){
   let before = null;
   const card = m => {
     const box = el("div","card item memory");
-    const title = m.type==="gift" ? t("mem_gift") : m.type==="photo" ? t("mem_photo") : t("mem_saved");
+    const title = m.type==="gift" ? t("mem_gift") : m.type==="harvest" ? t("mem_harvest") : m.type==="photo" ? t("mem_photo") : t("mem_saved");
     box.append(el("small","",title+" "+nameOf(m.sender)+" · "+fullDate(m.at)));
-    if (m.type==="gift"){
+    if (m.type==="gift" || m.type==="harvest"){
       const big = el("div","face"); big.append(giftView(m.gift)); box.append(big);
     } else if (m.kind==="text"){
       box.append(el("div","said",m.body));

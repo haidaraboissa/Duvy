@@ -14,6 +14,7 @@ Object.assign(T.en, {gifts:"Gifts",draw:"From me to you",music:"Radio & songs",u
 
 const GIFTS = {heart:"💖",kiss:"💋",bear:"🧸",rose:"🌹",letter:"💌",bouquet:"💐",love:"g_love",miss:"g_miss"};
 function giftView(kind){
+  if (kind.startsWith("f_") && HEADS[kind.slice(2)]){ const s = el("span"); s.innerHTML = flowerIcon(kind.slice(2)); s.title = t(kind); return s; }
   const v = GIFTS[kind] || "🎁";
   return v.startsWith("g_") ? el("span","word",t(v)) : el("span","",v);
 }
@@ -42,12 +43,16 @@ function showGifts(){
     }));
     if (!rows.length) mybox.append(el("small","",t("none")));
   };
-  Object.keys(GIFTS).forEach(kind => {
+  const shop = $("shop");
+  const offer = kind => {
     const b = el("button","gift");
     b.append(giftView(kind));
     b.onclick = ()=>run(b, async()=>{ await rpc("send_gift",{p_kind:kind}); ping(); $("note").textContent = t("gift_sent"); });
-    $("shop").append(b);
-  });
+    shop.append(b);
+  };
+  Object.keys(GIFTS).forEach(offer);
+  // أزهار الحديقة المقطوفة
+  rpc("garden_get").then(g => { if (shop.isConnected && g) Object.keys(g.harvested).forEach(id => offer("f_"+id)); }).catch(()=>{});
   load().catch(fail);
 }
 

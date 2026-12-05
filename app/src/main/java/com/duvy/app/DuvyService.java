@@ -155,7 +155,9 @@ public class DuvyService extends Service {
             case "rose": return R.drawable.ic_g_rose;
             case "letter": return R.drawable.ic_g_letter;
             case "bouquet": return R.drawable.ic_g_bouquet;
-            default: return R.drawable.ic_g_heart;
+            case "f_rose": return R.drawable.ic_g_rose;
+            case "f_tulip": return R.drawable.ic_g_tulip;
+            default: return gift.startsWith("f_") ? R.drawable.ic_g_flower : R.drawable.ic_g_heart;
         }
     }
 
@@ -216,7 +218,7 @@ public class DuvyService extends Service {
         boolean tell = ready && !MainActivity.visible;
         SharedPreferences.Editor e = p.edit().putString("name", r.optString("name")).putBoolean("ready", true);
 
-        String[] counters = {"message", "location", "gift", "play", "touch", "letter", "game", "remind"};
+        String[] counters = {"message", "location", "gift", "play", "touch", "letter", "game", "remind", "garden"};
         for (int i = 0; i < counters.length; i++) {
             long now = r.optLong(counters[i]);
             if (now > p.getLong(counters[i], 0)) {

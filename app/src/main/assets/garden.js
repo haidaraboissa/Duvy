@@ -1,0 +1,162 @@
+// 0.10: حديقتنا
+Object.assign(T.ar, {garden:"حديقتنا",gd_wild:"أرض بدها تنظيف",gd_clean:"نظيفة، بدها فلاحة",gd_tilled:"جاهزة للزراعة",
+  gd_do_clean:"🧹 نضّف",gd_do_till:"⛏️ افلح",gd_do_plant:"اختاروا شتلة",gd_water:"💧 اسقي",gd_feed:"🌿 سمّد",gd_pick:"✂️ اقطف",
+  gd_days:"{n} يوم",gd_left:"باقي تقريباً {n} يوم إذا ضلت مسقية ومسمدة",gd_bloom:"تفتحت 🌸 اقطفوها",gd_growth:"النمو",
+  gd_water_ok:"💧 مسقية لـ {t}",gd_water_no:"💧 عطشانة، النمو واقف",gd_feed_ok:"🌿 مسمدة لـ {t}",gd_feed_no:"🌿 بدها سماد، النمو واقف",
+  gd_h:"{n} ساعة",gd_picked:"قطفتوها 💐 صارت هدية متاحة بقسم الهدايا",gd_basket:"سلة القطاف",gd_empty:"لسا ما قطفتوا شي",gd_tap:"اكبس على حوض",
+  garden_wet:"لسا الأرض رطبة",garden_fed:"السماد لسا كافي",garden_state:"تغيّرت حالة الحوض، جرّب مرة تانية",gift_locked:"هالوردة بتنفتح بعد ما تقطفوها",
+  mem_harvest:"قطفها",n_garden:"🌱 حديقتكم محتاجتكم",
+  f_daisy:"أقحوان",f_sunflower:"دوار الشمس",f_tulip:"توليب",f_carnation:"قرنفل",f_lavender:"خزامى",f_jasmine:"ياسمين",f_iris:"سوسن",f_lily:"زنبق",f_rose:"ورد جوري",f_orchid:"أوركيد"});
+Object.assign(T.en, {garden:"Our garden",gd_wild:"Needs cleaning",gd_clean:"Clean, needs tilling",gd_tilled:"Ready to plant",
+  gd_do_clean:"🧹 Clean",gd_do_till:"⛏️ Till",gd_do_plant:"Pick a plant",gd_water:"💧 Water",gd_feed:"🌿 Fertilize",gd_pick:"✂️ Harvest",
+  gd_days:"{n} days",gd_left:"About {n} days left if watered and fed",gd_bloom:"In bloom 🌸 harvest it",gd_growth:"Growth",
+  gd_water_ok:"💧 Watered for {t}",gd_water_no:"💧 Thirsty, growth paused",gd_feed_ok:"🌿 Fed for {t}",gd_feed_no:"🌿 Needs fertilizer, growth paused",
+  gd_h:"{n} hours",gd_picked:"Harvested 💐 now available in Gifts",gd_basket:"Harvest basket",gd_empty:"Nothing harvested yet",gd_tap:"Tap a bed",
+  garden_wet:"The soil is still wet",garden_fed:"Still fed",garden_state:"The bed changed, try again",gift_locked:"Harvest this flower first",
+  mem_harvest:"Picked by",n_garden:"🌱 Your garden needs you",
+  f_daisy:"Daisy",f_sunflower:"Sunflower",f_tulip:"Tulip",f_carnation:"Carnation",f_lavender:"Lavender",f_jasmine:"Jasmine",f_iris:"Iris",f_lily:"Lily",f_rose:"Rose",f_orchid:"Orchid"});
+
+// الأيام مطابقة لدالة flower_days في قاعدة البيانات
+const FLOWERS = {daisy:21,sunflower:24,tulip:28,carnation:32,lavender:36,jasmine:40,iris:44,lily:48,rose:54,orchid:60};
+
+ICONS.garden = svg(`<path d="M7 38h34l-4 8H11z" fill="#8d5a2b"/><path d="M5 34h38v6H5z" fill="#b5793f"/><g class="a-pop"><path d="M24 35V19" stroke="#4e8a2e" stroke-width="3"/><path d="M24 30c-9 1-12-4-12-7 6-1 11 2 12 7zM24 27c8 1 12-3 12-7-6-1-11 2-12 7z" fill="#7cb342"/><g fill="#d81b60"><circle cx="24" cy="8" r="5"/><circle cx="30" cy="13" r="5"/><circle cx="28" cy="20" r="5"/><circle cx="20" cy="20" r="5"/><circle cx="18" cy="13" r="5"/></g><circle cx="24" cy="14.500" r="4.500" fill="#ffca28"/></g>`);
+
+// ===== رسم الأزهار: رأس الزهرة حول النقطة 0,0 بنصف قطر يقارب 16 =====
+const petals = (n, shape, turn=0) => Array.from({length:n}, (_,i) => `<g transform="rotate(${turn+i*360/n})">${shape}</g>`).join("");
+const oval = (cy, rx, ry, fill, edge="none") => `<ellipse cx="0" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${edge}" stroke-width=".6"/>`;
+const dot = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+const HEADS = {
+  daisy: () => petals(14, oval(-10,2.6,7,"#fff","#cfd8dc")) + dot(0,0,5.500,"#ffca28") + dot(-1.500,-1.500,2,"#ffe082"),
+  sunflower: () => petals(14, `<path d="M0 -17Q5 -10 0 -5Q-5 -10 0 -17Z" fill="#ffb300"/>`) + petals(14, `<path d="M0 -14Q4 -9 0 -5Q-4 -9 0 -14Z" fill="#ffd54f"/>`,13) + dot(0,0,7.500,"#5d4037") + petals(8, dot(0,-4,1.100,"#a1887f")),
+  tulip: () => `<path d="M-11 -8Q-12 12 0 13Q12 12 11 -8L5 -1L0 -13L-5 -1Z" fill="#ff5252"/><path d="M-5 -1L0 -13L5 -1Q7 9 0 13Q-7 9 -5 -1Z" fill="#e53935"/><path d="M-8 -2Q-9 6 -3 10" stroke="#ff8a80" stroke-width="1.500" fill="none"/>`,
+  carnation: () => petals(11, `<path d="M0 0L-6 -13l3 2 1-4 2 3 2-3 1 4 3-2Z" fill="#f48fb1"/>`) + petals(8, `<path d="M0 0L-4 -9l2 1 2-3 2 3 2-1Z" fill="#ec407a"/>`,20) + petals(5, dot(0,-2.500,2.600,"#f8bbd0")),
+  lavender: () => [[-8,3,-14],[0,-3,0],[8,3,14]].map(([x,y,a]) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 14V-8" stroke="#558b2f" stroke-width="1.500"/>${[-13,-9,-5,-1,3].map((v,i) => dot(i%2?-2:2,v,2.700,i%2?"#7e57c2":"#9575cd") + dot(i%2?1.500:-1.500,v+1.500,2,"#b39ddb")).join("")}</g>`).join(""),
+  jasmine: () => [[-7,-5,1],[8,-2,.85],[-1,8,.95]].map(([x,y,s]) => `<g transform="translate(${x} ${y}) scale(${s})">${petals(5, oval(-5.500,3.200,6,"#fffdf5","#d7ccc8"))}${dot(0,0,2,"#ffe082")}</g>`).join(""),
+  iris: () => petals(3, `<path d="M0 0C-11 -4 -9 -17 0 -17C9 -17 11 -4 0 0Z" fill="#5c6bc0"/>`) + petals(3, `<path d="M0 0C-7 -3 -6 -13 0 -14C6 -13 7 -3 0 0Z" fill="#9fa8da"/><path d="M0 -2V-9" stroke="#ffd54f" stroke-width="1.800" stroke-linecap="round"/>`,60),
+  lily: () => petals(6, `<path d="M0 0C-8 -6 -5 -14 0 -18C5 -14 8 -6 0 0Z" fill="#ffab91" stroke="#ff7043" stroke-width=".7"/>`) + petals(6, `<path d="M0 -2V-10" stroke="#8d6e63" stroke-width=".8"/>${dot(0,-10.500,1.400,"#6d4c41")}`,30) + dot(-4,-9,.8,"#bf360c") + dot(5,6,.8,"#bf360c"),
+  rose: () => petals(6, oval(-8,8,8,"#c2185b")) + petals(5, oval(-5,6.500,6.500,"#d81b60","#ad1457"),36) + petals(4, oval(-2.500,4.500,4.500,"#e91e63","#ad1457")) + `<path d="M-3 1C-4 -4 4 -5 4 0C4 4 -2 4 -2 0C-2 -2 2 -2 1.500 0" stroke="#880e4f" stroke-width="1.300" fill="none"/>`,
+  orchid: () => petals(3, oval(-10,4.500,9,"#ce93d8","#ab47bc")) + `<ellipse cx="-9" cy="2" rx="9" ry="7" fill="#e1bee7" stroke="#ab47bc" stroke-width=".7"/><ellipse cx="9" cy="2" rx="9" ry="7" fill="#e1bee7" stroke="#ab47bc" stroke-width=".7"/><path d="M0 0C-8 2 -7 13 0 13C7 13 8 2 0 0Z" fill="#ab218e"/>` + dot(0,1,3,"#fff59d") + dot(0,6,1,"#fff")
+};
+const flowerIcon = id => `<svg viewBox="-20 -20 40 40" width="1.2em" height="1.2em" style="vertical-align:middle">${HEADS[id]()}</svg>`;
+
+const leaf = (x, y, side, s=1) => `<path d="M0 0C6 -9 18 -9 22 -3C15 4 6 5 0 0Z" fill="url(#leafg)" transform="translate(${x} ${y}) scale(${side*s} ${s}) rotate(-12)"/>`;
+const stem = (x, top) => `<path d="M${x} 82Q${x+4} ${(82+top)/2} ${x} ${top}" stroke="#4e8a2e" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+
+function plantArt(flower, part){
+  if (part >= 1) return [[34,40,.9],[86,40,.9],[60,26,1.15]].map(([x,y,s],i) =>
+    `<g class="sway" style="animation-delay:${-i*.7}s">${stem(x,y)}${leaf(x,68,1,.8)}${leaf(x,60,-1,.7)}<g transform="translate(${x} ${y}) scale(${s})">${HEADS[flower]()}</g></g>`).join("")
+    + [[16,20],[104,16],[84,62]].map(([x,y],i) => `<text class="twinkle" style="animation-delay:${i*.4}s" x="${x}" y="${y}" font-size="11" fill="#f9a825">✦</text>`).join("");
+  if (part < .08) return [38,60,82].map(x => `<ellipse cx="${x}" cy="83" rx="7" ry="3.500" fill="#5d4037"/><ellipse cx="${x}" cy="81" rx="2.500" ry="1.800" fill="#d7b98e"/>`).join("");
+  const top = part < .3 ? 70 : part < .55 ? 56 : 42;
+  return [34,60,86].map((x,i) => `<g class="sway" style="animation-delay:${-i*.7}s">${stem(x,top)}${leaf(x,top+3,1,part<.3?.55:.75)}${leaf(x,top+4,-1,part<.3?.55:.75)}${part>=.3 ? leaf(x,top+16,1,.7)+leaf(x,top+19,-1,.7) : ""}${part>=.55 ? `<path d="M${x-6} ${top-3}Q${x} ${top-22} ${x+6} ${top-3}Q${x} ${top+5} ${x-6} ${top-3}Z" fill="url(#leafg)"/><path d="M${x-3} ${top-9}Q${x} ${top-20} ${x+3} ${top-9}Z" fill="${BUDS[flower]}"/>` : ""}</g>`).join("");
+}
+const BUDS = {daisy:"#fff",sunflower:"#ffb300",tulip:"#ff5252",carnation:"#f48fb1",lavender:"#9575cd",jasmine:"#fffdf5",iris:"#5c6bc0",lily:"#ff8a65",rose:"#c2185b",orchid:"#ce93d8"};
+
+function bedArt(p, wet){
+  const soil = p.state==="wild" ? "#a1887f" : wet ? "#5d4037" : "#8d6e63";
+  let on = "";
+  if (p.state==="wild") on = [[22,80],[42,86],[62,78],[84,85],[100,79]].map(([x,y]) => `<path d="M${x} ${y}l-6-14 5 9 1-16 2 16 6-11-4 16Z" fill="#7cb342"/>`).join("") + `<ellipse cx="33" cy="91" rx="6" ry="3.500" fill="#bdbdbd"/><ellipse cx="76" cy="92" rx="8" ry="4" fill="#9e9e9e"/>`;
+  else if (p.state!=="planted") on = [74,83,92].map((y,i) => p.state==="tilled"
+      ? `<path d="M${18-i*3} ${y}H${102+i*3}" stroke="#4e342e" stroke-width="4" stroke-linecap="round"/><path d="M${18-i*3} ${y-3.500}H${102+i*3}" stroke="#bcaaa4" stroke-width="1.500" stroke-linecap="round"/>`
+      : `<circle cx="${30+i*28}" cy="${y}" r="2" fill="#6d4c41"/>`).join("");
+  else on = plantArt(p.flower, p.grown/p.need);
+  return `<svg viewBox="0 0 120 104" aria-hidden="true">
+    <path d="M10 70H110L119 94Q120 102 111 102H9Q0 102 1 94Z" fill="#b5793f"/>
+    <path d="M13 67H107L115 92H5Z" fill="${soil}"/>
+    <path d="M1 94H119" stroke="#8d5a2b" stroke-width="2"/>${on}</svg>`;
+}
+
+function showGarden(){
+  back = showHome;
+  screen(t("garden"), `<div class="page garden-page">
+    <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="leafg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ccc65"/><stop offset="1" stop-color="#33691e"/></linearGradient></defs></svg>
+    <div class="yard"><div class="sky"><i class="sun"></i><i class="cloud"></i><i class="cloud two"></i><span class="fly">🦋</span></div><div class="fence"></div><div id="beds"></div></div>
+    <div id="panel" class="card"><small>${t("gd_tap")}</small></div><div id="note"></div>
+    <div class="card"><b>${t("gd_basket")}</b><div id="basket"></div></div></div>`, backButton());
+  $("back").onclick = showHome;
+  const beds = $("beds"), panel = $("panel");
+  let data = null, chosen = 0, signature = "";
+
+  const hoursTo = until => until ? (new Date(until) - new Date(data.now))/3600000 : 0;
+  const span = h => h >= 48 ? t("gd_days").replace("{n}", Math.floor(h/24)) : t("gd_h").replace("{n}", Math.max(1, Math.floor(h)));
+  const bloomed = p => p.state==="planted" && p.grown >= p.need;
+
+  const load = async()=>{
+    const fresh = await rpc("garden_get");
+    if (!beds.isConnected || !fresh) return;
+    data = fresh;
+    // لا نعيد الرسم إلا حين يتغير شيء ظاهر، كي لا تنقطع الحركة
+    const next = JSON.stringify(data.plots.map(p => [p.state, p.flower, Math.floor(100*p.grown/(p.need||1)), hoursTo(p.water_until)>0, Math.floor(hoursTo(p.water_until)), hoursTo(p.food_until)>0])) + JSON.stringify(data.harvested);
+    if (next!==signature){ signature = next; draw(); }
+  };
+
+  function draw(){
+    beds.replaceChildren(...data.plots.map(p => {
+      const b = el("button", "bed" + (p.slot===chosen ? " on" : ""));
+      const wet = hoursTo(p.water_until) > 0;
+      b.innerHTML = bedArt(p, wet);
+      const needs = p.state==="planted" && !bloomed(p) ? (wet ? "" : "💧") + (hoursTo(p.food_until)>0 ? "" : "🌿") : "";
+      b.append(el("small","", p.state==="planted" ? t("f_"+p.flower) + (bloomed(p) ? " 🌸" : " "+Math.floor(100*p.grown/p.need)+"%") : t("gd_"+p.state)));
+      if (needs) b.append(el("span","needs",needs));
+      b.dataset.slot = p.slot;
+      b.onclick = ()=>{ chosen = p.slot; $("note").textContent = ""; draw(); };
+      return b;
+    }));
+    drawPanel();
+    const got = Object.entries(data.harvested);
+    $("basket").replaceChildren(...(got.length ? got.map(([id,n]) => {
+      const x = el("span","picked"); x.innerHTML = flowerIcon(id); x.append(el("small","",t("f_"+id)+" ×"+n)); return x;
+    }) : [el("small","",t("gd_empty"))]));
+  }
+
+  const act = (btn, action, flower) => run(btn, async()=>{
+    const slot = chosen;
+    await rpc("garden_act", {p_slot:slot, p_action:action, p_flower:flower||null});
+    ping();
+    effect(slot, {clean:"🧹",till:"⛏️",plant:"🌱",water:"💧",feed:"✨",harvest:"💐"}[action]);
+    await new Promise(ok => setTimeout(ok, 700));
+    await load();
+    if (action==="harvest") $("note").textContent = t("gd_picked");
+  });
+  function effect(slot, mark){
+    const bed = beds.querySelector(`[data-slot="${slot}"]`);
+    if (!bed) return;
+    for (let i=0;i<7;i++){
+      const drop = el("i","drop",mark);
+      drop.style.left = 10 + Math.random()*70 + "%"; drop.style.animationDelay = i*.07 + "s";
+      bed.append(drop); setTimeout(()=>drop.remove(), 1300);
+    }
+  }
+
+  function drawPanel(){
+    const p = data.plots.find(x => x.slot===chosen);
+    if (!p) return;
+    const button = (label, action, off) => { const b = el("button", off ? "alt" : "", label); b.disabled = off; b.onclick = ()=>act(b, action); return b; };
+    if (p.state==="wild") return panel.replaceChildren(el("b","",t("gd_wild")), button(t("gd_do_clean"),"clean"));
+    if (p.state==="clean") return panel.replaceChildren(el("b","",t("gd_clean")), button(t("gd_do_till"),"till"));
+    if (p.state==="tilled"){
+      const seeds = el("div","seeds");
+      Object.entries(FLOWERS).forEach(([id,days]) => {
+        const b = el("button","seed"); b.innerHTML = flowerIcon(id);
+        b.append(el("b","",t("f_"+id)), el("small","",t("gd_days").replace("{n}",days)));
+        b.onclick = ()=>act(b,"plant",id);
+        seeds.append(b);
+      });
+      return panel.replaceChildren(el("b","",t("gd_do_plant")), seeds);
+    }
+    const title = el("b","",t("f_"+p.flower));
+    if (bloomed(p)) return panel.replaceChildren(title, el("div","",t("gd_bloom")), button(t("gd_pick"),"harvest"));
+    const bar = el("div","bar"), fill = el("i"), water = hoursTo(p.water_until), food = hoursTo(p.food_until);
+    fill.style.width = Math.floor(100*p.grown/p.need) + "%"; bar.append(fill);
+    const care = el("div","line");
+    care.append(button(t("gd_water"), "water", water > 12), button(t("gd_feed"), "feed", food > 24));
+    panel.replaceChildren(title, el("small","",t("gd_growth")+" "+Math.floor(100*p.grown/p.need)+"%"), bar,
+      el("small","",t("gd_left").replace("{n}", Math.ceil((p.need-p.grown)/86400))),
+      el("div","",water>0 ? t("gd_water_ok").replace("{t}",span(water)) : t("gd_water_no")),
+      el("div","",food>0 ? t("gd_feed_ok").replace("{t}",span(food)) : t("gd_feed_no")), care);
+  }
+
+  onPing = ()=>{ if (beds.isConnected) load().catch(()=>{}); };
+  const watch = setInterval(()=>{ if (!beds.isConnected) return clearInterval(watch); if (!document.hidden) load().catch(()=>{}); }, 15000);
+  load().catch(fail);
+}

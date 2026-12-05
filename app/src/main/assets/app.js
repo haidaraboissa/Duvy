@@ -92,6 +92,10 @@ function message(e){
   if (m.includes("Invalid login")) return t("wrong");
   if (m.includes("already registered")) return t("exists");
   if (m.includes("Signups not allowed")) return t("closed");
+  if (m.includes("GARDEN_WET")) return t("garden_wet");
+  if (m.includes("GARDEN_FED")) return t("garden_fed");
+  if (m.includes("GARDEN_STATE")) return t("garden_state");
+  if (m.includes("GIFT_LOCKED")) return t("gift_locked");
   if (m.includes("GAME_BUSY")) return t("game_busy");
   if (m.includes("GAME_TURN")) return t("game_turn");
   if (m.includes("TOUCH_SOON")) return t("touch_soon");
@@ -213,6 +217,7 @@ function showHome(){
    ["drw",t("draw"),showDraw],
    ["occ",t("occ"),showOccasions],
    ["games",t("games"),showGames],
+   ["garden",t("garden"),showGarden],
    ["let",t("letters"),showLetters],
    ["mem",t("memories"),showMemories],
    ...(female ? [["mood",t("mood"),showMood]] : []),
