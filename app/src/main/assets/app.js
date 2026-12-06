@@ -107,6 +107,7 @@ function message(e){
   if (m.includes("LETTER_TIME")) return t("letter_time");
   if (m.includes("TOO_SOON")) return t("wait") + " " + (m.split(":")[1]||15) + " " + t("min");
   if (m.includes("UPSET_LIMIT")) return t("up_limit");
+  if (m.includes("NOT_EDITABLE")) return t("not_edit");
   if (m.includes("DRAW_LIMIT")) return t("draw_limit");
   if (m.includes("BAD_DATE")) return t("bad_date");
   if (m.includes("AGE")) return t("age");
@@ -278,18 +279,19 @@ function showSettings(){
 function showChat(){
   back = showHome;
   screen(couple.partner_name, `<div id="bar" hidden>
-      <b id="count"></b><button id="b_mem">${t("mem_add")}</button><button id="b_reply">${t("reply")}</button><button id="b_me">${t("del_me")}</button><button id="b_all">${t("del_all")}</button><button id="b_x">✕</button>
+      <b id="count"></b><button id="b_mem">${t("mem_add")}</button><button id="b_reply">${t("reply")}</button><button id="b_edit">${t("edit")}</button><button id="b_me">${t("del_me")}</button><button id="b_all">${t("del_all")}</button><button id="b_x">✕</button>
     </div>
     <div id="list"></div>
     <div id="quote" hidden><span id="qtext"></span><button class="alt" id="q_x">✕</button></div>
     <footer>
       <button class="alt" id="attach">📎</button><button class="alt" id="mic">${whisper()}</button>
       <input type="text" id="text" maxlength="4000" placeholder="${t("write")}">
-      <button id="send">${t("send")}</button>
+      <button id="send" class="plane" aria-label="${t("send")}">${PLANE}</button>
       <input type="file" id="file" accept="image/*,video/*,audio/*" hidden>
-    </footer>`, `<button id="tunes">🎵</button> <button id="back">${t("back")}</button>`);
+    </footer>`, `<button id="tunes" class="ico" aria-label="${t("radio")}">${ICO_RADIO}</button><button id="song" class="ico" aria-label="${t("song")}">${ICO_SONG}</button><button id="back" class="ico" aria-label="${t("back")}">${t("back")}</button>`);
   $("back").onclick = showHome;
   $("tunes").onclick = ()=>showMusic(showChat);
+  $("song").onclick = ()=>{ if (native({cmd:"song", send:t("song_send"), hint:t("song_hint")}) !== "ok") toast(t("song_phone"), ()=>{}); };
   const dress = ()=>{ app.className = "chat"; applyLook(); };
   dress();
   const head = document.querySelector("header"), typing = el("small","",t("typing"));
@@ -300,7 +302,7 @@ function showChat(){
   const checkTyping = ()=>rpc("partner_typing").then(v => { typing.hidden = !v; }).catch(()=>{});
   const typingWatch = setInterval(()=>{ if (!list.isConnected) return clearInterval(typingWatch); if (!document.hidden) checkTyping(); }, 2500);
   const list = $("list"), seen = new Set(), known = new Map(), picked = new Set(), hidden = new Set();
-  let last = 0, busy = null, replyTo = null;
+  let last = 0, busy = null, replyTo = null, older = false, loadingOld = false, editSince = new Date(Date.now()-3*86400000).toISOString();
   const boxOf = id => list.querySelector(`[data-id="${id}"]`);
   const preview = m => !m ? "…" : m.deleted ? t("deleted") : m.kind==="text" ? (MAP.test(m.body) ? t("map") : m.body.slice(0,80)) : t({image:"photo",video:"vid",audio:"aud"}[m.kind]) + (m.body ? " · "+m.body.slice(0,60) : "");
 
@@ -314,6 +316,7 @@ function showChat(){
     $("count").textContent = picked.size;
     $("b_mem").hidden = ![...picked].every(id => !known.get(id).deleted);
     $("b_reply").hidden = picked.size!==1 || known.get([...picked][0]).deleted;
+    $("b_edit").hidden = !(picked.size===1 && (m => m.sender===session.uid && !m.deleted && m.kind==="text" && !MAP.test(m.body))(known.get([...picked][0])));
     $("b_all").hidden = ![...picked].every(id => known.get(id).sender===session.uid && !known.get(id).deleted);
   }
   const clear = ()=>{ picked.clear(); selection(); };
@@ -322,6 +325,20 @@ function showChat(){
     replyTo = m ? m.id : null;
     $("quote").hidden = !m;
     $("qtext").textContent = m ? preview(m) : "";
+  }
+  let editId = null;
+  function setEdit(m){
+    editId = m ? m.id : null;
+    if (m){ replyTo = null; $("quote").hidden = false; $("qtext").textContent = "✏️ " + t("editing"); $("text").value = m.body; $("text").focus(); }
+    else { $("quote").hidden = true; $("text").value = ""; }
+  }
+  function applyEdit(r){
+    const m = known.get(r.id), box = boxOf(r.id);
+    if (!m || m.deleted || m.body===r.body && m.edited_at) return;
+    m.body = r.body; m.edited_at = r.edited_at;
+    const c = box && box.querySelector(".content"); if (c && !c.href) c.textContent = r.body;
+    const tm = box && box.querySelector(".time"); if (tm && !tm.dataset.edited){ tm.dataset.edited = 1; tm.textContent += " · " + t("edited"); }
+    list.querySelectorAll(".msg").forEach(b => { const x = known.get(Number(b.dataset.id)); if (x && x.reply_to===r.id) quoteText(b, x); });
   }
   function markDeleted(id){
     const m = known.get(id), box = boxOf(id);
@@ -343,7 +360,8 @@ function showChat(){
   $("b_mem").onclick = e => run(e.target, async()=>{
     await rpc("add_memories", {p_ids:[...picked]}); clear(); ping(); toast(t("mem_added"), showMemories);
   });
-  $("q_x").onclick = ()=>setReply(null);
+  $("q_x").onclick = ()=>{ if (editId) setEdit(null); else setReply(null); };
+  $("b_edit").onclick = ()=>{ setEdit(known.get([...picked][0])); clear(); };
   $("b_reply").onclick = ()=>{ setReply(known.get([...picked][0])); clear(); $("text").focus(); };
   const erase = (btn, everyone) => {
     if (!confirm(t("sure_del"))) return;
@@ -396,7 +414,8 @@ function showChat(){
     }
     const time = document.createElement("div");
     time.className = "time";
-    time.textContent = new Date(m.created_at).toLocaleTimeString(lang, {hour:"2-digit",minute:"2-digit"});
+    time.textContent = new Date(m.created_at).toLocaleTimeString(lang, {hour:"2-digit",minute:"2-digit"}) + (m.edited_at ? " · " + t("edited") : "");
+    if (m.edited_at) time.dataset.edited = 1;
     box.append(time);
     const after = [...list.children].find(c => Number(c.dataset.id) > m.id || c.classList.contains("pending"));
     list.insertBefore(box, after || null);
@@ -414,11 +433,28 @@ function showChat(){
       const bottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
       const first = !seen.size, before = seen.size;
       rows.forEach(draw);
+      if (first) older = rows.length>=100;
+      api("/rest/v1/messages?select=id,body,edited_at&couple_id=eq."+couple.id+"&edited_at=gt."+encodeURIComponent(editSince)+"&order=edited_at.asc&limit=100")
+        .then(r => r.forEach(x => { applyEdit(x); if (Date.parse(x.edited_at)>Date.parse(editSince)) editSince = x.edited_at; })).catch(()=>{});
       gone.forEach(g => (g.hidden_by||[]).includes(session.uid) ? remove(g.id) : markDeleted(g.id));
       if (seen.size>before && (bottom || first)) list.scrollTop = list.scrollHeight;
     })().finally(()=>busy=null);
     return busy;
   }
+
+  // تمرير للأعلى يجلب الرسائل الأقدم، وكلها تبقى محفوظة ما لم يحذفها صاحبها
+  list.addEventListener("scroll", async()=>{
+    if (list.scrollTop>60 || !older || loadingOld || !seen.size) return;
+    loadingOld = true;
+    try {
+      const oldest = Math.min(...seen);
+      const rows = await api("/rest/v1/messages?select=*&couple_id=eq."+couple.id+"&hidden_by=not.cs.{"+session.uid+"}&id=lt."+oldest+"&order=id.desc&limit=50");
+      const h = list.scrollHeight;
+      rows.reverse().forEach(draw);
+      list.scrollTop += list.scrollHeight - h;
+      if (rows.length<50) older = false;
+    } catch(e){} finally { loadingOld = false; }
+  });
 
   let polls = 0;
   async function poll(){
@@ -465,6 +501,12 @@ function showChat(){
   $("send").onclick = () => {
     const input = $("text"), body = input.value.trim();
     if (!body) return;
+    if (editId){
+      const id = editId;
+      if (known.get(id) && known.get(id).body===body) return setEdit(null);
+      run($("send"), async()=>{ await rpc("edit_message", {p_id:id, p_body:body}); applyEdit({id, body, edited_at:new Date().toISOString()}); setEdit(null); ping(); });
+      return;
+    }
     const reply_to = replyTo;
     input.value = ""; setReply(null); input.focus();
     if (typedAt) setTyping(false);
@@ -594,26 +636,35 @@ setInterval(checkNudges, 5000);
 function showOccasions(){
   back = showHome;
   screen(t("occ"), `<div class="page">
-    <input id="o_title" maxlength="80" placeholder="${t("occ_title")}">
-    <input id="o_day" type="date">
-    <input id="o_note" maxlength="300" placeholder="${t("occ_note")}">
-    <button id="o_add">${t("add")}</button><div id="items"></div></div>`, `<button id="back">${t("back")}</button>`);
+    <div class="card occ-form">
+      <input id="o_title" maxlength="80" placeholder="${t("occ_title")}">
+      <input id="o_day" type="date">
+      <input id="o_note" maxlength="300" placeholder="${t("occ_note")}">
+      <div class="row"><label class="hint-line">${ICO_BELL} ${t("occ_remind")}</label>
+        <select id="o_rm"><option value="before">${t("rm_before")}</option><option value="day">${t("rm_day")}</option><option value="custom">${t("rm_custom")}</option><option value="none">${t("rm_none")}</option></select></div>
+      <div class="row" id="o_tr"><label class="hint-line">${t("rm_time")}</label><input id="o_tm" type="time" value="09:00"></div>
+      <div class="row" id="o_cr" hidden><input id="o_cu" type="datetime-local"></div>
+      <button id="o_add">${t("add")}</button></div><div id="items"></div></div>`, `<button id="back">${t("back")}</button>`);
   $("back").onclick = showHome;
   const items = $("items");
+  const sync = ()=>{ const v = $("o_rm").value; $("o_tr").hidden = v==="custom" || v==="none"; $("o_cr").hidden = v!=="custom"; };
+  $("o_rm").onchange = sync; sync();
   const load = async()=>{
     const rows = await api("/rest/v1/occasions?select=*&couple_id=eq."+couple.id+"&order=day.asc");
     const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     const left = o => Math.round((Date.parse(o.day) - today) / 86400000);
-    // القادمة أولاً ثم الماضية
     rows.sort((x,y) => (left(x)<0) - (left(y)<0));
     items.replaceChildren(...rows.map(o => {
-      const d = left(o), card = el("div","card item");
-      card.append(el("b","",o.title), el("div","",o.day),
-        el("div","count", d===0 ? t("today") : t(d>0?"left":"ago") + " " + Math.abs(d) + " " + t("days")));
-      if (o.note) card.append(el("div","",o.note));
+      const d = left(o), card = el("div","card item occ-card"+(d<0?" past":d===0?" today":""));
+      const dt = new Date(o.day+"T00:00:00");
+      const day = el("div","oc-day"); day.append(el("span","",String(dt.getDate())), el("small","",dt.toLocaleDateString(lang,{month:"short"})));
+      const body = el("div","oc-body"); body.append(el("b","",o.title));
+      body.append(el("span","count", d===0 ? t("today") : t(d>0?"left":"ago") + " " + Math.abs(d) + " " + t("days")));
+      if (o.note) body.append(el("small","",o.note));
+      if (o.remind_at){ const r = el("em"); r.innerHTML = ICO_BELL; r.append(new Date(o.remind_at).toLocaleString(lang,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})); body.append(r); }
       const del = el("button","faded",t("remove"));
       del.onclick = ()=>{ if (confirm(t("sure_del"))) run(del, async()=>{ await api("/rest/v1/occasions?id=eq."+o.id, {method:"DELETE"}); await load(); }); };
-      card.append(del);
+      card.append(day, body, del);
       return card;
     }));
     if (!rows.length) items.append(el("p","",t("none")));
@@ -621,7 +672,15 @@ function showOccasions(){
   $("o_add").onclick = e => run(e.target, async()=>{
     const title = $("o_title").value.trim(), day = $("o_day").value;
     if (!title || !day) return;
-    await api("/rest/v1/occasions", {json:{couple_id:couple.id, title, day, note:$("o_note").value.trim()||null}, headers:{Prefer:"return=minimal"}});
+    const mode = $("o_rm").value, [y,m,dd] = day.split("-").map(Number), [hh,mi] = ($("o_tm").value||"09:00").split(":").map(Number);
+    let at = null;
+    if (mode==="day") at = new Date(y, m-1, dd, hh, mi);
+    else if (mode==="before") at = new Date(y, m-1, dd-1, hh, mi);
+    else if (mode==="custom" && $("o_cu").value) at = new Date($("o_cu").value);
+    if (at && (isNaN(at) || at <= new Date())) at = null;
+    const row = {couple_id:couple.id, title, day, note:$("o_note").value.trim()||null};
+    if (at) row.remind_at = at.toISOString();
+    await api("/rest/v1/occasions", {json:row, headers:{Prefer:"return=minimal"}});
     $("o_title").value = $("o_note").value = $("o_day").value = "";
     await load();
   });

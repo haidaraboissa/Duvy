@@ -151,11 +151,11 @@ function native(cmd){
   return window.prompt("duvy", JSON.stringify(cmd));
 }
 function deviceStatus(){ try { return JSON.parse(native({cmd:"status"})); } catch(e){ return null; } }
-const NOTICES = ["running","message","location","gift","play","nudge","upset","mood","drawing","touch","letter","game","remind","garden","pet"];
+const NOTICES = ["running","message","location","gift","play","nudge","upset","mood","drawing","touch","letter","game","remind","garden","pet","occasion"];
 let linking = false;
 async function linkDevice(){
   const status = deviceStatus();
-  const mine = session && couple && session.uid + ":" + couple.id + ":0.13";
+  const mine = session && couple && session.uid + ":" + couple.id + ":0.14";
   if (!status || !mine || linking || (status.device && localStorage.getItem("devFor")===mine)) return;
   linking = true;
   try {

@@ -35,7 +35,7 @@ function burst(){
   setTimeout(()=>box.remove(), 3500);
 }
 function touchButton(){
-  const b = el("button","touch","💗");
+  const b = el("button","touch"); b.innerHTML = ICO_HEART;
   b.setAttribute("aria-label", t("touch"));
   b.onclick = ()=>run(b, async()=>{ await rpc("send_touch"); burst(); ping(); });
   return b;

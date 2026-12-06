@@ -1,22 +1,28 @@
 // مزعوج منك، الهدايا، الرسمة، الراديو والأغاني
 Object.assign(T.ar, {gifts:"الهدايا",draw:"من إيدي لقلبك",music:"راديو وأغاني",upset:"مزعوج منك",loc_t:"موقعي",
-  send_gift:"اختار هدية وابعتها",gift_sent:"انبعتت الهدية 💝",box:"صندوق هداياي",pick_show:"اكبس على هدية لتظهر بالواجهة",test_free:"بالنسخة التجريبية الهدايا بلا دفع",g_love:"بحبك",g_miss:"اشتقتلك",new_gift:"إلك هدية من",
-  eraser:"ممحاة",undo:"تراجع",clear:"مسح",word:"اكتب كلمة",put:"ضيفها",send_draw:"ابعتها",draw_left:"باقي إلك اليوم",draw_sent:"وصلت من إيدك لقلبه 💌",draw_limit:"خلصت المرتين لليوم",draw_hint:"بتظهر لشريكك 5 ثواني لما يفتح التطبيق",
+  send_gift:"اختار هدية وابعتها",gift_sent:"انبعتت الهدية 💝",box:"صندوقي",pick_show:"اكبس على هدية لتظهر بالواجهة",test_free:"بالنسخة التجريبية الهدايا بلا دفع",g_love:"بحبك",g_miss:"اشتقتلك",new_gift:"إلك هدية من",
+  eraser:"ممحاة",undo:"تراجع",clear:"مسح",word:"اكتب كلمة",put:"ضيفها",send_draw:"أرسلها",draw_left:"المتبقي لك اليوم",draw_sent:"وصلت من إيدك لقلبه 💌",draw_limit:"خلصت المرتين لليوم",draw_hint:"تظهر لشريكك خمس ثوانٍ عند فتحه التطبيق",
   up_on:"أنا مزعوج منك كتير",up_off:"خلص، ما عاد مزعوج 💞",up_mine:"إنت بحالة مزعوج منك",up_other:"فات بحالة مزعوج منك كتير",up_rules:"طول ما الحالة شغالة، لكل واحد: رسالتين وصورة بالساعة، ومقطع صوت ومقطع فيديو باليوم. وبتوصلكم ذكرى حلوة مرتين باليوم.",up_limit:"وصلت للحد المسموح بحالة مزعوج منك",
   m_title:"تذكروا… 💗",m_chat:"من حديثكم",m_photo:"صورة بعتها",m_nudges:"أكتر يوم اشتقتوا لبعض",m_times:"مرة",m_time:"أكتر يوم حكيتوا فيه، تقريباً",m_min:"دقيقة",m_song:"غنية اختارها",
   radio:"راديو",song:"أغنية خاصة",all_c:"كل البلاد",search:"بحث",station:"اسم المحطة (اختياري)",no_res:"ما في نتائج",yt_find:"دوّر بيوتيوب",yt_paste:"الصق رابط الأغنية من يوتيوب",yt_send:"اهدي الأغنية",yt_bad:"الرابط مو صحيح",asked:"انبعت الطلب، ناطرين الموافقة",wants_radio:"بدو تسمعوا راديو",wants_song:"مهديك أغنية",yes:"موافق",no:"لا"});
 Object.assign(T.en, {gifts:"Gifts",draw:"From me to you",music:"Radio & songs",upset:"Upset with you",loc_t:"My location",
-  send_gift:"Pick a gift to send",gift_sent:"Gift sent 💝",box:"My gift box",pick_show:"Tap a gift to show it on the home screen",test_free:"Gifts are free in the test version",g_love:"Love you",g_miss:"Miss you",new_gift:"A gift from",
-  eraser:"Eraser",undo:"Undo",clear:"Clear",word:"Write a word",put:"Add",send_draw:"Send drawing",draw_left:"Left today",draw_sent:"Drawing sent 🎨",draw_limit:"Both drawings used today",draw_hint:"Your partner sees it for 5 seconds on opening the app",
+  send_gift:"Pick a gift to send",gift_sent:"Gift sent 💝",box:"My box",pick_show:"Tap a gift to show it on the home screen",test_free:"Gifts are free in the test version",g_love:"Love you",g_miss:"Miss you",new_gift:"A gift from",
+  eraser:"Eraser",undo:"Undo",clear:"Clear",word:"Write a word",put:"Add",send_draw:"Send",draw_left:"Left today",draw_sent:"Drawing sent 🎨",draw_limit:"Both drawings used today",draw_hint:"Your partner sees it for 5 seconds on opening the app",
   up_on:"I am really upset with you",up_off:"I'm not upset anymore 💞",up_mine:"You are in upset mode",up_other:"is really upset with you",up_rules:"While on, each of you can send 2 messages and 1 photo per hour, 1 audio and 1 video per day. You both get a sweet memory twice a day.",up_limit:"Limit reached in upset mode",
   m_title:"Remember… 💗",m_chat:"From your chat",m_photo:"A photo sent by",m_nudges:"The day you missed each other most",m_times:"times",m_time:"Your longest chat day, about",m_min:"minutes",m_song:"A song chosen by",
   radio:"Radio",song:"A song for you",all_c:"All countries",search:"Search",station:"Station name (optional)",no_res:"No results",yt_find:"Search YouTube",yt_paste:"Paste the YouTube link",yt_send:"Dedicate song",yt_bad:"Invalid link",asked:"Request sent, waiting",wants_radio:"wants to listen to the radio together",wants_song:"dedicated a song to you",yes:"Accept",no:"No"});
 
 const GIFTS = {heart:"💖",kiss:"💋",bear:"🧸",rose:"🌹",letter:"💌",bouquet:"💐",love:"g_love",miss:"g_miss"};
+GIFT_SVG.forEach(k => GIFTS[k] = "svg:"+k);
+Object.keys(GIFT_EMOJI).forEach(k => GIFTS[k] = GIFT_EMOJI[k]);
+for (let i = 1; i <= GIFT_WORDS; i++) GIFTS["w"+i] = "g_w"+i;
+const isWord = k => (GIFTS[k]||"").startsWith("g_");
+const icon = html => { const s = el("span","gi"); s.innerHTML = html; return s; };
 function giftView(kind){
   if (kind.startsWith("f_") && HEADS[kind.slice(2)]){ const s = el("span"); s.innerHTML = flowerIcon(kind.slice(2)); s.title = t(kind); return s; }
   const v = GIFTS[kind] || "🎁";
-  return v.startsWith("g_") ? el("span","word",t(v)) : el("span","",v);
+  if (v.startsWith("svg:")) return icon(GIFT_ART[v.slice(4)]);
+  return v.startsWith("g_") ? el("span","wtxt",t(v)) : icon(v);
 }
 const nameOf = id => id===session.uid ? me.name : couple.partner_name;
 const backButton = () => `<button id="back">${t("back")}</button>`;
@@ -36,8 +42,8 @@ function showGifts(){
   const load = async()=>{
     const rows = await api("/rest/v1/gifts?select=*&recipient=eq."+session.uid+"&order=id.desc&limit=200");
     mybox.replaceChildren(...rows.map(g => {
-      const b = el("button","gift"+(g.featured?" on":""));
-      b.append(giftView(g.kind));
+      const b = el("button","gift"+(g.featured?" on":"")+(isWord(g.kind)?" words":""));
+      b.append(giftView(g.kind)); if (!isWord(g.kind) && T[lang]["gk_"+g.kind]) b.append(el("small","",t("gk_"+g.kind)));
       b.onclick = ()=>run(b, async()=>{ await rpc("feature_gift",{p_id:g.id}); await load(); });
       return b;
     }));
@@ -45,8 +51,8 @@ function showGifts(){
   };
   const shop = $("shop");
   const offer = kind => {
-    const b = el("button","gift");
-    b.append(giftView(kind));
+    const b = el("button","gift"+(isWord(kind)?" words":""));
+    b.append(giftView(kind)); if (!isWord(kind) && T[lang]["gk_"+kind]) b.append(el("small","",t("gk_"+kind)));
     b.onclick = ()=>run(b, async()=>{ await rpc("send_gift",{p_kind:kind}); ping(); $("note").textContent = t("gift_sent"); });
     shop.append(b);
   };
@@ -61,7 +67,6 @@ function showGifts(){
 function showDraw(){
   back = showHome;
   screen(t("draw"), `<div class="page">
-    <small>${t("draw_hint")}</small>
     <canvas id="pad" width="600" height="750"></canvas>
     <div class="line"><button class="alt" id="d_kiss">${t("kiss")}</button><button class="alt" id="d_heart">${t("heart_btn")}</button><button class="alt" id="d_photo">🖼️ ${t("photo_add")}</button></div>
     <small id="k_hint" hidden></small>
@@ -72,7 +77,7 @@ function showDraw(){
     <div class="line"><input id="d_word" maxlength="30" placeholder="${t("word")}"><button class="alt" id="d_put">${t("put")}</button></div>
     <div id="d_tbox" class="card" hidden><small>${t("txt_hint")}</small><label>${t("txt_size")}<input type="range" id="d_size" min="24" max="200"></label>
       <div class="line"><button id="d_ok">${t("done")}</button><button class="alt" id="d_tdel">${t("remove")}</button></div></div>
-    <div id="note"></div><button id="d_send">${t("send_draw")}</button></div>`, backButton());
+    <div class="draw-send"><button id="d_send">${t("send_draw")}</button><small>${t("draw_hint")}</small><div id="note"></div></div></div>`, backButton());
   $("back").onclick = showHome;
   const pad = $("pad"), g = pad.getContext("2d"), W = pad.width, H = pad.height, history = [];
   const ink = el("canvas"); ink.width = W; ink.height = H;
@@ -359,6 +364,7 @@ async function checkExtra(){
     // قبل تشغيل ملف 0.8 تفشل هذه وحدها ولا توقف الباقي
     await checkNew(mine).catch(()=>{});
     await checkGames(mine).catch(()=>{});
+    await checkOccasions(mine).catch(()=>{});
     const p = (await api("/rest/v1/plays?select=*&couple_id=eq."+mine+"&order=id.desc&limit=1"))[0];
     if (!same()) return;
     const fresh = p && p.status==="accepted" && Date.now()-new Date(p.answered_at) < 3*3600000;

@@ -2,6 +2,6 @@
 
 نسخة تجريبية خاصة: الربط بكود والشات.
 
-- قاعدة البيانات: `supabase/setup.sql` ثم `supabase/update-0.3.sql` ثم `supabase/update-0.4.sql` ثم `supabase/update-0.5.sql` ثم `supabase/update-0.6.sql` ثم `supabase/update-0.7.sql` ثم `supabase/update-0.8.sql` ثم `supabase/update-0.9.sql` ثم `supabase/update-0.10.sql` ثم `supabase/update-0.11.sql` ثم `supabase/update-0.12.sql` ثم `supabase/update-0.13.sql`، كل ملف مرة واحدة.
+- قاعدة البيانات: `supabase/setup.sql` ثم `supabase/update-0.3.sql` ثم `supabase/update-0.4.sql` ثم `supabase/update-0.5.sql` ثم `supabase/update-0.6.sql` ثم `supabase/update-0.7.sql` ثم `supabase/update-0.8.sql` ثم `supabase/update-0.9.sql` ثم `supabase/update-0.10.sql` ثم `supabase/update-0.11.sql` ثم `supabase/update-0.12.sql` ثم `supabase/update-0.13.sql` ثم `supabase/update-0.14.sql`، كل ملف مرة واحدة.
 - التطبيق: يُبنى من تبويب Actions (الملف Duvy-apk).
 - مفتاح التوقيع `app/test.keystore` للتجربة فقط، ليس للنشر.
