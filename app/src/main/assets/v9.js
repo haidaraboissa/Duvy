@@ -204,12 +204,7 @@ async function checkGames(mine){
 const STYLES = {clay:{a:"#6C63FF", b:"#FF6584"}, glass:{a:"#A78BFA", b:"#8EC5FC"}, neu:{a:"#4A90E2", b:"#50E3C2"}, vibrant:{a:"#FF4757", b:"#2ED573"}};
 const TONES = {pink:["#ffa0c8","#e8559a"], blue:["#7db6f7","#2f80ed"], classic:["#8f88ff","#ff6584"]};
 // المظهر خاص بكل شخص: ستايل + درجة لون. الافتراضي للبنت وردي وللشب أزرق
-function look(){
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem("look")) || {}; } catch(e){}
-  if (me) return {style: STYLES[me.style] ? me.style : "clay", tone: TONES[me.tone] ? me.tone : me.gender==="female" ? "pink" : "blue"};
-  return {style: STYLES[saved.style] ? saved.style : "clay", tone: TONES[saved.tone] ? saved.tone : "classic"};
-}
+function look(){ return {style:"wood", tone:"classic"}; }
 const styleName = () => look().style;
 function applyLook(){
   const {style, tone} = look(), root = document.documentElement;
