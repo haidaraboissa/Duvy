@@ -53,8 +53,7 @@ const HEART = `<svg viewBox="0 0 200 170"><defs><linearGradient id="hg" x1="0" y
   <path d="M100 162C30 115 6 82 12 48C18 14 52 4 76 16C88 22 96 32 100 42C104 32 112 22 124 16C148 4 182 14 188 48C194 82 170 115 100 162Z" fill="url(#hg)" stroke="#f6dc8d" stroke-width="3"/></svg>`;
 function heartBox(){
   const box = el("div"); box.id = "heart";
-  const [h1, h2, line] = STYLES[styleName()].heart;
-  box.innerHTML = HEART.split("#b8264f").join(h1).split("#5c0620").join(h2).split("#f6dc8d").join(line); box.append(el("b","",heartText()));
+  box.innerHTML = HEART.split("#b8264f").join("var(--h1)").split("#5c0620").join("var(--h2)").split("#f6dc8d").join("var(--h3)"); box.append(el("b","",heartText()));
   box.classList.toggle("on", partnerOnline);
   return box;
 }
@@ -73,11 +72,11 @@ function wreath(){
   const defs = (a, b) => `<defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`;
   const arts = {
     // حلقة سميكة بتدرج، وتحتها ظل ناعم
-    clay:`${defs("#6C63FF","#FF6584")}<circle cx="160" cy="156" r="124" fill="none" stroke="#c9ced6" stroke-width="26"/><circle cx="160" cy="150" r="124" fill="none" stroke="url(#wg)" stroke-width="26"/><path d="M60 98A112 112 0 0 1 150 38" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>`,
+    clay:`${defs("var(--r1)","var(--r2)")}<circle cx="160" cy="156" r="124" fill="none" stroke="#c9ced6" stroke-width="26"/><circle cx="160" cy="150" r="124" fill="none" stroke="url(#wg)" stroke-width="26"/><path d="M60 98A112 112 0 0 1 150 38" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>`,
     // دائرة زجاج مصنفرة
     glass:`<defs><radialGradient id="wg" cx=".35" cy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".18"/></radialGradient></defs><circle cx="160" cy="150" r="126" fill="url(#wg)" stroke="#fff" stroke-opacity=".85" stroke-width="3"/><circle cx="160" cy="150" r="108" fill="none" stroke="#fff" stroke-opacity=".45"/><path d="M62 100A110 110 0 0 1 140 44" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-opacity=".9"/>`,
     // دائرتان متداخلتان بتدرجين
-    vibrant:`<defs><linearGradient id="wa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4757"/><stop offset="1" stop-color="#ff9f43"/></linearGradient><linearGradient id="wb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ED573"/><stop offset="1" stop-color="#17b8e0"/></linearGradient></defs><circle cx="116" cy="156" r="92" fill="none" stroke="#00000026" stroke-width="20"/><circle cx="204" cy="156" r="92" fill="none" stroke="#00000026" stroke-width="20"/><circle cx="116" cy="150" r="92" fill="none" stroke="url(#wa)" stroke-width="20"/><circle cx="204" cy="150" r="92" fill="none" stroke="url(#wb)" stroke-width="20" stroke-opacity=".92"/>`
+    vibrant:`<defs><linearGradient id="wa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--r1)"/><stop offset="1" stop-color="var(--m1)"/></linearGradient><linearGradient id="wb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--r2)"/><stop offset="1" stop-color="var(--m2)"/></linearGradient></defs><circle cx="116" cy="156" r="92" fill="none" stroke="#00000026" stroke-width="20"/><circle cx="204" cy="156" r="92" fill="none" stroke="#00000026" stroke-width="20"/><circle cx="116" cy="150" r="92" fill="none" stroke="url(#wa)" stroke-width="20"/><circle cx="204" cy="150" r="92" fill="none" stroke="url(#wb)" stroke-width="20" stroke-opacity=".92"/>`
   };
   if (name==="neu") box.innerHTML = `<div><div class="well">${text}</div></div>`;
   else box.innerHTML = `<svg viewBox="12 2 296 296">${arts[name]}</svg><div>${text}</div>`;
@@ -96,7 +95,7 @@ const SHAPES = {
 const SHAPE_Y = {s_m:68, s_w:62, s_e:55, s_g:68, s_h:56};
 function statShape(id, label){
   const box = el("button","stat"), art = el("span"), num = el("b","","…");
-  art.innerHTML = `<svg viewBox="0 0 100 100">${tint(SHAPES[id], STYLES[styleName()].art ? "art" : "icons")}</svg>`;
+  art.innerHTML = `<svg viewBox="0 0 100 100">${tint(SHAPES[id], "art")}</svg>`;
   num.id = id; num.style.top = SHAPE_Y[id] + "%"; art.append(num); box.append(art, el("small","",label));
   box.onclick = ()=>{
     if (num.dataset.full === undefined) return;
@@ -156,7 +155,7 @@ const NOTICES = ["running","message","location","gift","play","nudge","upset","m
 let linking = false;
 async function linkDevice(){
   const status = deviceStatus();
-  const mine = session && couple && session.uid + ":" + couple.id + ":0.12";
+  const mine = session && couple && session.uid + ":" + couple.id + ":0.13";
   if (!status || !mine || linking || (status.device && localStorage.getItem("devFor")===mine)) return;
   linking = true;
   try {
