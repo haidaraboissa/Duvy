@@ -6,7 +6,7 @@ Object.assign(T.ar, {games:"ألعابنا",g_know:"بتعرفني؟",g_pick:"ه
   d_word:"الكلمة (سر)",d_draw:"ارسمها هون",d_need:"اكتب الكلمة وارسمها",d_what:"شو رسم؟",d_tries:"المحاولات",d_won:"انحزرت 🎉",d_lost:"ما انحزرت. الكلمة:",
   dc_rule:"كل واحد يرمي نردين بدوره، ويلي بيوصل لـ40 أول بيفوز",dc_start:"ابدأ لعبة",dc_roll:"🎲 ارمي",dc_last:"آخر رمية",dc_win:"فزت 🎉",dc_lose:"فاز {n} 💐",you:"إنت",
   game_busy:"في جولة شغالة",game_turn:"مو دورك",g_news:"🎲 في جديد بالألعاب",
-  style_t:"ستايل المحادثة وشريط الارتباط",st_rose:"نبيتي وورد",st_night:"ليلة ونجوم",st_sea:"بحر",st_spring:"ربيع",
+  style_t:"مظهر التطبيق (مشترك بينكم)",st_clay:"طين ناعم",st_glass:"زجاج",st_neu:"بارز وهادئ",st_vibrant:"حيوية",
   caption:"اكتب تعليق على الصورة (اختياري)",n_game:"🎲 {n} لعب، شوف الألعاب",n_remind:"💞 تذكروا… في ذكرى حلوة بينكم"});
 Object.assign(T.en, {games:"Our games",g_know:"Do you know me?",g_pick:"This or that",g_guess:"Guess my drawing",g_dice:"Dice",
   your_turn:"Your turn!",their_turn:"Waiting for {n}",g_new:"New round",g_send:"Send",g_score:"You {a} · {n} {b}",
@@ -15,7 +15,7 @@ Object.assign(T.en, {games:"Our games",g_know:"Do you know me?",g_pick:"This or 
   d_word:"The word (secret)",d_draw:"Draw it here",d_need:"Write the word and draw it",d_what:"What is it?",d_tries:"Tries",d_won:"Guessed 🎉",d_lost:"Not guessed. The word:",
   dc_rule:"Take turns rolling two dice. First to 40 wins",dc_start:"Start a game",dc_roll:"🎲 Roll",dc_last:"Last roll",dc_win:"You won 🎉",dc_lose:"{n} won 💐",you:"You",
   game_busy:"A round is already running",game_turn:"Not your turn",g_news:"🎲 News in your games",
-  style_t:"Chat and banner style",st_rose:"Maroon roses",st_night:"Starry night",st_sea:"Sea",st_spring:"Spring",
+  style_t:"App style (shared)",st_clay:"Soft clay",st_glass:"Glass",st_neu:"Soft emboss",st_vibrant:"Vibrant",
   caption:"Add a caption (optional)",n_game:"🎲 {n} played, check the games",n_remind:"💞 Remember… a sweet memory is waiting"});
 
 ICONS.games = svg(`<g class="a-flip"><rect x="5" y="17" width="24" height="24" rx="6" fill="#7a0e2e"/><g fill="#fff1c1"><circle cx="11" cy="23" r="2.500"/><circle cx="17" cy="29" r="2.500"/><circle cx="23" cy="35" r="2.500"/></g><rect x="23" y="7" width="20" height="20" rx="5" fill="#b8264f" stroke="#fff1c1" stroke-width="2" transform="rotate(14 33 17)"/><g fill="#fff"><circle cx="29" cy="13" r="2.200"/><circle cx="37" cy="21" r="2.200"/></g></g>`);
@@ -202,19 +202,24 @@ async function checkGames(mine){
 
 // ===== الستايلات: مشتركة بين الشريكين =====
 const STYLES = {
-  rose:{a:"#a3173f", b:"#5c0620"},
-  night:{a:"#2b3a78", b:"#0d1333", paper:"#151d45", ink:"#ffe9a8", leaves:["#7c8bd0","#a9b4e8","#5a69ad"], flowers:["#ffd54f","#fff3c4","#8c9eff","#ffe082","#b39ddb"]},
-  sea:{a:"#0d8a93", b:"#07485f", paper:"#eafcff", ink:"#07485f", leaves:["#128c7e","#3fb8a4","#0b6e69"], flowers:["#29b6f6","#e1f5fe","#00acc1","#ffcc80","#5c6bc0"]},
-  spring:{a:"#d6457f", b:"#7d2455", paper:"#fff5f9", ink:"#7d2455", leaves:["#5aa832","#8bc34a","#3f8f3a"], flowers:["#ff80ab","#ffd54f","#ce93d8","#fff0f5","#ff8a65"]}
+  clay:{a:"#6C63FF", b:"#FF6584", heart:["#8f88ff","#5a50e8","#ffffff"],
+    icons:{"#7a0e2e":"#5a50e8","#a3173f":"#6C63FF","#b8264f":"#FF6584","#5c0620":"#4a41c9","#fff1c1":"#eceaff"}},
+  glass:{a:"#A78BFA", b:"#8EC5FC", heart:["#c4b5fd","#7c5cf0","#ffffff"],
+    icons:{"#7a0e2e":"#6d4fd6","#a3173f":"#7c5cf0","#b8264f":"#a78bfa","#5c0620":"#5b3fc4","#fff1c1":"#ffffff"}},
+  neu:{a:"#4A90E2", b:"#50E3C2", heart:["#6aa8ee","#3f7fd1","#E6E9EF"],
+    icons:{"#7a0e2e":"#3f7fd1","#a3173f":"#4A90E2","#b8264f":"#2fc9a8","#5c0620":"#2f6fc0","#fff1c1":"#ffffff"}},
+  vibrant:{a:"#FF4757", b:"#2ED573", heart:["#ff6b81","#e8203a","#ffffff"],
+    icons:{"#7a0e2e":"#ffffff","#a3173f":"#fff1f2","#b8264f":"#ffd1d6","#5c0620":"#ffffff","#fff1c1":"#0000002e"},
+    art:{"#7a0e2e":"#e8303f","#a3173f":"#e8303f","#b8264f":"#1fb862","#5c0620":"#b3202d","#fff1c1":"#fff1f2"}}
 };
-const styleName = () => couple && STYLES[couple.style] ? couple.style : "rose";
+const styleName = () => couple && STYLES[couple.style] ? couple.style : "clay";
 
 function styleCard(){
   const card = el("div","card");
   card.append(el("b","",t("style_t")));
   Object.keys(STYLES).forEach(name => {
     const b = button(t("st_"+name), "swatch"+(styleName()===name ? " on" : ""), x => run(x, async()=>{
-      await rpc("set_style", {p_style:name}); couple.style = name; ping();
+      await rpc("set_style", {p_style:name}); couple.style = name; document.documentElement.dataset.theme = name; ping();
       card.replaceWith(styleCard());
     }));
     b.style.background = `linear-gradient(90deg,${STYLES[name].a},${STYLES[name].b})`;

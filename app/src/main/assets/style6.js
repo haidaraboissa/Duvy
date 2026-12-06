@@ -52,7 +52,9 @@ setInterval(()=>{
 const HEART = `<svg viewBox="0 0 200 170"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8264f"/><stop offset="1" stop-color="#5c0620"/></linearGradient></defs>
   <path d="M100 162C30 115 6 82 12 48C18 14 52 4 76 16C88 22 96 32 100 42C104 32 112 22 124 16C148 4 182 14 188 48C194 82 170 115 100 162Z" fill="url(#hg)" stroke="#f6dc8d" stroke-width="3"/></svg>`;
 function heartBox(){
-  const box = el("div"); box.id = "heart"; box.innerHTML = HEART; box.append(el("b","",heartText()));
+  const box = el("div"); box.id = "heart";
+  const [h1, h2, line] = STYLES[styleName()].heart;
+  box.innerHTML = HEART.split("#b8264f").join(h1).split("#5c0620").join(h2).split("#f6dc8d").join(line); box.append(el("b","",heartText()));
   box.classList.toggle("on", partnerOnline);
   return box;
 }
@@ -66,24 +68,20 @@ function heartHeader(){
 
 // ===== تاريخ الارتباط داخل إكليل ورد =====
 function wreath(){
-  const look = STYLES[styleName()];
-  const at = (deg, r) => [160 + r*Math.cos(deg*Math.PI/180), 150 + r*Math.sin(deg*Math.PI/180)];
-  let art = `<circle cx="160" cy="150" r="118" fill="${look.paper || "#fffaf0"}" stroke="#6b4a24" stroke-width="3"/><path d="M42 150C50 60 110 28 166 34S284 90 276 160S220 272 154 266S34 220 42 150Z" fill="none" stroke="#5d7a2f" stroke-width="2.5"/>`;
-  for (let i=0;i<48;i++){
-    const deg = i*7.5, [x,y] = at(deg, i%2 ? 130 : 106);
-    art += `<g transform="translate(${x} ${y}) rotate(${deg + (i%2 ? 35 : 145)})"><path d="M-14 0Q0 -9 14 0Q0 9 -14 0Z" fill="${(look.leaves || ["#3f8f3a","#6bab3f","#2f7a46"])[i%3]}"/><path d="M-12 0H11" stroke="#cfe8a8" stroke-width=".8"/></g>`;
-  }
-  const colors = ["#c2183f","#f48fb1","#ff9800","#ffd54f","#8e44ad","#fff3e0","#e53935","#5c6bc0","#ec407a","#ffb74d"];
-  (look.flowers ? [...look.flowers, ...look.flowers] : colors).forEach((c,i) => {
-    const [x,y] = at(i*36 - 90, 118), size = i%2 ? 8 : 10.5;
-    let petals = "";
-    for (let k=0;k<6;k++) petals += `<circle cx="${(size*.95*Math.cos(k*Math.PI/3)).toFixed(1)}" cy="${(size*.95*Math.sin(k*Math.PI/3)).toFixed(1)}" r="${size*.72}" fill="${c}" stroke="#0002"/>`;
-    art += `<g transform="translate(${x} ${y})">${petals}<circle r="${size*.6}" fill="${c==="#ffd54f" ? "#a1521b" : "#ffd54f"}"/></g>`;
-  });
-  const box = el("div","wreath");
-  box.innerHTML = `<svg viewBox="12 2 296 296">${art}</svg><div><small></small><b id="since"></b><span id="days"></span></div>`;
+  const name = styleName(), box = el("div","wreath "+name);
+  const text = `<small></small><b id="since"></b><span id="days"></span>`;
+  const defs = (a, b) => `<defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`;
+  const arts = {
+    // حلقة سميكة بتدرج، وتحتها ظل ناعم
+    clay:`${defs("#6C63FF","#FF6584")}<circle cx="160" cy="156" r="124" fill="none" stroke="#c9ced6" stroke-width="26"/><circle cx="160" cy="150" r="124" fill="none" stroke="url(#wg)" stroke-width="26"/><path d="M60 98A112 112 0 0 1 150 38" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>`,
+    // دائرة زجاج مصنفرة
+    glass:`<defs><radialGradient id="wg" cx=".35" cy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".18"/></radialGradient></defs><circle cx="160" cy="150" r="126" fill="url(#wg)" stroke="#fff" stroke-opacity=".85" stroke-width="3"/><circle cx="160" cy="150" r="108" fill="none" stroke="#fff" stroke-opacity=".45"/><path d="M62 100A110 110 0 0 1 140 44" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-opacity=".9"/>`,
+    // دائرتان متداخلتان بتدرجين
+    vibrant:`<defs><linearGradient id="wa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4757"/><stop offset="1" stop-color="#ff9f43"/></linearGradient><linearGradient id="wb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ED573"/><stop offset="1" stop-color="#17b8e0"/></linearGradient></defs><circle cx="116" cy="156" r="92" fill="none" stroke="#00000026" stroke-width="20"/><circle cx="204" cy="156" r="92" fill="none" stroke="#00000026" stroke-width="20"/><circle cx="116" cy="150" r="92" fill="none" stroke="url(#wa)" stroke-width="20"/><circle cx="204" cy="150" r="92" fill="none" stroke="url(#wb)" stroke-width="20" stroke-opacity=".92"/>`
+  };
+  if (name==="neu") box.innerHTML = `<div><div class="well">${text}</div></div>`;
+  else box.innerHTML = `<svg viewBox="12 2 296 296">${arts[name]}</svg><div>${text}</div>`;
   box.querySelector("small").textContent = t("since");
-  if (look.ink) box.querySelector("div").style.color = look.ink;
   return box;
 }
 
@@ -98,7 +96,7 @@ const SHAPES = {
 const SHAPE_Y = {s_m:68, s_w:62, s_e:55, s_g:68, s_h:56};
 function statShape(id, label){
   const box = el("button","stat"), art = el("span"), num = el("b","","…");
-  art.innerHTML = `<svg viewBox="0 0 100 100">${SHAPES[id]}</svg>`;
+  art.innerHTML = `<svg viewBox="0 0 100 100">${tint(SHAPES[id], STYLES[styleName()].art ? "art" : "icons")}</svg>`;
   num.id = id; num.style.top = SHAPE_Y[id] + "%"; art.append(num); box.append(art, el("small","",label));
   box.onclick = ()=>{
     if (num.dataset.full === undefined) return;
@@ -158,7 +156,7 @@ const NOTICES = ["running","message","location","gift","play","nudge","upset","m
 let linking = false;
 async function linkDevice(){
   const status = deviceStatus();
-  const mine = session && couple && session.uid + ":" + couple.id + ":0.11";
+  const mine = session && couple && session.uid + ":" + couple.id + ":0.12";
   if (!status || !mine || linking || (status.device && localStorage.getItem("devFor")===mine)) return;
   linking = true;
   try {

@@ -125,6 +125,7 @@ async function run(btn, fn){
 function screen(title, html, actions=""){
   clearTimeout(timer); timer = null;
   app.className = "";
+  document.documentElement.dataset.theme = typeof styleName==="function" ? styleName() : "clay";
   app.innerHTML = `<header><b id="title"></b><span>${actions}</span></header>${html}<div class="err" id="err"></div>`;
   $("title").textContent = title;
 }
@@ -209,7 +210,7 @@ function showHome(){
   heartHeader(); beatNow();
   const shown = couple.since;
   const worn = styleName();
-  rpc("my_couple").then(c => { if (c && couple && c.id===couple.id && (c.since!==shown || (c.style||"rose")!==worn) && $("temple")){ couple = c; showHome(); } }).catch(()=>{});
+  rpc("my_couple").then(c => { if (c && couple && c.id===couple.id && (c.since!==shown || (c.style||"clay")!==worn) && $("temple")){ couple = c; showHome(); } }).catch(()=>{});
   $("temple").append(wreath());
   const from = new Date(couple.since);
   $("since").textContent = from.toLocaleDateString(lang);
@@ -232,7 +233,7 @@ function showHome(){
    ["set",t("settings"),showSettings]
   ].forEach(([id, label, go]) => {
     const b = el("button","tile"), round = el("span","round");
-    round.innerHTML = ICONS[id];
+    round.innerHTML = tint(ICONS[id]);
     b.id = id; b.append(round, el("span","",label)); b.onclick = go; $("grid").append(b);
   });
   playIcons();
@@ -290,7 +291,7 @@ function showChat(){
     </footer>`, `<button id="tunes">🎵</button> <button id="back">${t("back")}</button>`);
   $("back").onclick = showHome;
   $("tunes").onclick = ()=>showMusic(showChat);
-  const dress = ()=>{ app.className = "chat st-"+styleName(); };
+  const dress = ()=>{ app.className = "chat"; document.documentElement.dataset.theme = styleName(); };
   dress();
   const head = document.querySelector("header"), typing = el("small","",t("typing"));
   head.className = "talk"; typing.id = "typing"; typing.hidden = true;
