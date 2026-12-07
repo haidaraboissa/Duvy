@@ -20,10 +20,12 @@ const isWord = k => (GIFTS[k]||"").startsWith("g_");
 const icon = html => { const s = el("span","gi"); s.innerHTML = html; return s; };
 function giftView(kind){
   if (kind.startsWith("f_") && HEADS[kind.slice(2)]){ const s = el("span"); s.innerHTML = flowerIcon(kind.slice(2)); s.title = t(kind); return s; }
+  if (GIFT_IMG[kind]){ const g = el("span","gi"); g.append(giftImg(kind)); return g; }
   const v = GIFTS[kind] || "🎁";
   if (v.startsWith("svg:")) return icon(GIFT_ART[v.slice(4)]);
   return v.startsWith("g_") ? el("span","wtxt",t(v)) : icon(v);
 }
+const giftLabel = kind => isWord(kind) ? "" : kind.startsWith("f_") ? t(kind) : (T[lang]["gk_"+kind] ? t("gk_"+kind) : "");
 const nameOf = id => id===session.uid ? me.name : couple.partner_name;
 const backButton = () => `<button id="back">${t("back")}</button>`;
 const signed = (img, path) => api("/storage/v1/object/sign/media/"+path, {json:{expiresIn:3600}})
@@ -42,8 +44,8 @@ function showGifts(){
   const load = async()=>{
     const rows = await api("/rest/v1/gifts?select=*&recipient=eq."+session.uid+"&order=id.desc&limit=200");
     mybox.replaceChildren(...rows.map(g => {
-      const b = el("button","gift"+(g.featured?" on":"")+(isWord(g.kind)?" words":""));
-      b.append(giftView(g.kind)); if (!isWord(g.kind) && T[lang]["gk_"+g.kind]) b.append(el("small","",t("gk_"+g.kind)));
+      const b = el("button","gift"+(g.featured?" on":""));
+      b.append(giftCard(g.kind)); const lbl = giftLabel(g.kind); if (lbl) b.append(el("small","",lbl));
       b.onclick = ()=>run(b, async()=>{ await rpc("feature_gift",{p_id:g.id}); await load(); });
       return b;
     }));
@@ -51,8 +53,8 @@ function showGifts(){
   };
   const shop = $("shop");
   const offer = kind => {
-    const b = el("button","gift"+(isWord(kind)?" words":""));
-    b.append(giftView(kind)); if (!isWord(kind) && T[lang]["gk_"+kind]) b.append(el("small","",t("gk_"+kind)));
+    const b = el("button","gift");
+    b.append(giftCard(kind)); const lbl = giftLabel(kind); if (lbl) b.append(el("small","",lbl));
     b.onclick = ()=>run(b, async()=>{ await rpc("send_gift",{p_kind:kind}); ping(); $("note").textContent = t("gift_sent"); });
     shop.append(b);
   };
