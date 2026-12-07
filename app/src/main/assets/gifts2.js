@@ -6,6 +6,8 @@ const GIFT_FRAME_OF = {
 };
 const GIFT_IMG = {}; // الهدايا التي لها صورة
 ["balloon","cloud","sun","coffee","cake","choc","ribbon","bouquet","heart","kiss","bear","rose","letter","ring","moon","star","crown","gem","lock","key"].forEach(k => GIFT_IMG[k] = "gifts/"+k+".webp");
+["daisy","sunflower","tulip","lavender","jasmine","iris","lily","rose","orchid"].forEach(k => GIFT_IMG["f_"+k] = "gifts/f_"+k+".webp");
+const flowerPic = (id, cls="fpic") => GIFT_IMG["f_"+id] ? `<img class="${cls}" src="${GIFT_IMG["f_"+id]}" alt="" draggable="false" style="animation-delay:${(-Math.random()*3).toFixed(2)}s">` : flowerIcon(id);
 const FRAME_ORDER = ["sky","pink","night"];
 function giftFrame(kind){
   const base = kind.replace(/^f_/,"");
@@ -22,7 +24,7 @@ html #app button.gift small{font-size:11px;font-weight:700;opacity:.9;line-heigh
 .gcard.fr-sky{background-color:#f5f9ff}.gcard.fr-pink{background-color:#fff6fb}.gcard.fr-night{background-color:#0c0a24}
 button.gift.on .gcard{filter:drop-shadow(0 0 7px #ffd54f) drop-shadow(0 0 3px #fff);transform:scale(1.03)}
 button.gift.on small::before{content:"✦ "}
-.gcard .gimg{position:absolute;left:19%;top:19%;width:62%;height:62%;object-fit:contain;filter:drop-shadow(0 3px 3px #0003);transform-origin:50% 60%}
+.gcard .gimg{position:absolute;left:19%;top:17%;width:62%;height:66%;object-fit:contain;filter:drop-shadow(0 3px 3px #0003);transform-origin:50% 60%}
 .gcard .glint{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff99 50%,transparent 60%);transform:translateX(-120%);animation:gglint 4.800s ease-in-out infinite;pointer-events:none;mix-blend-mode:soft-light}
 .gcard .sp{position:absolute;font-style:normal;font-size:10px;color:#fff8c4;text-shadow:0 0 4px #ffd54f;animation:gtwk 1.800s ease-in-out infinite alternate;pointer-events:none}
 .gcard.fr-night .sp{color:#e6dcff;text-shadow:0 0 5px #b388ff}
@@ -40,6 +42,10 @@ button.gift.on small::before{content:"✦ "}
 .gcard .vip i{font-style:normal;font-size:8px;color:#fff;text-shadow:0 0 4px #ff9800;animation:gtwk 1.400s ease-in-out infinite alternate}
 .gcard .vip::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fffffff0 50%,transparent 65%);transform:translateX(-130%);animation:gvip 3.200s ease-in-out infinite}
 @keyframes gvip{0%,45%{transform:translateX(-130%)}80%,100%{transform:translateX(130%)}}
+.gcard.flower .gimg{object-position:50% 100%;transform-origin:50% 100%;animation:g-sway 2.800s ease-in-out infinite alternate}
+.fpic{width:44px;height:44px;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:g-sway 2.800s ease-in-out infinite alternate}
+.seed .fpic{width:46px;height:46px}.picked .fpic{width:46px;height:46px}
+.fimg{transform-box:fill-box;transform-origin:50% 100%;animation:g-sway 3s ease-in-out infinite alternate}
 @keyframes gglint{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 @keyframes gtwk{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.2)}}
 @keyframes gshine{from{opacity:.82}to{opacity:1}}
@@ -87,8 +93,8 @@ function giftImg(kind){
 }
 // بطاقة كاملة بإطارها وحركتها (لقسم الهدايا)
 function giftCard(kind){
-  const c = el("span","gcard fr-"+giftFrame(kind)+" a-"+kind);
-  if (GIFT_IMG[kind]) c.append(giftImg(kind));
+  const c = el("span","gcard fr-"+giftFrame(kind)+" a-"+kind+(kind.startsWith("f_") ? " flower" : ""));
+  if (GIFT_IMG[kind]){ const im = giftImg(kind); if (kind.startsWith("f_")) im.style.animationDelay = (-Math.random()*2.8).toFixed(2)+"s"; c.append(im); }
   else if (kind.startsWith("f_") && HEADS[kind.slice(2)]){ const f = el("span","gflower"); f.innerHTML = flowerIcon(kind.slice(2)); c.append(f); }
   else if (isWord(kind)){ const w = el("span","gword"); w.append(el("span","",t(GIFTS[kind]))); c.append(w); }
   else c.append(giftView(kind));

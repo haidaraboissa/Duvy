@@ -19,7 +19,7 @@ for (let i = 1; i <= GIFT_WORDS; i++) GIFTS["w"+i] = "g_w"+i;
 const isWord = k => (GIFTS[k]||"").startsWith("g_");
 const icon = html => { const s = el("span","gi"); s.innerHTML = html; return s; };
 function giftView(kind){
-  if (kind.startsWith("f_") && HEADS[kind.slice(2)]){ const s = el("span"); s.innerHTML = flowerIcon(kind.slice(2)); s.title = t(kind); return s; }
+  if (!GIFT_IMG[kind] && kind.startsWith("f_") && HEADS[kind.slice(2)]){ const s = el("span"); s.innerHTML = flowerIcon(kind.slice(2)); s.title = t(kind); return s; }
   if (GIFT_IMG[kind]){ const g = el("span","gi"); g.append(giftImg(kind)); return g; }
   const v = GIFTS[kind] || "🎁";
   if (v.startsWith("svg:")) return icon(GIFT_ART[v.slice(4)]);

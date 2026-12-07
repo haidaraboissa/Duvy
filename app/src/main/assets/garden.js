@@ -55,6 +55,18 @@ const BUDS = {daisy:"#fff",sunflower:"#ffb300",tulip:"#ff5252",carnation:"#f48fb
 const MONARCH = `<svg viewBox="-30 -24 60 48" width="38" height="30" aria-hidden="true"><g class="wing l"><path d="M0 -2C-8 -22 -26 -20 -28 -8C-29 0 -14 2 0 1Z" fill="#f28c1b" stroke="#2b1a0e" stroke-width="2"/><path d="M-6 -6L-22 -11M-6 -2L-24 -5M-4 -10L-16 -17" stroke="#2b1a0e" stroke-width=".9"/><path d="M0 2C-10 2 -24 8 -20 18C-16 24 -4 14 0 5Z" fill="#ef7d12" stroke="#2b1a0e" stroke-width="2"/><circle cx="-24" cy="-9" r="1.300" fill="#fff"/><circle cx="-20" cy="-14" r="1.200" fill="#fff"/><circle cx="-17" cy="17" r="1.200" fill="#fff"/></g><g class="wing r"><path d="M0 -2C8 -22 26 -20 28 -8C29 0 14 2 0 1Z" fill="#f28c1b" stroke="#2b1a0e" stroke-width="2"/><path d="M6 -6L22 -11M6 -2L24 -5M4 -10L16 -17" stroke="#2b1a0e" stroke-width=".9"/><path d="M0 2C10 2 24 8 20 18C16 24 4 14 0 5Z" fill="#ef7d12" stroke="#2b1a0e" stroke-width="2"/><circle cx="24" cy="-9" r="1.300" fill="#fff"/><circle cx="20" cy="-14" r="1.200" fill="#fff"/><circle cx="17" cy="17" r="1.200" fill="#fff"/></g><ellipse cx="0" cy="0" rx="2.200" ry="11" fill="#2b1a0e"/><path d="M-1 -10Q-6 -20 -10 -21M1 -10Q6 -20 10 -21" stroke="#2b1a0e" stroke-width=".9" fill="none"/></svg>`;
 
 // حقل واحد: رقعة تراب فوق الحوض الكبير في الصورة، وفوقها النبات حسب المرحلة
+// نبتة الحقل بصور الأنمي: مراحل النمو ثم الزهرة المتفتحة، وكلها تتمايل
+function plantedArt(p){
+  const part = p.grown / p.need, id = p.flower;
+  const img = (src, cx, base, size, delay) => `<image class="fimg" href="${src}" x="${cx-size/2}" y="${base-size}" width="${size}" height="${size}" preserveAspectRatio="xMidYMax meet" style="animation-delay:${delay}s"/>`;
+  if (part >= 1){
+    if (!GIFT_IMG["f_"+id]) return `<g transform="translate(20 -15)">${plantArt(id, 1)}</g>`;
+    const s = GIFT_IMG["f_"+id];
+    return img(s,40,88,62,-.7) + img(s,121,88,62,-1.6) + img(s,80,92,88,0) + `<text class="twinkle" x="22" y="30" font-size="11" fill="#f9a825">✦</text><text class="twinkle" x="132" y="24" font-size="11" fill="#f9a825" style="animation-delay:.5s">✦</text>`;
+  }
+  const n = part < .08 ? 1 : part < .3 ? 2 : part < .55 ? 3 : part < .8 ? 4 : 5, s = `gifts/stage_${n}.webp`;
+  return n === 1 ? img(s,80,90,70,0) : img(s,50,90,72,-.5) + img(s,112,88,64,-1.5);
+}
 function fieldArt(p, wet, on){
   const soil = wet ? "#5a3f30" : "#7a5a42";
   let inner = "";
@@ -62,7 +74,7 @@ function fieldArt(p, wet, on){
     + `<ellipse cx="52" cy="76" rx="6" ry="3.500" fill="#bdbdbd"/><ellipse cx="108" cy="78" rx="7" ry="4" fill="#9e9e9e"/>`;
   else if (p.state==="clean") inner = [[50,60],[80,66],[110,60],[64,78],[98,78]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#5d4037"/>`).join("");
   else if (p.state==="tilled") inner = [48,62,76].map((y,i) => `<path d="M${30+i*4} ${y}H${130-i*4}" stroke="#3e2723" stroke-width="5" stroke-linecap="round"/><path d="M${30+i*4} ${y-4}H${130-i*4}" stroke="#bcaaa4" stroke-width="1.500" stroke-linecap="round"/>`).join("");
-  else inner = `<g transform="translate(20 -15) scale(1)">${plantArt(p.flower, p.grown/p.need)}</g>`;
+  else inner = plantedArt(p);
   return `<svg viewBox="0 0 160 110" aria-hidden="true">
     <defs><radialGradient id="sg${p.slot}" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="${soil}"/><stop offset="1" stop-color="${soil}" stop-opacity="0"/></radialGradient></defs>
     <ellipse cx="80" cy="64" rx="77" ry="42" fill="url(#sg${p.slot})"/>
@@ -131,7 +143,7 @@ function showGarden(){
     drawPanel();
     const got = Object.entries(data.harvested);
     $("basket").replaceChildren(...(got.length ? got.map(([id,n]) => {
-      const x = el("span","picked"); x.innerHTML = flowerIcon(id); x.append(el("small","",t("f_"+id)+" ×"+n)); return x;
+      const x = el("span","picked"); x.innerHTML = flowerPic(id); x.append(el("small","",t("f_"+id)+" ×"+n)); return x;
     }) : [el("small","",t("gd_empty"))]));
   }
 
@@ -163,7 +175,7 @@ function showGarden(){
     if (p.state==="tilled"){
       const seeds = el("div","seeds");
       Object.entries(FLOWERS).forEach(([id,days]) => {
-        const b = el("button","seed"); b.innerHTML = flowerIcon(id);
+        const b = el("button","seed"); b.innerHTML = flowerPic(id);
         b.append(el("b","",t("f_"+id)), el("small","",t("gd_days").replace("{n}",days)));
         b.onclick = ()=>act(b,"plant",id);
         seeds.append(b);
