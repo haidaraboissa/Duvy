@@ -270,6 +270,7 @@ function showSettings(){
   $("back").onclick = showHome;
   bindLogout();
   extraSettings(document.querySelector(".page"));
+  $("out").before(styleCard());
   $("unpair").onclick = e => {
     if (confirm(t("confirm")) && confirm(t("confirm2"))) run(e.target, async()=>{ await rpc("unpair"); await route(); });
   };
@@ -571,7 +572,7 @@ const when = d => new Date(d).toLocaleString(lang, {month:"short",day:"numeric",
 function showNudges(){
   back = showHome;
   screen(t("nudges"), `<div class="page">
-    <div class="poke">🕊️<span>✉️</span></div>
+    <div class="poke">👉<span>❤️</span></div>
     <select id="style"><option value="notify">${t("as_notify")}</option><option value="alert">${t("as_alert")}</option></select>
     <button id="poke">${t("nudge")}</button><div id="note"></div><div id="items"></div></div>`, `<button id="back">${t("back")}</button>`);
   $("back").onclick = showHome;
@@ -616,7 +617,7 @@ async function checkNudges(){
 function popNudge(n){
   const pop = el("div"), card = el("div","card"), poke = el("div","poke");
   pop.id = "pop";
-  poke.append("🕊️", el("span","","✉️"));
+  poke.append("👉", el("span","","❤️"));
   card.append(poke, el("b","",t("got")+" "+couple.partner_name));
   const done = ()=>rpc("see_nudges").then(()=>pop.remove());
   const problem = el("div","err");

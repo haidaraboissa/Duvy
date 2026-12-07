@@ -2,9 +2,9 @@
 // تطبيق مبكر قبل ظهور أي شيء، حتى لا تظهر خلفية قديمة لحظة الفتح
 try {
   const saved = JSON.parse(localStorage.getItem("look") || "{}");
-  document.documentElement.dataset.theme = "wood";
-  document.documentElement.dataset.tone = "classic";
-} catch(e){ document.documentElement.dataset.theme = "wood"; document.documentElement.dataset.tone = "classic"; }
+  document.documentElement.dataset.theme = saved.style || "clay";
+  document.documentElement.dataset.tone = saved.tone || "classic";
+} catch(e){ document.documentElement.dataset.theme = "clay"; document.documentElement.dataset.tone = "classic"; }
 
 const COMMON_CSS = `
 
@@ -174,9 +174,6 @@ vibrant:{
   blue:{"#FF4757":"#2F80ED","#ff6b81":"#5aa2f7","#ff7a5c":"#56b4ff","#b3202d":"#1b4fa8","#e8303f":"#1f6fdb","#c2303d":"#1b4fa8","#ffb3ba":"#b7d4fb","#ffd0d5":"#cfe1fb","#ffe9eb":"#e4f0ff","#e8203a":"#1553a8","#ff4757":"#2f80ed","#ff7a8a":"#6fa8f5","#ffd23f":"#ffd23f","#17b890":"#17b8c8","#4a7bff":"#4a7bff","#ffe3e8":"#dcecff","#ffb8c6":"#a9cbff","#fff1f2":"#eaf3ff"}}
 };
 TONE_MAPS.neu.blue = {};
-// 0.15: مظهر واحد خشبي دافئ لكل التطبيق (مشتق من كتلة clay بتبديل الألوان)
-BLOCKS.wood = BLOCKS.clay.replace(/html\[data-theme=clay\]/, "html[data-theme=wood]");
-TONE_MAPS.wood = {classic: {"#6C63FF":"#9a5b2a","#7d75ff":"#b8793f","#5a50e8":"#7a4620","#4f45e0":"#6b3a18","#4a41c9":"#5c3014","#8f88ff":"#c58a52","#e9e7ff":"#f3e6d3","#eceaff":"#f6ead9","#FF6584":"#e0a24a","#ff8aa1":"#f0c27a","#14b8a6":"#7c9a5a","#F3F4F6":"#f4eadb","#D1D5DB":"#cdb89b","#1F2937":"#3b2614","#e5e7eb":"#e6d6bd","#dfe2e8":"#e2d1b4","#8a93a3":"#8d7656","#e3e6ee":"#e3d3b8","#f4f5f8":"#f8efe0","#f8f9fb":"#faf3e6","#e1e4ec":"#e0cfb3"}};
 TONE_MAPS.clay.classic = TONE_MAPS.glass.classic = TONE_MAPS.neu.classic = TONE_MAPS.vibrant.classic = {};
 
 function themeCss(name, tone){
