@@ -101,6 +101,7 @@ function message(e){
   if (m.includes("PET_ASLEEP")) return t("pet_asleep");
   if (m.includes("PET_LOCKED")) return t("pet_locked");
   if (m.includes("PET_EXISTS")) return t("pet_exists");
+  if (m.includes("PET_LOCKED")) return t("pet_locked_change");
   if (m.includes("GAME_BUSY")) return t("game_busy");
   if (m.includes("GAME_TURN")) return t("game_turn");
   if (m.includes("TOUCH_SOON")) return t("touch_soon");

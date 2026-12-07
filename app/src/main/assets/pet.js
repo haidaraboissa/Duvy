@@ -7,6 +7,7 @@ Object.assign(T.ar, {pet:"حيواننا",pet_pick:"اختاروا حيوانك�
   ps_happy:"{n} مبسوط 💕",ps_ok:"{n} منيح",ps_sad:"{n} زعلان ومحتاجكم 🥺",ps_asleep:"{n} نايم… 💤",
   pet_level:"المستوى",pl_1:"صغير",pl_2:"يافع",pl_3:"كبير",pet_points:"نقاط العناية",pet_wear:"إكسسوارات",pw_none:"بلا",pw_bow:"🎀 فيونكة",pw_hat:"🥳 طربوش حفلة",pw_glasses:"👓 نظارة",pw_crown:"👑 تاج",
   pet_last:"آخر عناية: {n}",pet_turn:"اسحب ليلتفت، والمسه ليفرح",
+  pet_change:"🔄 غيّروا الحيوان",pet_change_wait:"تقدروا تبدلوا الحيوان بعد {n} يوم",pet_sure_change:"تبدلوا حيوانكم إلى {n}؟ بتضل النقاط والإكسسوارات",pet_locked_change:"التبديل مسموح مرة كل شهر",
   pet_full:"مو محتاج هلق",pet_tired:"تعبان، خلوه ينام",pet_asleep:"نايم، صحّوه أول",pet_locked:"بدها نقاط أكتر",pet_exists:"تبنيتوا حيوان من قبل",n_pet:"🐾 حيوانكم محتاجكم"});
 Object.assign(T.en, {pet:"Our pet",pet_pick:"Choose your pet together",pet_once:"You choose once and both see it, agree first 😉",pet_name:"Name it",pet_adopt:"Adopt 💕",
   pet_sure:"Adopt a {n}? The kind cannot be changed later",pk_cat:"Cat",pk_dog:"Dog",pk_bear:"Bear",pk_rabbit:"Rabbit",pk_fish:"Fish",pk_bird:"Bird",
@@ -16,6 +17,7 @@ Object.assign(T.en, {pet:"Our pet",pet_pick:"Choose your pet together",pet_once:
   ps_happy:"{n} is happy 💕",ps_ok:"{n} is fine",ps_sad:"{n} is sad and needs you 🥺",ps_asleep:"{n} is sleeping… 💤",
   pet_level:"Level",pl_1:"Baby",pl_2:"Young",pl_3:"Grown",pet_points:"Care points",pet_wear:"Accessories",pw_none:"None",pw_bow:"🎀 Bow",pw_hat:"🥳 Party hat",pw_glasses:"👓 Glasses",pw_crown:"👑 Crown",
   pet_last:"Last cared by {n}",pet_turn:"Drag to turn, tap to cheer",
+  pet_change:"🔄 Change pet",pet_change_wait:"You can change the pet in {n} days",pet_sure_change:"Switch your pet to {n}? Points and accessories stay",pet_locked_change:"Changing is allowed once a month",
   pet_full:"Not needed now",pet_tired:"Tired, let it sleep",pet_asleep:"Sleeping, wake it first",pet_locked:"Needs more points",pet_exists:"You already have a pet",n_pet:"🐾 Your pet needs you"});
 
 ICONS.pet = svg(`<g class="a-pop"><path d="M9 20L8 5l12 8zM39 20l1-15-12 8z" fill="#e8892f"/><ellipse cx="24" cy="27" rx="18" ry="16" fill="#ffb45c"/><g fill="#241a20"><ellipse cx="17" cy="25" rx="3.500" ry="4.500"/><ellipse cx="31" cy="25" rx="3.500" ry="4.500"/></g><g fill="#fff"><circle cx="16" cy="23.500" r="1.400"/><circle cx="30" cy="23.500" r="1.400"/></g><ellipse cx="24" cy="33" rx="2.500" ry="1.800" fill="#ff8fab"/><path d="M19 36q2.500 2.500 5 0q2.500 2.500 5 0" stroke="#241a20" stroke-width="1.500" fill="none"/></g>`);
@@ -64,9 +66,9 @@ function showPet(){
     update();
   };
 
-  function adopt(){
-    let kind = "cat";
-    const name = el("input"); name.maxLength = 20; name.placeholder = t("pet_name");
+  function adopt(changing){
+    let kind = changing && pet ? pet.kind : "cat";
+    const name = el("input"); name.maxLength = 20; name.placeholder = t("pet_name"); if (changing && pet) name.value = pet.name;
     const choices = el("div","kinds"), holder = el("div");
     const pick = k => {
       kind = k;
@@ -79,11 +81,12 @@ function showPet(){
     const go = el("button","",t("pet_adopt"));
     go.onclick = ()=>{
       if (!name.value.trim()){ name.focus(); return; }
-      if (confirm(t("pet_sure").replace("{n}", t("pk_"+kind)))) run(go, async()=>{
+      if (confirm(t(changing ? "pet_sure_change" : "pet_sure").replace("{n}", t("pk_"+kind)))) run(go, async()=>{
         await rpc("pet_choose", {p_kind:kind, p_name:name.value.trim()}); ping(); await load();
       });
     };
-    page.replaceChildren(el("b","",t("pet_pick")), el("small","",t("pet_once")), holder, choices, name, go);
+    const cancel = el("button","alt",t("close")); cancel.onclick = ()=>{ shown = null; load().catch(fail); };
+    page.replaceChildren(el("b","",t("pet_pick")), el("small","",t("pet_once")), holder, choices, name, go, ...(changing ? [cancel] : []));
     pick(kind);
   }
 
@@ -139,8 +142,11 @@ function showPet(){
       b.onclick = ()=>run(b, async()=>{ await rpc("pet_wear", {p_wear:id}); ping(); await load(); });
       wear.append(b);
     });
+    const waitMs = pet.change_at ? new Date(pet.change_at) - Date.now() : 0, change = waitMs > 0
+      ? el("small","",t("pet_change_wait").replace("{n}", Math.ceil(waitMs/86400000)))
+      : (()=>{ const b = el("button","alt",t("pet_change")); b.onclick = ()=>{ shown = "none"; adopt(true); }; return b; })();
     parts.growth.replaceChildren(el("b","",t("pet_level")+" "+level+" · "+t("pl_"+level)), el("div","",t("pet_points")+": "+pet.xp),
-      ...(pet.last_by ? [el("small","",t("pet_last").replace("{n}", nameOf(pet.last_by)))] : []), el("b","",t("pet_wear")), wear);
+      ...(pet.last_by ? [el("small","",t("pet_last").replace("{n}", nameOf(pet.last_by)))] : []), el("b","",t("pet_wear")), wear, change);
   }
 
   onPing = ()=>{ if (page.isConnected) load().catch(()=>{}); };
