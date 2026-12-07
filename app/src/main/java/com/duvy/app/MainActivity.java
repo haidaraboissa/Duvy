@@ -53,11 +53,19 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if (!HOST.equals(u.getHost())) return null;
-                String name = u.getLastPathSegment();
-                if (name == null) name = "index.html";
-                String type = name.endsWith(".js") ? "application/javascript" : "text/html";
+                String name = u.getPath() == null ? "" : u.getPath().replaceFirst("^/+", "");
+                if (name.isEmpty()) name = "index.html";
+                if (name.contains("..")) return null;
+                String type = name.endsWith(".js") ? "application/javascript"
+                        : name.endsWith(".webp") ? "image/webp"
+                        : name.endsWith(".png") ? "image/png"
+                        : (name.endsWith(".jpg") || name.endsWith(".jpeg")) ? "image/jpeg"
+                        : name.endsWith(".svg") ? "image/svg+xml"
+                        : name.endsWith(".css") ? "text/css"
+                        : name.endsWith(".json") ? "application/json"
+                        : "text/html";
                 try {
-                    return new WebResourceResponse(type, "UTF-8", getAssets().open(name));
+                    return new WebResourceResponse(type, type.startsWith("image/") ? null : "UTF-8", getAssets().open(name));
                 } catch (IOException e) {
                     return null;
                 }

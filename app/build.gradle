@@ -6,8 +6,8 @@ android {
         applicationId "com.duvy.app"
         minSdk 24
         targetSdk 34
-        versionCode 17
-        versionName "0.17"
+        versionCode 18
+        versionName "0.17.1"
     }
     // مفتاح توقيع للتجربة فقط، ليس للنشر
     signingConfigs {
