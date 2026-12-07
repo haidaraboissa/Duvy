@@ -52,25 +52,48 @@ function plantArt(flower, part){
 }
 const BUDS = {daisy:"#fff",sunflower:"#ffb300",tulip:"#ff5252",carnation:"#f48fb1",lavender:"#9575cd",jasmine:"#fffdf5",iris:"#5c6bc0",lily:"#ff8a65",rose:"#c2185b",orchid:"#ce93d8"};
 
-function bedArt(p, wet){
-  const soil = p.state==="wild" ? "#a1887f" : wet ? "#5d4037" : "#8d6e63";
-  let on = "";
-  if (p.state==="wild") on = [[22,80],[42,86],[62,78],[84,85],[100,79]].map(([x,y]) => `<path d="M${x} ${y}l-6-14 5 9 1-16 2 16 6-11-4 16Z" fill="#7cb342"/>`).join("") + `<ellipse cx="33" cy="91" rx="6" ry="3.500" fill="#bdbdbd"/><ellipse cx="76" cy="92" rx="8" ry="4" fill="#9e9e9e"/>`;
-  else if (p.state!=="planted") on = [74,83,92].map((y,i) => p.state==="tilled"
-      ? `<path d="M${18-i*3} ${y}H${102+i*3}" stroke="#4e342e" stroke-width="4" stroke-linecap="round"/><path d="M${18-i*3} ${y-3.500}H${102+i*3}" stroke="#bcaaa4" stroke-width="1.500" stroke-linecap="round"/>`
-      : `<circle cx="${30+i*28}" cy="${y}" r="2" fill="#6d4c41"/>`).join("");
-  else on = plantArt(p.flower, p.grown/p.need);
-  return `<svg viewBox="0 0 120 104" aria-hidden="true">
-    <path d="M10 70H110L119 94Q120 102 111 102H9Q0 102 1 94Z" fill="#b5793f"/>
-    <path d="M13 67H107L115 92H5Z" fill="${soil}"/>
-    <path d="M1 94H119" stroke="#8d5a2b" stroke-width="2"/>${on}</svg>`;
+const MONARCH = `<svg viewBox="-30 -24 60 48" width="38" height="30" aria-hidden="true"><g class="wing l"><path d="M0 -2C-8 -22 -26 -20 -28 -8C-29 0 -14 2 0 1Z" fill="#f28c1b" stroke="#2b1a0e" stroke-width="2"/><path d="M-6 -6L-22 -11M-6 -2L-24 -5M-4 -10L-16 -17" stroke="#2b1a0e" stroke-width=".9"/><path d="M0 2C-10 2 -24 8 -20 18C-16 24 -4 14 0 5Z" fill="#ef7d12" stroke="#2b1a0e" stroke-width="2"/><circle cx="-24" cy="-9" r="1.300" fill="#fff"/><circle cx="-20" cy="-14" r="1.200" fill="#fff"/><circle cx="-17" cy="17" r="1.200" fill="#fff"/></g><g class="wing r"><path d="M0 -2C8 -22 26 -20 28 -8C29 0 14 2 0 1Z" fill="#f28c1b" stroke="#2b1a0e" stroke-width="2"/><path d="M6 -6L22 -11M6 -2L24 -5M4 -10L16 -17" stroke="#2b1a0e" stroke-width=".9"/><path d="M0 2C10 2 24 8 20 18C16 24 4 14 0 5Z" fill="#ef7d12" stroke="#2b1a0e" stroke-width="2"/><circle cx="24" cy="-9" r="1.300" fill="#fff"/><circle cx="20" cy="-14" r="1.200" fill="#fff"/><circle cx="17" cy="17" r="1.200" fill="#fff"/></g><ellipse cx="0" cy="0" rx="2.200" ry="11" fill="#2b1a0e"/><path d="M-1 -10Q-6 -20 -10 -21M1 -10Q6 -20 10 -21" stroke="#2b1a0e" stroke-width=".9" fill="none"/></svg>`;
+
+// حقل واحد: رقعة تراب فوق الحوض الكبير في الصورة، وفوقها النبات حسب المرحلة
+function fieldArt(p, wet, on){
+  const soil = wet ? "#5a3f30" : "#7a5a42";
+  let inner = "";
+  if (p.state==="wild") inner = [[40,62],[64,70],[88,58],[112,68],[76,50]].map(([x,y]) => `<path d="M${x} ${y}l-5-13 4 8 1-14 2 14 5-10-3 15Z" fill="#7cb342"/>`).join("")
+    + `<ellipse cx="52" cy="76" rx="6" ry="3.500" fill="#bdbdbd"/><ellipse cx="108" cy="78" rx="7" ry="4" fill="#9e9e9e"/>`;
+  else if (p.state==="clean") inner = [[50,60],[80,66],[110,60],[64,78],[98,78]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#5d4037"/>`).join("");
+  else if (p.state==="tilled") inner = [48,62,76].map((y,i) => `<path d="M${30+i*4} ${y}H${130-i*4}" stroke="#3e2723" stroke-width="5" stroke-linecap="round"/><path d="M${30+i*4} ${y-4}H${130-i*4}" stroke="#bcaaa4" stroke-width="1.500" stroke-linecap="round"/>`).join("");
+  else inner = `<g transform="translate(20 -15) scale(1)">${plantArt(p.flower, p.grown/p.need)}</g>`;
+  return `<svg viewBox="0 0 160 110" aria-hidden="true">
+    <defs><radialGradient id="sg${p.slot}" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="${soil}"/><stop offset="1" stop-color="${soil}" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="80" cy="64" rx="77" ry="42" fill="url(#sg${p.slot})"/>
+    
+    ${on ? `<ellipse cx="80" cy="64" rx="74" ry="40" fill="none" stroke="#fff59d" stroke-width="3" stroke-dasharray="7 5"/>` : ""}${inner}</svg>`;
 }
+
+const GARDEN_CSS = `
+.garden-page{padding-top:0}
+.stage{position:relative;aspect-ratio:1/1;width:100%;border-radius:24px;overflow:hidden;background:#7cc242 url(garden.webp) center/cover no-repeat;box-shadow:0 6px 18px #0004;direction:ltr}
+#app button.field{position:absolute;display:block;padding:0;background:none;border:0!important;outline:0;box-shadow:none!important;border-radius:50%;width:46%;height:32%;top:57%;color:#1b3a0b;cursor:pointer}
+#app button.field:hover,#app button.field:active,#app button.field.on{background:none!important;border:0!important;box-shadow:none!important;transform:none!important}#app button.field.f1{left:3%}#app button.field.f2{left:51%}
+.field svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.field .tag{position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);white-space:nowrap;font:bold 12px/1.2 system-ui,sans-serif;background:#ffffffd9;color:#1b3a0b;padding:3px 9px;border-radius:12px;direction:rtl;box-shadow:0 1px 4px #0003}
+.field .needs{position:absolute;top:2%;right:12%;font-size:20px;animation:blink .8s infinite alternate;filter:drop-shadow(0 1px 2px #0006)}
+.field .drop{position:absolute;top:10%;font-style:normal;font-size:20px;animation:fall 1s ease-in forwards;pointer-events:none}
+.mfly{position:absolute;left:0;top:0;width:38px;height:30px;pointer-events:none;animation:mflight 22s ease-in-out infinite}
+.mfly .bob{animation:mbob 1.1s ease-in-out infinite alternate}
+.mfly .wing{transform-box:fill-box;animation:mflap .32s ease-in-out infinite alternate}
+.mfly .wing.l{transform-origin:100% 50%}.mfly .wing.r{transform-origin:0 50%}
+@keyframes mflap{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+@keyframes mbob{from{transform:translateY(-4px) rotate(-6deg)}to{transform:translateY(5px) rotate(6deg)}}
+@keyframes mflight{0%{left:38%;top:20%}18%{left:52%;top:11%}36%{left:68%;top:24%}52%{left:80%;top:42%}70%{left:58%;top:48%}86%{left:30%;top:36%}100%{left:38%;top:20%}}
+`;
 
 function showGarden(){
   back = showHome;
+  if (!document.getElementById("garden-css")){ const st = document.createElement("style"); st.id = "garden-css"; st.textContent = GARDEN_CSS; document.head.append(st); }
   screen(t("garden"), `<div class="page garden-page">
     <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="leafg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ccc65"/><stop offset="1" stop-color="#33691e"/></linearGradient></defs></svg>
-    <div class="yard"><div class="sky"><i class="sun"></i><i class="cloud"></i><i class="cloud two"></i><span class="fly">🦋</span></div><div class="fence"></div><div id="beds"></div></div>
+    <div class="stage" id="beds"><span class="mfly"><span class="bob" style="display:block">${MONARCH}</span></span></div>
     <div id="panel" class="card"><small>${t("gd_tap")}</small></div><div id="note"></div>
     <div class="card"><b>${t("gd_basket")}</b><div id="basket"></div></div></div>`, backButton());
   $("back").onclick = showHome;
@@ -80,28 +103,31 @@ function showGarden(){
   const hoursTo = until => until ? (new Date(until) - new Date(data.now))/3600000 : 0;
   const span = h => h >= 48 ? t("gd_days").replace("{n}", Math.floor(h/24)) : t("gd_h").replace("{n}", Math.max(1, Math.floor(h)));
   const bloomed = p => p.state==="planted" && p.grown >= p.need;
+  const mine = () => data.plots.filter(p => p.slot <= 2);
+  // عدد الأيام المتبقية مستقل عن سرعة الوقت (وضع التجربة أو النهائي)
+  const daysLeft = p => Math.ceil((p.need - p.grown) / (p.need / FLOWERS[p.flower]));
 
   const load = async()=>{
     const fresh = await rpc("garden_get");
     if (!beds.isConnected || !fresh) return;
     data = fresh;
-    // لا نعيد الرسم إلا حين يتغير شيء ظاهر، كي لا تنقطع الحركة
-    const next = JSON.stringify(data.plots.map(p => [p.state, p.flower, Math.floor(100*p.grown/(p.need||1)), hoursTo(p.water_until)>0, Math.floor(hoursTo(p.water_until)), hoursTo(p.food_until)>0])) + JSON.stringify(data.harvested);
+    const next = JSON.stringify(mine().map(p => [p.state, p.flower, Math.floor(100*p.grown/(p.need||1)), hoursTo(p.water_until)>0, Math.floor(hoursTo(p.water_until)), hoursTo(p.food_until)>0])) + JSON.stringify(data.harvested);
     if (next!==signature){ signature = next; draw(); }
   };
 
   function draw(){
-    beds.replaceChildren(...data.plots.map(p => {
-      const b = el("button", "bed" + (p.slot===chosen ? " on" : ""));
+    beds.querySelectorAll(".field").forEach(x => x.remove());
+    mine().forEach(p => {
+      const b = el("button", "field f"+p.slot + (p.slot===chosen ? " on" : ""));
       const wet = hoursTo(p.water_until) > 0;
-      b.innerHTML = bedArt(p, wet);
+      b.innerHTML = fieldArt(p, wet, p.slot===chosen);
       const needs = p.state==="planted" && !bloomed(p) ? (wet ? "" : "💧") + (hoursTo(p.food_until)>0 ? "" : "🌿") : "";
-      b.append(el("small","", p.state==="planted" ? t("f_"+p.flower) + (bloomed(p) ? " 🌸" : " "+Math.floor(100*p.grown/p.need)+"%") : t("gd_"+p.state)));
+      b.append(el("span","tag", p.state==="planted" ? t("f_"+p.flower) + (bloomed(p) ? " 🌸" : " "+Math.floor(100*p.grown/p.need)+"%") : t("gd_"+p.state)));
       if (needs) b.append(el("span","needs",needs));
       b.dataset.slot = p.slot;
       b.onclick = ()=>{ chosen = p.slot; $("note").textContent = ""; draw(); };
-      return b;
-    }));
+      beds.append(b);
+    });
     drawPanel();
     const got = Object.entries(data.harvested);
     $("basket").replaceChildren(...(got.length ? got.map(([id,n]) => {
@@ -129,7 +155,7 @@ function showGarden(){
   }
 
   function drawPanel(){
-    const p = data.plots.find(x => x.slot===chosen);
+    const p = mine().find(x => x.slot===chosen);
     if (!p) return;
     const button = (label, action, off) => { const b = el("button", off ? "alt" : "", label); b.disabled = off; b.onclick = ()=>act(b, action); return b; };
     if (p.state==="wild") return panel.replaceChildren(el("b","",t("gd_wild")), button(t("gd_do_clean"),"clean"));
@@ -151,12 +177,12 @@ function showGarden(){
     const care = el("div","line");
     care.append(button(t("gd_water"), "water", water > 12), button(t("gd_feed"), "feed", food > 24));
     panel.replaceChildren(title, el("small","",t("gd_growth")+" "+Math.floor(100*p.grown/p.need)+"%"), bar,
-      el("small","",t("gd_left").replace("{n}", Math.ceil((p.need-p.grown)/86400))),
+      el("small","",t("gd_left").replace("{n}", daysLeft(p))),
       el("div","",water>0 ? t("gd_water_ok").replace("{t}",span(water)) : t("gd_water_no")),
       el("div","",food>0 ? t("gd_feed_ok").replace("{t}",span(food)) : t("gd_feed_no")), care);
   }
 
   onPing = ()=>{ if (beds.isConnected) load().catch(()=>{}); };
-  const watch = setInterval(()=>{ if (!beds.isConnected) return clearInterval(watch); if (!document.hidden) load().catch(()=>{}); }, 15000);
+  const watch = setInterval(()=>{ if (!beds.isConnected) return clearInterval(watch); if (!document.hidden) load().catch(()=>{}); }, 8000);
   load().catch(fail);
 }
