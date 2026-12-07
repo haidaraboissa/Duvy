@@ -56,11 +56,18 @@ function showGifts(){
     const b = el("button","gift");
     b.append(giftCard(kind)); const lbl = giftLabel(kind); if (lbl) b.append(el("small","",lbl));
     b.onclick = ()=>run(b, async()=>{ await rpc("send_gift",{p_kind:kind}); ping(); $("note").textContent = t("gift_sent"); });
-    shop.append(b);
+    return b;
   };
-  Object.keys(GIFTS).forEach(offer);
+  // الترتيب: الصور أولاً ثم العبارات، وداخل كل قسم الإطار الزهري ثم الأزرق ثم الليلي
+  const RANK = {pink:0, sky:1, night:2};
+  const renderShop = kinds => {
+    const order = kinds.map((k,i) => [k, i]).sort((x,y) => (isWord(x[0])-isWord(y[0])) || (RANK[giftFrame(x[0])]-RANK[giftFrame(y[0])]) || (x[1]-y[1]));
+    shop.replaceChildren(...order.map(([k]) => offer(k)));
+  };
+  const base = Object.keys(GIFTS);
+  renderShop(base);
   // أزهار الحديقة المقطوفة
-  rpc("garden_get").then(g => { if (shop.isConnected && g) Object.keys(g.harvested).forEach(id => offer("f_"+id)); }).catch(()=>{});
+  rpc("garden_get").then(g => { if (shop.isConnected && g) renderShop(base.concat(Object.keys(g.harvested).map(id => "f_"+id))); }).catch(()=>{});
   load().catch(fail);
 }
 

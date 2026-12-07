@@ -35,6 +35,11 @@ button.gift.on small::before{content:"✦ "}
 .gcard .gflower svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px #0003)}
 .gi .gimg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #0003)}
 .face .gi{width:150px;height:150px}.toprow .gift-mini .gi .gimg{width:36px;height:36px}
+.gcard .vip{position:absolute;right:7%;bottom:6%;display:flex;align-items:center;gap:2px;padding:1px 7px 2px 6px;border-radius:9px 3px 9px 3px;background:linear-gradient(135deg,#fff6c2 0%,#ffd45a 38%,#c8890a 70%,#ffe28a 100%);border:1px solid #fff3b8;box-shadow:0 0 8px #ffc83dcc,0 1px 3px #0008,inset 0 1px 1px #fff;overflow:hidden;z-index:2}
+.gcard .vip b{font:italic 900 10px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.8px;color:#5a3300;text-shadow:0 1px 0 #fff3b8,0 0 3px #fff8d6}
+.gcard .vip i{font-style:normal;font-size:8px;color:#fff;text-shadow:0 0 4px #ff9800;animation:gtwk 1.400s ease-in-out infinite alternate}
+.gcard .vip::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fffffff0 50%,transparent 65%);transform:translateX(-130%);animation:gvip 3.200s ease-in-out infinite}
+@keyframes gvip{0%,45%{transform:translateX(-130%)}80%,100%{transform:translateX(130%)}}
 @keyframes gglint{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 @keyframes gtwk{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.2)}}
 @keyframes gshine{from{opacity:.82}to{opacity:1}}
@@ -88,5 +93,6 @@ function giftCard(kind){
   else if (isWord(kind)){ const w = el("span","gword"); w.append(el("span","",t(GIFTS[kind]))); c.append(w); }
   else c.append(giftView(kind));
   c.append(el("i","glint"), el("i","sp s1","✦"), el("i","sp s2","✦"));
+  if (giftFrame(kind)==="night"){ const v = el("span","vip"); v.append(el("b","","VIP"), el("i","","✦")); c.append(v); }
   return c;
 }
