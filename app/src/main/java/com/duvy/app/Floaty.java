@@ -458,7 +458,7 @@ public class Floaty {
         hideBattery();
         String img = p.getString("bat_img", "");
         String text = p.getString("bat_text", "");
-        boolean withPct = p.getBoolean("bat_pct", false);
+        boolean withPct = false;
         if (img.isEmpty() && text.isEmpty() && !withPct) return;
         int s = Math.max(10, Math.min(48, p.getInt("bat_size", 22)));
         bar = new LinearLayout(ctx);
