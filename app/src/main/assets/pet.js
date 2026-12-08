@@ -63,6 +63,7 @@ function showPet(){
     pet = fresh && fresh.kind ? fresh : null;
     if (!pet){ if (shown!=="none"){ shown = "none"; adopt(); } return; }
     if (shown!==pet.kind){ shown = pet.kind; build(); }
+    window.__petKind = pet.kind; if (typeof syncFloat==="function") syncFloat(pet.kind);
     update();
   };
 
@@ -121,7 +122,8 @@ function showPet(){
       actions.append(b); parts.actions[a] = b;
     });
     parts.growth = el("div","card");
-    page.replaceChildren(parts.title, parts.stage, el("small","",t("pet_turn")), actions, meters, parts.growth);
+    const fb = el("button","alt",t("fl_open")); fb.onclick = ()=>{ window.__petKind = pet.kind; showFloat(); };
+    page.replaceChildren(parts.title, parts.stage, el("small","",t("pet_turn")), actions, meters, parts.growth, fb);
   }
 
   function update(){

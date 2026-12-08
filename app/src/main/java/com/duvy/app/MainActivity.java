@@ -204,6 +204,24 @@ public class MainActivity extends Activity {
                     open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
                 }
                 return "ok";
+            case "floaty": {
+                SharedPreferences.Editor e = prefs().edit();
+                JSONObject v = c.getJSONObject("set");
+                for (String k : new String[]{"pet_on", "bat_on", "bat_pct"}) if (v.has(k)) e.putBoolean(k, v.getBoolean(k));
+                for (String k : new String[]{"pet_size", "bat_size", "bat_x", "bat_y"}) if (v.has(k)) e.putInt(k, v.getInt(k));
+                for (String k : new String[]{"pet_kind", "bat_img", "bat_text"}) if (v.has(k)) e.putString(k, v.getString(k));
+                e.apply();
+                DuvyService.start(this);
+                return "ok";
+            }
+            case "floaty_get": {
+                SharedPreferences p = prefs();
+                return new JSONObject().put("pet_on", p.getBoolean("pet_on", false)).put("pet_kind", p.getString("pet_kind", ""))
+                        .put("pet_size", p.getInt("pet_size", 90)).put("bat_on", p.getBoolean("bat_on", false))
+                        .put("bat_img", p.getString("bat_img", "")).put("bat_text", p.getString("bat_text", ""))
+                        .put("bat_size", p.getInt("bat_size", 22)).put("bat_x", p.getInt("bat_x", 56))
+                        .put("bat_y", p.getInt("bat_y", 2)).put("bat_pct", p.getBoolean("bat_pct", false)).toString();
+            }
             case "song":
                 startActivityForResult(new Intent(this, PickSongActivity.class)
                         .putExtra("send", c.getString("send")).putExtra("hint", c.getString("hint")), SONG);

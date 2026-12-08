@@ -40,7 +40,7 @@ import org.json.JSONTokener;
 /** تسأل السيرفر عن الجديد حتى والتطبيق مسكر. لا تستلم أي نص من الرسائل. */
 public class DuvyService extends Service {
     static final String PREFS = "duvy";
-    private static final String QUIET = "service", EVENTS = "events", ALERT = "alert";
+    private static final String QUIET = "quiet2", EVENTS = "events", ALERT = "alert";
     private HandlerThread thread;
     private Handler worker;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -87,10 +87,13 @@ public class DuvyService extends Service {
         worker = new Handler(thread.getLooper());
         registerReceiver(unlocked, new IntentFilter(Intent.ACTION_USER_PRESENT));
         worker.post(loop);
+        floaty = new Floaty(this);
+        floaty.refresh();
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (floaty != null) floaty.refresh();
         shownIcon = prefs().getString("featured", "");
         Notification n = ongoing(shownIcon);
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING);
@@ -104,6 +107,7 @@ public class DuvyService extends Service {
         worker.removeCallbacksAndMessages(null);
         thread.quitSafely();
         removeOverlay();
+        if (floaty != null) floaty.destroy();
         super.onDestroy();
     }
 
@@ -128,7 +132,10 @@ public class DuvyService extends Service {
     private void channels() {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(QUIET, "Duvy", NotificationManager.IMPORTANCE_LOW));
+        nm.deleteNotificationChannel("service");
+        NotificationChannel quiet = new NotificationChannel(QUIET, "Duvy", NotificationManager.IMPORTANCE_MIN);
+        quiet.setShowBadge(false);
+        nm.createNotificationChannel(quiet);
         nm.createNotificationChannel(new NotificationChannel(EVENTS, "Duvy 💌", NotificationManager.IMPORTANCE_HIGH));
         NotificationChannel alert = new NotificationChannel(ALERT, "Duvy 🔔", NotificationManager.IMPORTANCE_HIGH);
         alert.enableVibration(true);
@@ -163,10 +170,13 @@ public class DuvyService extends Service {
 
     private Notification ongoing(String gift) {
         return builder(QUIET).setSmallIcon(icon(gift)).setContentTitle("Duvy").setContentText(text("running"))
-                .setOngoing(true).setShowWhen(false).build();
+                .setOngoing(true).setShowWhen(false).setPriority(Notification.PRIORITY_MIN).build();
     }
 
+    private Floaty floaty;
+
     private void notice(int id, String key, boolean alert) {
+        if (floaty != null) floaty.say(text(key));
         Notification.Builder b = builder(alert ? ALERT : EVENTS).setSmallIcon(R.drawable.ic_g_heart)
                 .setContentTitle("Duvy").setContentText(text(key)).setAutoCancel(true)
                 .setVisibility(Notification.VISIBILITY_PRIVATE);
