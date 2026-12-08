@@ -272,8 +272,9 @@ function showSettings(){
   bindLogout();
   extraSettings(document.querySelector(".page"));
   $("out").before(styleCard());
-  $("unpair").onclick = e => {
-    if (confirm(t("confirm")) && confirm(t("confirm2"))) run(e.target, async()=>{ await rpc("unpair"); await route(); });
+  $("unpair").onclick = async e => {
+    const btn = e.target;
+    if (await askBox(t("confirm")) && await askBox(t("confirm2"))) run(btn, async()=>{ await rpc("unpair"); await route(); });
   };
 }
 
@@ -364,8 +365,8 @@ function showChat(){
   $("q_x").onclick = ()=>{ if (editId) setEdit(null); else setReply(null); };
   $("b_edit").onclick = ()=>{ setEdit(known.get([...picked][0])); clear(); };
   $("b_reply").onclick = ()=>{ setReply(known.get([...picked][0])); clear(); $("text").focus(); };
-  const erase = (btn, everyone) => {
-    if (!confirm(t("sure_del"))) return;
+  const erase = async (btn, everyone) => {
+    if (!(await askBox(t("sure_del")))) return;
     run(btn, async()=>{
       const ids = [...picked];
       const paths = everyone ? ids.map(id=>known.get(id).media_path).filter(Boolean) : [];
@@ -664,7 +665,7 @@ function showOccasions(){
       if (o.note) body.append(el("small","",o.note));
       if (o.remind_at){ const r = el("em"); r.innerHTML = ICO_BELL; r.append(new Date(o.remind_at).toLocaleString(lang,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})); body.append(r); }
       const del = el("button","faded",t("remove"));
-      del.onclick = ()=>{ if (confirm(t("sure_del"))) run(del, async()=>{ await api("/rest/v1/occasions?id=eq."+o.id, {method:"DELETE"}); await load(); }); };
+      del.onclick = async ()=>{ if (await askBox(t("sure_del"))) run(del, async()=>{ await api("/rest/v1/occasions?id=eq."+o.id, {method:"DELETE"}); await load(); }); };
       card.append(day, body, del);
       return card;
     }));
@@ -718,8 +719,8 @@ setInterval(connectLive, 3000);
 
 // ---- الموقع: يُرسل مرة واحدة بطلب صاحبه ----
 const MAP = /^📍 (https:\/\/maps\.google\.com\/\?q=-?\d+\.\d+,-?\d+\.\d+)$/;
-function sendLocation(btn){
-  if (!confirm(t("loc_ask"))) return;
+async function sendLocation(btn){
+  if (!(await askBox(t("loc_ask")))) return;
   run(btn, async()=>{
     const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, ()=>no(new Error(t("loc_fail"))), {enableHighAccuracy:true, timeout:30000}));
     const body = "📍 https://maps.google.com/?q=" + pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
@@ -766,7 +767,7 @@ function showMood(){
     await rpc("save_cycle", {p_last:$("m_last").value, p_cycle:Number($("m_cyc").value), p_period:Number($("m_len").value), p_share:$("m_share").checked});
     $("note").textContent = t("saved"); ping(); await show();
   });
-  $("m_del").onclick = e => { if (confirm(t("sure_del"))) run(e.target, async()=>{
+  $("m_del").onclick = async e => { const btn = e.target; if (await askBox(t("sure_del"))) run(btn, async()=>{
     await api("/rest/v1/cycles?user_id=eq."+session.uid, {method:"DELETE"}); ping(); showMood();
   }); };
 }

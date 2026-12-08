@@ -117,7 +117,7 @@ function showLetters(){
       box.append(l.media_path ? playerFor(l.media_path) : el("div","",l.body));
       if (mine && !opened){
         const del = el("button","faded",t("remove"));
-        del.onclick = ()=>{ if (confirm(t("sure_del"))) run(del, async()=>{
+        del.onclick = async ()=>{ if (await askBox(t("sure_del"))) run(del, async()=>{
           if (l.media_path) await api("/storage/v1/object/media/"+l.media_path, {method:"DELETE"});
           await api("/rest/v1/future_letters?id=eq."+l.id, {method:"DELETE"});
           await load();

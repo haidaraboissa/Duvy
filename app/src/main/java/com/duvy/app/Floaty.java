@@ -55,6 +55,11 @@ public class Floaty {
     private long modeUntil, modeStart;
     private boolean dragging, face;
 
+    // نوم وأصوات
+    private TextView zz;
+    private WindowManager.LayoutParams zzLp;
+    private long nextSound;
+
     // فقاعة الكلام
     private TextView bubble;
     private WindowManager.LayoutParams bubbleLp;
@@ -180,6 +185,7 @@ public class Floaty {
         petLp.y = (int) py;
         pet.setOnTouchListener(touch);
         wm.addView(pet, petLp);
+        nextSound = SystemClock.uptimeMillis() + 6000;
         pick();
         ui.removeCallbacks(tick);
         ui.post(tick);
@@ -187,6 +193,7 @@ public class Floaty {
 
     private void hidePet() {
         ui.removeCallbacks(tick);
+        hideZ();
         hideBubble();
         hideClose();
         if (pet != null) {
@@ -241,6 +248,13 @@ public class Floaty {
         long now = SystemClock.uptimeMillis();
         int[] sc = screen();
         yoff = 0;
+        pet.setRotation(0f);
+        pet.setScaleY(1f);
+        if (mode == SLEEP) sleepZ(now, sc); else hideZ();
+        if (mode != SLEEP && mode != PLAY && !dragging && bubble == null && now > nextSound) {
+            nextSound = now + 10000 + rnd.nextInt(9000);
+            say(sound(), 1800, false);
+        }
         if (mode == WALK) {
             float dx = tx - px, dy = ty - py;
             float dist = (float) Math.hypot(dx, dy);
@@ -252,7 +266,10 @@ public class Floaty {
                 py += dy / dist * speed;
                 boolean left = dx < 0;
                 if (left != face) { face = left; pet.setScaleX(left ? -1f : 1f); }
-                yoff = (float) (Math.sin(now / 110.0) * dp(3));
+                double ph = now / 120.0;
+                yoff = (float) (-Math.abs(Math.sin(ph)) * dp(5));
+                pet.setRotation((float) (Math.sin(ph) * 8));
+                pet.setScaleY(1f + (float) (Math.cos(ph * 2) * 0.03));
             }
         } else if (mode == PLAY) {
             double t = (now - modeStart) / 380.0;
@@ -335,6 +352,41 @@ public class Floaty {
         }
     };
 
+    private String sound() {
+        switch (kind) {
+            case "cat": return "Mew mew";
+            case "dog": return "Ho ho";
+            case "bear": return "Grrr~";
+            case "rabbit": return "Pip pip";
+            case "bird": return "♪ ♫";
+            default: return "🫧 ○ °";
+        }
+    }
+
+    private void sleepZ(long now, int[] sc) {
+        if (zz == null) {
+            zz = new TextView(ctx);
+            zz.setTextColor(Color.parseColor("#7e57c2"));
+            zz.setTypeface(null, android.graphics.Typeface.BOLD);
+            zz.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
+            zz.setShadowLayer(4, 0, 0, Color.WHITE);
+            zzLp = params(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, false);
+            try { wm.addView(zz, zzLp); } catch (Exception e) { zz = null; return; }
+        }
+        String[] frames = {"z", "z Z", "z Z Z"};
+        zz.setText(frames[(int) ((now / 700) % 3)]);
+        zzLp.x = Math.min(sc[0] - dp(60), (int) px + petW - dp(20));
+        zzLp.y = (int) py - dp(10) - (int) ((now / 40) % 20);
+        try { wm.updateViewLayout(zz, zzLp); } catch (Exception e) { /* ignore */ }
+    }
+
+    private void hideZ() {
+        if (zz != null) {
+            try { wm.removeView(zz); } catch (Exception e) { /* ignore */ }
+            zz = null;
+        }
+    }
+
     private void openApp() {
         try {
             Intent i = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
@@ -353,7 +405,7 @@ public class Floaty {
         modeStart = now;
         modeUntil = now + 1800;
         setSprite("happy");
-        say("💗", 1800);
+        say("💗 " + sound(), 1800);
     }
 
     // ───────────── ✕ ─────────────
@@ -407,10 +459,14 @@ public class Floaty {
     }
 
     private void say(String text, long ms) {
+        say(text, ms, true);
+    }
+
+    private void say(String text, long ms, boolean play) {
         ui.post(() -> {
             if (pet == null) return;
             long now = SystemClock.uptimeMillis();
-            if (mode != PLAY) {
+            if (play && mode != PLAY) {
                 mode = PLAY;
                 modeStart = now;
                 modeUntil = now + Math.min(ms, 3000);

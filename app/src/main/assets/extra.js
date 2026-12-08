@@ -266,8 +266,8 @@ function showUpset(){
     $("rules").hidden = !!u;
     button.hidden = !!u && u.user_id!==session.uid;
     button.textContent = t(u ? "up_off" : "up_on");
-    button.onclick = ()=>{
-      if (!u && !confirm(t("up_on")+"؟")) return;
+    button.onclick = async ()=>{
+      if (!u && !(await askBox(t("up_on")+"؟"))) return;
       run(button, async()=>{ await rpc("set_upset",{p_on:!u}); ping(); await load(); });
     };
   };

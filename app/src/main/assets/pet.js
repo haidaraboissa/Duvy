@@ -80,9 +80,9 @@ function showPet(){
       const b = el("button","alt",PET_KINDS[k]+" "+t("pk_"+k)); b.dataset.kind = k; b.onclick = ()=>pick(k); choices.append(b);
     });
     const go = el("button","",t("pet_adopt"));
-    go.onclick = ()=>{
+    go.onclick = async ()=>{
       if (!name.value.trim()){ name.focus(); return; }
-      if (confirm(t(changing ? "pet_sure_change" : "pet_sure").replace("{n}", t("pk_"+kind)))) run(go, async()=>{
+      if (await askBox(t(changing ? "pet_sure_change" : "pet_sure").replace("{n}", t("pk_"+kind)))) run(go, async()=>{
         await rpc("pet_choose", {p_kind:kind, p_name:name.value.trim()}); ping(); await load();
       });
     };
@@ -97,8 +97,8 @@ function showPet(){
   };
   const act = (btn, action) => run(btn, async()=>{
     await rpc("pet_care", {p_action:action}); ping();
-    if (parts.view){ if (action==="feed"||action==="water") parts.view.eat(); else if (action!=="sleep") parts.view.cheer(); }
-    float(parts.stage, {feed:{cat:"🐟",dog:"🦴",bear:"🐟",rabbit:"🥕",fish:"🦐",bird:"🌾"}[pet.kind], water:"💧", play:"🎾", bath:"🫧", sleep:"💤", wake:"☀️"}[action]);
+    if (parts.view){ ({feed:"eat", water:"drink", bath:"clean", play:"cheer"}[action] && parts.view[{feed:"eat", water:"drink", bath:"clean", play:"cheer"}[action]]()); }
+    if (action==="play" || action==="sleep" || action==="wake" || !parts.view) float(parts.stage, {feed:"🍽️", water:"💧", play:"🎾", bath:"🫧", sleep:"💤", wake:"☀️"}[action]);
     await load();
   });
 
@@ -129,8 +129,8 @@ function showPet(){
   function update(){
     const low = Math.min(pet.food, pet.water, pet.fun, pet.clean), asleep = !!pet.sleep_until;
     parts.title.textContent = t(asleep ? "ps_asleep" : low<25 ? "ps_sad" : low>60 ? "ps_happy" : "ps_ok").replace("{n}", pet.name);
-    if (parts.view) parts.view.set({sad:low<25 && pet.food>=25, hungry:pet.food<25, happy:low>60, dirty:pet.clean<30, asleep, wear:pet.wear, age:[.8,.9,1][petLevel(pet.xp)-1]});
-    parts.zz.hidden = !asleep;
+    if (parts.view) parts.view.set({sad:low<25 && pet.food>=25, hungry:pet.food<25, happy:low>60, dirty:pet.clean<30, asleep, wear:pet.wear, dirt:pet.clean>=70?0:pet.clean>=45?2:pet.clean>=25?4:6, age:[.8,.9,1][petLevel(pet.xp)-1]});
+    parts.zz.hidden = !!parts.view || !asleep;
     parts.stage.classList.toggle("night", asleep);
     Object.entries(parts.meters).forEach(([key, fill]) => {
       fill.style.width = Math.round(pet[key]) + "%";
