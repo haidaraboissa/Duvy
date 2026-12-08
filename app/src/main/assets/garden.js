@@ -57,47 +57,48 @@ const MONARCH = `<svg viewBox="-30 -24 60 48" width="38" height="30" aria-hidden
 // حقل واحد: رقعة تراب فوق الحوض الكبير في الصورة، وفوقها النبات حسب المرحلة
 // نبتة الحقل بصور الأنمي: مراحل النمو ثم الزهرة المتفتحة، وكلها تتمايل
 function plantedArt(p){
-  const part = p.grown / p.need, id = p.flower;
-  const img = (src, cx, base, size, delay) => `<image class="fimg" href="${src}" x="${cx-size/2}" y="${base-size}" width="${size}" height="${size}" preserveAspectRatio="xMidYMax meet" style="animation-delay:${delay}s"/>`;
-  if (part >= 1){
-    if (!GIFT_IMG["f_"+id]) return `<g transform="translate(20 -15)">${plantArt(id, 1)}</g>`;
-    const s = GIFT_IMG["f_"+id];
-    return img(s,40,88,62,-.7) + img(s,121,88,62,-1.6) + img(s,80,92,88,0) + `<text class="twinkle" x="22" y="30" font-size="11" fill="#f9a825">✦</text><text class="twinkle" x="132" y="24" font-size="11" fill="#f9a825" style="animation-delay:.5s">✦</text>`;
-  }
-  const n = part < .08 ? 1 : part < .3 ? 2 : part < .55 ? 3 : part < .8 ? 4 : 5, s = `gifts/stage_${n}.webp`;
-  return n === 1 ? img(s,80,90,70,0) : img(s,50,90,72,-.5) + img(s,112,88,64,-1.5);
+  const part = p.grown / p.need, id = p.flower, bloom = part >= 1;
+  if (bloom && !GIFT_IMG["f_"+id]) return `<g transform="translate(60 -8) scale(.8)">${plantArt(id, 1)}</g>`;
+  const n = part < .08 ? 1 : part < .3 ? 2 : part < .55 ? 3 : part < .8 ? 4 : 5;
+  const src = bloom ? GIFT_IMG["f_"+id] : `gifts/stage_${n}.webp`;
+  // صفوف طولية تتجه نحو أفق الصورة: الأبعد أصغر وأضيق
+  let out = "", k = 0;
+  [[34,30,34],[60,40,46],[86,52,60]].forEach(([base, size, gap]) => {
+    for (let c = -1.5; c <= 1.5; c++){
+      const s = size * (bloom ? 1.15 : 1);
+      out += `<image class="fimg" href="${src}" x="${120 + c*gap - s/2}" y="${base - s}" width="${s}" height="${s}" preserveAspectRatio="xMidYMax meet" style="animation-delay:${(-(k++ * .37) % 3).toFixed(2)}s"/>`;
+    }
+  });
+  return out + (bloom ? [[40,16],[200,22],[120,10]].map(([x,y],i)=>`<text class="twinkle" x="${x}" y="${y}" font-size="11" fill="#f9a825" style="animation-delay:${i*.5}s">✦</text>`).join("") : "");
 }
 function fieldArt(p, wet, on){
-  const soil = wet ? "#5a3f30" : "#7a5a42";
   let inner = "";
-  if (p.state==="wild") inner = [[40,62],[64,70],[88,58],[112,68],[76,50]].map(([x,y]) => `<path d="M${x} ${y}l-5-13 4 8 1-14 2 14 5-10-3 15Z" fill="#7cb342"/>`).join("")
-    + `<ellipse cx="52" cy="76" rx="6" ry="3.500" fill="#bdbdbd"/><ellipse cx="108" cy="78" rx="7" ry="4" fill="#9e9e9e"/>`;
-  else if (p.state==="clean") inner = [[50,60],[80,66],[110,60],[64,78],[98,78]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#5d4037"/>`).join("");
-  else if (p.state==="tilled") inner = [48,62,76].map((y,i) => `<path d="M${30+i*4} ${y}H${130-i*4}" stroke="#3e2723" stroke-width="5" stroke-linecap="round"/><path d="M${30+i*4} ${y-4}H${130-i*4}" stroke="#bcaaa4" stroke-width="1.500" stroke-linecap="round"/>`).join("");
+  if (p.state==="wild") inner = [[30,58],[66,70],[104,52],[140,68],[176,56],[212,66],[90,36],[160,40]].map(([x,y]) => `<path d="M${x} ${y}l-5-13 4 8 1-14 2 14 5-10-3 15Z" fill="#7cb342"/>`).join("")
+    + `<ellipse cx="60" cy="78" rx="6" ry="3.500" fill="#bdbdbd"/><ellipse cx="190" cy="80" rx="7" ry="4" fill="#9e9e9e"/>`;
+  else if (p.state==="clean") inner = [[40,40],[80,56],[120,44],[160,60],[200,42],[100,76],[150,80]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#5d4037" opacity=".6"/>`).join("");
+  else if (p.state==="tilled") inner = [[60,20],[100,20],[140,20],[180,20]].map(([x]) => `<path d="M${x} 22L${x+(x-120)*.5} 84" stroke="#2b1b12" stroke-width="3" stroke-linecap="round" opacity=".55"/>`).join("");
   else inner = plantedArt(p);
-  return `<svg viewBox="0 0 160 110" aria-hidden="true">
-    <defs><radialGradient id="sg${p.slot}" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="${soil}"/><stop offset="1" stop-color="${soil}" stop-opacity="0"/></radialGradient></defs>
-    <ellipse cx="80" cy="64" rx="77" ry="42" fill="url(#sg${p.slot})"/>
-    
-    ${on ? `<ellipse cx="80" cy="64" rx="74" ry="40" fill="none" stroke="#fff59d" stroke-width="3" stroke-dasharray="7 5"/>` : ""}${inner}</svg>`;
+  return `<svg viewBox="0 0 240 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    ${wet ? `<rect x="6" y="6" width="228" height="80" rx="30" fill="#1b0f08" opacity=".28"/>` : ""}
+    ${on ? `<rect x="6" y="6" width="228" height="80" rx="30" fill="none" stroke="#fff59d" stroke-width="2.5" stroke-dasharray="7 5"/>` : ""}${inner}</svg>`;
 }
 
 const GARDEN_CSS = `
 .garden-page{padding-top:0}
-.stage{position:relative;aspect-ratio:1/1;width:100%;border-radius:24px;overflow:hidden;background:#7cc242 url(garden.webp) center/cover no-repeat;box-shadow:0 6px 18px #0004;direction:ltr}
-#app button.field{position:absolute;display:block;padding:0;background:none;border:0!important;outline:0;box-shadow:none!important;border-radius:50%;width:46%;height:32%;top:57%;color:#1b3a0b;cursor:pointer}
-#app button.field:hover,#app button.field:active,#app button.field.on{background:none!important;border:0!important;box-shadow:none!important;transform:none!important}#app button.field.f1{left:3%}#app button.field.f2{left:51%}
+.stage{position:relative;aspect-ratio:3/2;width:100%;border-radius:24px;overflow:hidden;background:#7cc242 url(garden.webp) center/cover no-repeat;box-shadow:0 6px 18px #0004;direction:ltr}
+#app button.field{position:absolute;display:block;padding:0;background:none;border:0!important;outline:0;box-shadow:none!important;border-radius:0;color:#1b3a0b;cursor:pointer;top:41%;height:27%}
+#app button.field:hover,#app button.field:active,#app button.field.on{background:none!important;border:0!important;box-shadow:none!important;transform:none!important}#app button.field.f1{left:3%;width:48%;top:41.5%;height:24%}#app button.field.f2{left:51%;width:48%;top:42%;height:28%}
 .field svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .field .tag{position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);white-space:nowrap;font:bold 12px/1.2 system-ui,sans-serif;background:#ffffffd9;color:#1b3a0b;padding:3px 9px;border-radius:12px;direction:rtl;box-shadow:0 1px 4px #0003}
 .field .needs{position:absolute;top:2%;right:12%;font-size:20px;animation:blink .8s infinite alternate;filter:drop-shadow(0 1px 2px #0006)}
 .field .drop{position:absolute;top:10%;font-style:normal;font-size:20px;animation:fall 1s ease-in forwards;pointer-events:none}
-.mfly{position:absolute;left:0;top:0;width:38px;height:30px;pointer-events:none;animation:mflight 22s ease-in-out infinite}
+.mfly{position:absolute;left:0;top:0;width:44px;height:35px;pointer-events:none;animation:mflight 22s ease-in-out infinite}
 .mfly .bob{animation:mbob 1.1s ease-in-out infinite alternate}
 .mfly .wing{transform-box:fill-box;animation:mflap .32s ease-in-out infinite alternate}
 .mfly .wing.l{transform-origin:100% 50%}.mfly .wing.r{transform-origin:0 50%}
 @keyframes mflap{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
 @keyframes mbob{from{transform:translateY(-4px) rotate(-6deg)}to{transform:translateY(5px) rotate(6deg)}}
-@keyframes mflight{0%{left:38%;top:20%}18%{left:52%;top:11%}36%{left:68%;top:24%}52%{left:80%;top:42%}70%{left:58%;top:48%}86%{left:30%;top:36%}100%{left:38%;top:20%}}
+@keyframes mflight{0%{left:36%;top:14%}20%{left:55%;top:8%}40%{left:72%;top:20%}55%{left:80%;top:36%}72%{left:60%;top:40%}88%{left:30%;top:28%}100%{left:36%;top:14%}}
 `;
 
 function showGarden(){
