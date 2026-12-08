@@ -56,40 +56,46 @@ const MONARCH = `<svg viewBox="-30 -24 60 48" width="38" height="30" aria-hidden
 
 // حقل واحد: رقعة تراب فوق الحوض الكبير في الصورة، وفوقها النبات حسب المرحلة
 // نبتة الحقل بصور الأنمي: مراحل النمو ثم الزهرة المتفتحة، وكلها تتمايل
+// مواضع النبات داخل الحقل. الحقل الأيسر بإحداثيات الصورة (صفوف تتجه من الأسفل يساراً إلى الأعلى يميناً)، والأيمن بمقياس 240×90
+function spots(slot, size){
+  if (slot === 1){
+    const out = [];
+    [-2.1,-1.6,-1.1,-.65].forEach(u => [395,435,475,510].forEach(y => out.push({x: 710+(y-203)*u, y, s: (55+(y-395)*.48)*size})));
+    return out;
+  }
+  const out = [];
+  [[34,30,34],[60,40,46],[86,52,60]].forEach(([y, s, gap]) => { for (let c = -1.5; c <= 1.5; c++) out.push({x: 120+c*gap, y, s: s*size}); });
+  return out;
+}
 function plantedArt(p){
   const part = p.grown / p.need, id = p.flower, bloom = part >= 1;
   if (bloom && !GIFT_IMG["f_"+id]) return `<g transform="translate(60 -8) scale(.8)">${plantArt(id, 1)}</g>`;
   const n = part < .08 ? 1 : part < .3 ? 2 : part < .55 ? 3 : part < .8 ? 4 : 5;
   const src = bloom ? GIFT_IMG["f_"+id] : `gifts/stage_${n}.webp`;
-  // صفوف طولية تتجه نحو أفق الصورة: الأبعد أصغر وأضيق
   let out = "", k = 0;
-  [[34,30,34],[60,40,46],[86,52,60]].forEach(([base, size, gap]) => {
-    for (let c = -1.5; c <= 1.5; c++){
-      const s = size * (bloom ? 1.15 : 1);
-      out += `<image class="fimg" href="${src}" x="${120 + c*gap - s/2}" y="${base - s}" width="${s}" height="${s}" preserveAspectRatio="xMidYMax meet" style="animation-delay:${(-(k++ * .37) % 3).toFixed(2)}s"/>`;
-    }
+  spots(p.slot, bloom ? 1.15 : 1).forEach(a => {
+    out += `<image class="fimg" href="${src}" x="${a.x - a.s/2}" y="${a.y - a.s}" width="${a.s}" height="${a.s}" preserveAspectRatio="xMidYMax meet" style="animation-delay:${(-(k++ * .37) % 3).toFixed(2)}s"/>`;
   });
-  return out + (bloom ? [[40,16],[200,22],[120,10]].map(([x,y],i)=>`<text class="twinkle" x="${x}" y="${y}" font-size="11" fill="#f9a825" style="animation-delay:${i*.5}s">✦</text>`).join("") : "");
+  return out;
 }
-function fieldArt(p, wet, on){
+function fieldArt(p, wet){
+  const one = p.slot === 1, box = one ? "30 340 620 220" : "0 0 240 90", sp = spots(p.slot, 1), tuft = one ? .4 : .22;
   let inner = "";
-  if (p.state==="wild") inner = [[30,58],[66,70],[104,52],[140,68],[176,56],[212,66],[90,36],[160,40]].map(([x,y]) => `<path d="M${x} ${y}l-5-13 4 8 1-14 2 14 5-10-3 15Z" fill="#7cb342"/>`).join("")
-    + `<ellipse cx="60" cy="78" rx="6" ry="3.500" fill="#bdbdbd"/><ellipse cx="190" cy="80" rx="7" ry="4" fill="#9e9e9e"/>`;
-  else if (p.state==="clean") inner = [[40,40],[80,56],[120,44],[160,60],[200,42],[100,76],[150,80]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#5d4037" opacity=".6"/>`).join("");
-  else if (p.state==="tilled") inner = [[60,20],[100,20],[140,20],[180,20]].map(([x]) => `<path d="M${x} 22L${x+(x-120)*.5} 84" stroke="#2b1b12" stroke-width="3" stroke-linecap="round" opacity=".55"/>`).join("");
-  else inner = plantedArt(p);
-  return `<svg viewBox="0 0 240 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-    ${wet ? `<rect x="6" y="6" width="228" height="80" rx="30" fill="#1b0f08" opacity=".28"/>` : ""}
-    ${on ? `<rect x="6" y="6" width="228" height="80" rx="30" fill="none" stroke="#fff59d" stroke-width="2.5" stroke-dasharray="7 5"/>` : ""}${inner}</svg>`;
+  if (p.state==="wild") inner = sp.filter((_,i)=>i%2===0).map(a => `<path transform="translate(${a.x} ${a.y}) scale(${a.s*tuft/10})" d="M0 0l-5-13 4 8 1-14 2 14 5-10-3 15Z" fill="#7cb342"/>`).join("");
+  else if (p.state==="clean") inner = sp.filter((_,i)=>i%2===1).map(a => `<circle cx="${a.x}" cy="${a.y-a.s*.1}" r="${one?5:2}" fill="#5d4037" opacity=".6"/>`).join("");
+  else if (p.state!=="tilled") inner = plantedArt(p);
+  const wetRect = one ? `<polygon points="335,347 640,347 548,520 520,556 40,520 40,495 100,462 165,435" fill="#1b0f08" opacity=".26"/>` : `<rect x="6" y="6" width="228" height="80" rx="30" fill="#1b0f08" opacity=".28"/>`;
+  return `<svg viewBox="${box}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${wet ? wetRect : ""}${inner}</svg>`;
 }
 
 const GARDEN_CSS = `
 .garden-page{padding-top:0}
 .stage{position:relative;aspect-ratio:3/2;width:100%;border-radius:24px;overflow:hidden;background:#7cc242 url(garden.webp) center/cover no-repeat;box-shadow:0 6px 18px #0004;direction:ltr}
 #app button.field{position:absolute;display:block;padding:0;background:none;border:0!important;outline:0;box-shadow:none!important;border-radius:0;color:#1b3a0b;cursor:pointer;top:41%;height:27%}
-#app button.field:hover,#app button.field:active,#app button.field.on{background:none!important;border:0!important;box-shadow:none!important;transform:none!important}#app button.field.f1{left:3%;width:48%;top:41.5%;height:24%}#app button.field.f2{left:51%;width:48%;top:42%;height:28%}
+#app button.field:hover,#app button.field:active,#app button.field.on{background:none!important;border:0!important;box-shadow:none!important;transform:none!important}#app button.field.f1{left:2.4%;width:49.7%;top:40.9%;height:26.4%}#app button.field.f2{left:51%;width:48%;top:42%;height:28%}
 .field svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .field .tag{position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);white-space:nowrap;font:bold 12px/1.2 system-ui,sans-serif;background:#ffffffd9;color:#1b3a0b;padding:3px 9px;border-radius:12px;direction:rtl;box-shadow:0 1px 4px #0003}
+.field.on .tag{background:#fff59d;box-shadow:0 0 0 2px #f9a825}
 .field .needs{position:absolute;top:2%;right:12%;font-size:20px;animation:blink .8s infinite alternate;filter:drop-shadow(0 1px 2px #0006)}
 .field .drop{position:absolute;top:10%;font-style:normal;font-size:20px;animation:fall 1s ease-in forwards;pointer-events:none}
 .mfly{position:absolute;left:0;top:0;width:44px;height:35px;pointer-events:none;animation:mflight 22s ease-in-out infinite}
