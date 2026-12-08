@@ -94,7 +94,7 @@ public class DuvyService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (floaty != null) floaty.refresh();
-        shownIcon = prefs().getString("featured", "");
+        shownIcon = iconKey();
         Notification n = ongoing(shownIcon);
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING);
         else startForeground(1, n);
@@ -168,8 +168,28 @@ public class DuvyService extends Service {
         }
     }
 
+    // الهدية المختارة للبطارية لها الأولوية، وإلا الهدية المعروضة من الصندوق
+    private String iconKey() {
+        String pick = prefs().getString("bat_img", "");
+        return pick.isEmpty() ? prefs().getString("featured", "") : pick;
+    }
+
+    // شكل بلون واحد (أبيض) للهدية: أندرويد يلوّنه حسب ثيم الموبايل ويناسب حجم أيقونات الشريط
+    private android.graphics.drawable.Icon silhouette(String gift) {
+        if (gift.isEmpty() || Build.VERSION.SDK_INT < 23) return null;
+        try (java.io.InputStream in = getAssets().open("gifts_sil/" + gift + ".png")) {
+            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeStream(in);
+            return b == null ? null : android.graphics.drawable.Icon.createWithBitmap(b);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     private Notification ongoing(String gift) {
-        return builder(QUIET).setSmallIcon(icon(gift)).setContentTitle("Duvy").setContentText(text("running"))
+        Notification.Builder nb = builder(QUIET);
+        android.graphics.drawable.Icon sil = silhouette(gift);
+        if (sil != null) nb.setSmallIcon(sil); else nb.setSmallIcon(icon(gift));
+        return nb.setContentTitle("Duvy").setContentText(text("running"))
                 .setOngoing(true).setShowWhen(false).setPriority(Notification.PRIORITY_MIN).build();
     }
 
@@ -255,9 +275,9 @@ public class DuvyService extends Service {
         }
         String featured = r.isNull("featured") ? "" : r.optString("featured");
         e.putString("featured", featured).apply();
-        if (!featured.equals(shownIcon)) {
-            shownIcon = featured;
-            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, ongoing(featured));
+        if (!iconKey().equals(shownIcon)) {
+            shownIcon = iconKey();
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, ongoing(shownIcon));
         }
         waitingDrawing = r.isNull("drawing") ? 0 : r.optLong("drawing");
         if (waitingDrawing > p.getLong("drawing", 0) && !MainActivity.visible) {

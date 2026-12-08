@@ -67,7 +67,10 @@ public class Floaty {
 
     // البطارية
     private LinearLayout bar;
-    private TextView pct;
+    private LinearLayout calGem, calPanel;
+    private WindowManager.LayoutParams calGemLp, calPanelLp;
+    private int calW, calH;
+    private float calCx, calCy;
 
     public Floaty(Context ctx) {
         this.ctx = ctx;
@@ -110,7 +113,13 @@ public class Floaty {
                 SharedPreferences p = prefs();
                 boolean can = allowed();
                 if (can && p.getBoolean("pet_on", false)) showPet(p); else hidePet();
-                if (can && p.getBoolean("bat_on", false)) showBattery(p); else hideBattery();
+                if (can && p.getBoolean("bat_cal", false)) {
+                    hideBattery();
+                    showCalib(p);
+                } else {
+                    hideCalib();
+                    if (can && p.getBoolean("bat_on", false)) showBattery(p); else hideBattery();
+                }
             } catch (Exception e) {
                 // لا نوقف الخدمة بسبب شاشة عائمة
             }
@@ -121,6 +130,7 @@ public class Floaty {
         ui.removeCallbacksAndMessages(null);
         hidePet();
         hideBattery();
+        hideCalib();
     }
 
     // ───────────── الحيوان ─────────────
@@ -452,87 +462,188 @@ public class Floaty {
         try { wm.updateViewLayout(bubble, bubbleLp); } catch (Exception e) { /* ignore */ }
     }
 
-    // ───────────── بطارية شريط الحالة ─────────────
+    // ───────────── صورة مكان أيقونة الإشعار في شريط الحالة ─────────────
 
-    private void showBattery(SharedPreferences p) {
-        hideBattery();
+    private int statusBarHeight() {
+        int id = ctx.getResources().getIdentifier("status_bar_height", "dimen", "android");
+        return id > 0 ? ctx.getResources().getDimensionPixelSize(id) : dp(24);
+    }
+
+    /** الحجم تلقائي حسب ارتفاع شريط الحالة ما لم يختر المستخدم حجماً */
+    private int batSize(SharedPreferences p) {
+        int s = p.getInt("bat_size", 0);
+        return s > 0 ? dp(Math.min(48, s)) : Math.round(statusBarHeight() * 0.68f);
+    }
+
+    private LinearLayout batteryView(SharedPreferences p, int px) {
         String img = p.getString("bat_img", "");
         String text = p.getString("bat_text", "");
-        boolean withPct = false;
-        if (img.isEmpty() && text.isEmpty() && !withPct) return;
-        int s = Math.max(10, Math.min(48, p.getInt("bat_size", 22)));
-        bar = new LinearLayout(ctx);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
+        if (img.isEmpty() && text.isEmpty()) return null;
+        LinearLayout v = new LinearLayout(ctx);
+        v.setOrientation(LinearLayout.HORIZONTAL);
+        v.setGravity(Gravity.CENTER_VERTICAL);
         if (!img.isEmpty()) {
             try (InputStream in = ctx.getAssets().open("gifts/" + img + ".webp")) {
                 Bitmap b = BitmapFactory.decodeStream(in);
-                if (b != null) {
-                    ImageView v = new ImageView(ctx);
-                    v.setImageBitmap(b);
-                    v.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                    bar.addView(v, new LinearLayout.LayoutParams(dp(s), dp(s)));
-                }
+                if (b == null) return null;
+                ImageView iv = new ImageView(ctx);
+                iv.setImageBitmap(b);
+                iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                v.addView(iv, new LinearLayout.LayoutParams(px, px));
             } catch (Exception e) {
-                // صورة غير موجودة: نكمل بالنص
+                return null;
             }
-        } else if (!text.isEmpty()) {
+        } else {
             TextView t = new TextView(ctx);
             t.setText(text);
             t.setSingleLine(true);
             t.setTextColor(Color.WHITE);
             t.setTypeface(null, android.graphics.Typeface.BOLD);
-            t.setTextSize(TypedValue.COMPLEX_UNIT_DIP, Math.max(9, s * 0.55f));
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(dp(9), px * 0.6f));
             t.setShadowLayer(3, 0, 0, Color.BLACK);
-            bar.addView(t);
+            v.addView(t);
         }
-        if (withPct) {
-            pct = new TextView(ctx);
-            pct.setTextColor(Color.WHITE);
-            pct.setTypeface(null, android.graphics.Typeface.BOLD);
-            pct.setTextSize(TypedValue.COMPLEX_UNIT_DIP, Math.max(9, s * 0.5f));
-            pct.setShadowLayer(3, 0, 0, Color.BLACK);
-            pct.setPadding(dp(3), 0, 0, 0);
-            bar.addView(pct);
-            updatePct();
-        }
+        v.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        return v;
+    }
+
+    private void showBattery(SharedPreferences p) {
+        hideBattery();
+        bar = batteryView(p, batSize(p));
+        if (bar == null) return;
         WindowManager.LayoutParams lp = params(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, false);
-        lp.gravity = Gravity.TOP | Gravity.END;
-        lp.x = dp(p.getInt("bat_x", 56));
-        lp.y = dp(p.getInt("bat_y", 2));
+        int cx = p.getInt("bat_cx", -1);
+        if (cx >= 0) {
+            int[] sc = screen();
+            lp.x = cx * sc[0] / 1000 - bar.getMeasuredWidth() / 2;
+            lp.y = p.getInt("bat_cy", statusBarHeight() / 2) - bar.getMeasuredHeight() / 2;
+        } else {
+            lp.gravity = Gravity.TOP | Gravity.END;
+            lp.x = dp(p.getInt("bat_x", 56));
+            lp.y = Math.max(0, (statusBarHeight() - bar.getMeasuredHeight()) / 2);
+        }
         try {
             wm.addView(bar, lp);
         } catch (Exception e) {
             bar = null;
-            return;
         }
-        ui.removeCallbacks(pctTask);
-        if (withPct) ui.postDelayed(pctTask, 30000);
-    }
-
-    private final Runnable pctTask = new Runnable() {
-        @Override
-        public void run() {
-            if (bar == null || pct == null) return;
-            updatePct();
-            ui.postDelayed(this, 30000);
-        }
-    };
-
-    private void updatePct() {
-        if (pct == null) return;
-        Intent i = ctx.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-        if (i == null) return;
-        int level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
-        if (level >= 0 && scale > 0) pct.setText((level * 100 / scale) + "%");
     }
 
     private void hideBattery() {
-        ui.removeCallbacks(pctTask);
         if (bar != null) {
             try { wm.removeView(bar); } catch (Exception e) { /* ignore */ }
             bar = null;
-            pct = null;
         }
+    }
+
+    // ───────────── ضبط المكان بالسحب ─────────────
+
+    private void showCalib(SharedPreferences p) {
+        if (calGem != null) return;
+        calGem = batteryView(p, batSize(p));
+        if (calGem == null) return;
+        int[] sc = screen();
+        calW = calGem.getMeasuredWidth();
+        calH = calGem.getMeasuredHeight();
+        int cx = p.getInt("bat_cx", -1);
+        calCx = cx >= 0 ? cx * sc[0] / 1000f : sc[0] / 2f;
+        calCy = sc[1] * 0.3f;
+        calGemLp = params(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, true);
+        calGem.setOnTouchListener(new View.OnTouchListener() {
+            float offX, offY;
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    offX = calCx - e.getRawX();
+                    offY = calCy - e.getRawY();
+                } else if (e.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                    calCx = e.getRawX() + offX;
+                    calCy = e.getRawY() + offY;
+                    moveCalib(0, 0);
+                }
+                return true;
+            }
+        });
+        calGemLp.x = (int) calCx - calW / 2;
+        calGemLp.y = (int) calCy - calH / 2;
+
+        calPanel = new LinearLayout(ctx);
+        calPanel.setOrientation(LinearLayout.VERTICAL);
+        calPanel.setGravity(Gravity.CENTER);
+        calPanel.setPadding(dp(12), dp(10), dp(12), dp(10));
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(16));
+        g.setColor(Color.parseColor("#E6222233"));
+        calPanel.setBackground(g);
+        TextView hint = new TextView(ctx);
+        hint.setText(p.getString("cal_hint", ""));
+        hint.setTextColor(Color.WHITE);
+        hint.setGravity(Gravity.CENTER);
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+        hint.setMaxWidth(dp(260));
+        calPanel.addView(hint);
+        LinearLayout row = new LinearLayout(ctx);
+        row.setGravity(Gravity.CENTER);
+        String[] label = {"◀", "▶", "▲", "▼", "✓"};
+        for (int i = 0; i < label.length; i++) {
+            final int k = i;
+            TextView b = new TextView(ctx);
+            b.setText(label[i]);
+            b.setTextColor(Color.WHITE);
+            b.setGravity(Gravity.CENTER);
+            b.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setShape(GradientDrawable.OVAL);
+            bg.setColor(Color.parseColor(i == 4 ? "#43A047" : "#667788"));
+            b.setBackground(bg);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(44), dp(44));
+            lp.setMargins(dp(4), dp(8), dp(4), 0);
+            b.setOnClickListener(v -> {
+                if (k == 0) moveCalib(-dp(1), 0);
+                else if (k == 1) moveCalib(dp(1), 0);
+                else if (k == 2) moveCalib(0, -dp(1));
+                else if (k == 3) moveCalib(0, dp(1));
+                else finishCalib();
+            });
+            row.addView(b, lp);
+        }
+        calPanel.addView(row);
+        calPanelLp = params(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, true);
+        calPanelLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        calPanelLp.y = (int) (sc[1] * 0.5f);
+        try {
+            wm.addView(calGem, calGemLp);
+            wm.addView(calPanel, calPanelLp);
+        } catch (Exception e) {
+            hideCalib();
+        }
+    }
+
+    private void moveCalib(int dx, int dy) {
+        if (calGem == null) return;
+        calCx += dx;
+        calCy += dy;
+        calGemLp.x = (int) calCx - calW / 2;
+        calGemLp.y = (int) calCy - calH / 2;
+        try { wm.updateViewLayout(calGem, calGemLp); } catch (Exception e) { /* ignore */ }
+    }
+
+    private void finishCalib() {
+        int[] sc = screen();
+        prefs().edit().putInt("bat_cx", Math.round(calCx * 1000f / sc[0])).putInt("bat_cy", Math.round(calCy))
+                .putBoolean("bat_cal", false).putBoolean("bat_on", true).apply();
+        hideCalib();
+        refresh();
+    }
+
+    private void hideCalib() {
+        for (View v : new View[]{calGem, calPanel}) {
+            if (v != null) {
+                try { wm.removeView(v); } catch (Exception e) { /* ignore */ }
+            }
+        }
+        calGem = null;
+        calPanel = null;
     }
 }
