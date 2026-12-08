@@ -23,11 +23,21 @@ function statChip(id, label){
   };
   return b;
 }
+function statItem(id, label){
+  const item = el("span","si"), ic = el("em"), num = el("b","","…");
+  ic.innerHTML = STAT_ICON[id]; num.dataset.s = id; ic.style.display = "inline-flex";
+  item.append(ic, num, el("small","",label));
+  item.onclick = ()=>{
+    if (num.dataset.full === undefined) return;
+    const {pop, card} = popup();
+    card.append(el("div","huge",num.dataset.full), el("b","",label));
+    pop.onclick = ()=>pop.remove();
+  };
+  return item;
+}
 function setStat(id, value){
-  const num = $(id); if (!num) return;
   const text = value > 9999 ? "+9999" : String(value);
-  num.dataset.full = Number(value).toLocaleString("en-US");
-  num.textContent = text;
+  document.querySelectorAll(`[data-s="${id}"]`).forEach(num => { num.dataset.full = Number(value).toLocaleString("en-US"); num.textContent = text; });
 }
 
 const css2 = document.createElement("style");
@@ -45,6 +55,10 @@ css2.textContent = `
 .ticker{overflow:hidden;direction:ltr;border-radius:14px;padding:5px 0;background:var(--card-bg,#ffffffd9);border:var(--card-bd,0);box-shadow:var(--card-sh,0 2px 6px #0002);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .ticker .track{display:flex;width:max-content;animation:tickr 22s linear infinite}
 .ticker span{padding:0 22px;white-space:nowrap;font-size:13px;font-weight:700;color:var(--accent,#7a0e2e);direction:rtl}
+.ticker.static{-webkit-mask-image:none;mask-image:none;text-align:center}.ticker.static span{display:block;padding:0 10px}
+.ticker.stats span.si{display:inline-flex;align-items:center;gap:6px;padding:0 18px}
+.ticker.stats .si b{font-size:14px;direction:ltr;color:var(--ink)}.ticker.stats .si small{font-size:11px;opacity:.75;font-weight:600}
+.ticker.stats .si em{font-style:normal;color:var(--accent)}
 @keyframes tickr{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 button.chip{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:16px;min-width:0;background:var(--card-bg,#ffffffd9);border:var(--card-bd,0);box-shadow:var(--card-sh,0 2px 6px #0002);color:var(--ink)}
@@ -93,8 +107,8 @@ function showHome(){
   back = null;
   screen(couple.partner_name, `<div class="page home">
     <div class="toprow"><div class="side" id="sideL"></div><div id="hc"></div><div class="side end" id="sideR"></div></div>
-    <div class="ticker"><div class="track" id="trk"></div></div>
-    <div class="chips" id="stats"></div>
+    <div class="ticker static"><span id="trk"></span></div>
+    <div class="ticker stats" id="stats"><div class="track" id="trk2"></div></div>
     <div class="grid" id="grid"></div></div><div class="sheet"><div id="upset"></div><div id="perms"></div><div id="hint"></div><div id="note"></div></div>`);
   document.querySelector("header").remove();
   app.className = "home2";
@@ -105,8 +119,9 @@ function showHome(){
   const from = new Date(couple.since);
   const days = Math.max(0, Math.round((new Date().setHours(12,0,0,0) - new Date(from).setHours(12,0,0,0)) / 86400000));
   const line = `❤ ${t("since_line")} ${from.toLocaleDateString(lang, {year:"numeric", month:"long", day:"numeric"})} · ${days} ${t("days")} ❤`;
-  $("trk").append(el("span","",line), el("span","",line), el("span","",line), el("span","",line));
-  [["s_m","msgs"],["s_w","words"],["s_e","emojis"],["s_g","gifts"],["s_h","hours"]].forEach(([id, k]) => $("stats").append(statChip(id, t(k))));
+  $("trk").textContent = line;
+  // العدادات شريط متحرك كالإعلان: مجموعتان متطابقتان لتدور بلا انقطاع
+  for (let copy = 0; copy < 2; copy++) [["s_m","msgs"],["s_w","words"],["s_e","emojis"],["s_g","gifts"],["s_h","hours"]].forEach(([id, k]) => $("trk2").append(statItem(id, t(k))));
   const female = me.gender==="female";
   [["open",t("chat"),showChat], ["nud",t("nudges"),showNudges], ["loc",t("loc_t"),()=>sendLocation($("loc"))],
    ["let",t("letters"),showLetters], ["drw",t("draw"),showDraw], ["gif",t("gifts"),showGifts],
@@ -118,6 +133,7 @@ function showHome(){
     b.id = id; b.append(round, el("span","",label)); b.onclick = go; $("grid").append(b);
   });
   playIcons();
+  if (typeof petTile === "function") petTile();
   // زر المزاج (للشريكة) أو وجه مزاج الشريك (للشريك) في زاوية الصف العلوي
   if (female){
     const m = el("button","mini-btn"); m.innerHTML = tint(ICONS.mood, "icons", 4); m.setAttribute("aria-label", t("mood")); m.onclick = showMood; $("sideR").append(m);

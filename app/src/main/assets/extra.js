@@ -34,7 +34,7 @@ const signed = (img, path) => api("/storage/v1/object/sign/media/"+path, {json:{
 // ===== الهدايا =====
 function showGifts(){
   back = showHome;
-  screen(t("gifts"), `<div class="page"><b>${t("send_gift")}</b><div class="gifts" id="shop"></div><div id="note"></div>
+  screen(t("gifts"), `<div class="page"><b>${t("send_gift")}</b><small id="wallet"></small><div class="gifts" id="shop"></div><div id="note"></div>
     <small>${t("test_free")}</small><b>${t("box")}</b><small>${t("pick_show")}</small><div class="gifts" id="mybox"></div>
     <label class="check"><input id="g_hide" type="checkbox">${t("hide_gift")}</label></div>`, backButton());
   $("back").onclick = showHome;
@@ -52,10 +52,21 @@ function showGifts(){
     if (!rows.length) mybox.append(el("small","",t("none")));
   };
   const shop = $("shop");
+  // هدايا VIP: التاج والجوهرة بالدفع لاحقاً، والباقي بنقاط الأزهار
+  const VIP_PAID = ["crown","gem"], VIP_POINTS = ["moon","star","lock","key","miss"];
+  let wallet = {points:0, price:200};
+  const refreshWallet = ()=>{ const w = $("wallet"); if (w) w.textContent = "⭐ "+t("gd_points")+": "+wallet.points; };
   const offer = kind => {
     const b = el("button","gift");
     b.append(giftCard(kind)); const lbl = giftLabel(kind); if (lbl) b.append(el("small","",lbl));
-    b.onclick = ()=>run(b, async()=>{ await rpc("send_gift",{p_kind:kind}); ping(); $("note").textContent = t("gift_sent"); });
+    if (VIP_PAID.includes(kind)) b.append(el("small","vipcost","💳 "+t("gift_paid")));
+    else if (VIP_POINTS.includes(kind)) b.append(el("small","vipcost","⭐ "+wallet.price));
+    b.onclick = VIP_PAID.includes(kind) ? ()=>{ $("note").textContent = t("gift_paid_note"); }
+      : ()=>run(b, async()=>{
+        if (VIP_POINTS.includes(kind) && !(await askBox(t("gift_spend").replace("{n}", wallet.price)))) return;
+        await rpc("send_gift",{p_kind:kind}); ping(); $("note").textContent = t("gift_sent");
+        if (VIP_POINTS.includes(kind)){ wallet.points = Math.max(0, wallet.points - wallet.price); refreshWallet(); }
+      });
     return b;
   };
   // الترتيب: الصور أولاً ثم العبارات، وداخل كل قسم الإطار الزهري ثم الأزرق ثم الليلي
@@ -67,8 +78,9 @@ function showGifts(){
   const base = Object.keys(GIFTS);
   renderShop(base);
   // أزهار الحديقة المقطوفة
-  rpc("garden_get").then(g => { if (shop.isConnected && g) renderShop(base.concat(Object.keys(g.harvested).map(id => "f_"+id))); }).catch(()=>{});
+  rpc("garden_get").then(g => { if (shop.isConnected && g){ wallet = {points:g.points||0, price:g.vip_price||200}; refreshWallet(); renderShop(base.concat(Object.keys(g.harvested).map(id => "f_"+id))); } }).catch(()=>{});
   load().catch(fail);
+  if (typeof batteryCard === "function" && location.host === "appassets.duvy") $("shop").parentElement.append(batteryCard());
 }
 
 // ===== من إيدي لقلبك =====

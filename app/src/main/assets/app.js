@@ -96,6 +96,8 @@ function message(e){
   if (m.includes("GARDEN_FED")) return t("garden_fed");
   if (m.includes("GARDEN_STATE")) return t("garden_state");
   if (m.includes("GIFT_LOCKED")) return t("gift_locked");
+  if (m.includes("GIFT_POINTS")) return t("gift_points");
+  if (m.includes("GIFT_PAID")) return t("gift_paid_note");
   if (m.includes("PET_FULL")) return t("pet_full");
   if (m.includes("PET_TIRED")) return t("pet_tired");
   if (m.includes("PET_ASLEEP")) return t("pet_asleep");

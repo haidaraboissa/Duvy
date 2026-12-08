@@ -46,35 +46,36 @@ function showFloat(){
   page.append(petCard, el("small","",t("fl_help")));
 }
 
-// بطاقة صورة البطارية: تظهر بقسم الهدايا
+// بطاقة صورة البطارية: تظهر بقسم الهدايا، والاختيار فقط من هدايا الشريك الموجودة بصندوقك
 function batteryCard(){
   const card = el("div","card");
   const slider = (label, key, min, max, val)=>{
     const row = el("label","", label+": "), r = el("input"); r.type = "range"; r.min = min; r.max = max; r.value = val;
     r.onchange = ()=>floatSet({[key]:+r.value}); row.append(r); return row;
   };
+  let owned = null;
   const render = ()=>{
     const f = floatGet(), grid = el("div","kinds");
+    if (owned === null){ card.replaceChildren(el("b","",t("fl_bat"))); return; }
+    if (f.bat_img && !owned.includes(f.bat_img)){ floatSet({bat_img:"", bat_text:"", bat_on:false, bat_cal:false}); f.bat_img = ""; f.bat_on = false; }
     const pickImg = k => { floatSet({bat_img:k, bat_text:"", bat_on:true}); render(); };
-    const none = el("button","alt"+(!f.bat_img?" on":""), t("fl_none")); none.onclick = ()=>{ floatSet({bat_img:"", bat_on:!!f.bat_text}); render(); }; grid.append(none);
-    Object.keys(GIFT_IMG).forEach(k=>{
+    const none = el("button","alt"+(!f.bat_img?" on":""), t("fl_none")); none.onclick = ()=>{ floatSet({bat_img:"", bat_on:false}); render(); }; grid.append(none);
+    owned.forEach(k=>{
       const b = el("button","alt"+(f.bat_img===k?" on":"")), i = el("img"); i.src = GIFT_IMG[k]; i.style.width = "30px"; i.style.height = "30px"; b.append(i);
       b.onclick = ()=>pickImg(k); grid.append(b);
     });
-    const txt = el("input"); txt.maxLength = 12; txt.placeholder = t("fl_text"); txt.value = f.bat_text||"";
-    txt.onchange = ()=>{ floatSet({bat_text:txt.value.trim(), bat_img:"", bat_on:true}); render(); };
-    const bo = el("button","alt", t(f.bat_on ? "fl_off" : "fl_on"));
-    bo.onclick = ()=>{ if (!f.bat_on && !need()) return; floatSet({bat_on:!f.bat_on}); render(); };
     const need = ()=>{ const st = deviceStatus(); if (!st || !st.device){ toast(t("fl_need"), ()=>{}); return false; } if (!st.overlay){ native({cmd:"overlay"}); toast(t("fl_perm"), ()=>{}); return false; } return true; };
-    const cal = el("button","", t("fl_cal"));
-    cal.disabled = !(f.bat_img || f.bat_text);
+    const bo = el("button","alt", t(f.bat_on ? "fl_off" : "fl_on"));
+    bo.disabled = !f.bat_img;
+    bo.onclick = ()=>{ if (!f.bat_on && !need()) return; floatSet({bat_on:!f.bat_on}); render(); };
+    const cal = el("button","", t("fl_cal")); cal.disabled = !f.bat_img;
     cal.onclick = ()=>{ if (need()){ floatSet({bat_cal:true, cal_hint:t("fl_cal_hint")}); toast(t("fl_cal_hint"), ()=>{}); } };
     const reset = el("button","alt", t("fl_reset")); reset.onclick = ()=>{ floatSet({bat_cx:-1, bat_size:0}); render(); };
-    card.replaceChildren(el("b","",t("fl_bat")), el("small","",t("fl_bat_d")), grid, txt,
-      slider(t("fl_size"), "bat_size", 10, 40, f.bat_size||18), cal, reset, bo);
+    card.replaceChildren(el("b","",t("fl_bat")), el("small","",t(owned.length ? "fl_bat_d2" : "fl_nogift")), ...(owned.length ? [grid, slider(t("fl_size"), "bat_size", 10, 40, f.bat_size||18), cal, reset, bo] : []));
   };
+  api("/rest/v1/gifts?select=kind&recipient=eq."+session.uid+"&limit=1000").then(rows => {
+    owned = [...new Set(rows.map(r => r.kind))].filter(k => GIFT_IMG[k]); render();
+  }).catch(()=>{});
   render();
   return card;
 }
-{ const _gifts = showGifts;
-  showGifts = function(){ _gifts(); if (location.host !== "appassets.duvy") return; const pg = document.querySelector("#shop"); if (pg && pg.parentElement) pg.parentElement.append(batteryCard()); }; }

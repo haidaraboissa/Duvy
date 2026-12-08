@@ -63,7 +63,7 @@ function showPet(){
     pet = fresh && fresh.kind ? fresh : null;
     if (!pet){ if (shown!=="none"){ shown = "none"; adopt(); } return; }
     if (shown!==pet.kind){ shown = pet.kind; build(); }
-    window.__petKind = pet.kind; if (typeof syncFloat==="function") syncFloat(pet.kind);
+    try { localStorage.setItem("petKind", pet.kind); } catch(e){} window.__petKind = pet.kind; if (typeof syncFloat==="function") syncFloat(pet.kind);
     update();
   };
 

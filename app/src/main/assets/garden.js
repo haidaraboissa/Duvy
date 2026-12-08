@@ -7,6 +7,8 @@ Object.assign(T.ar, {garden:"حديقتنا",gd_wild:"أرض بدها تنظيف
   garden_wet:"لسا الأرض رطبة",garden_fed:"السماد لسا كافي",garden_state:"تغيّرت حالة الحوض، جرّب مرة تانية",gift_locked:"هالوردة بتنفتح بعد ما تقطفوها",
   mem_harvest:"قطفها",n_garden:"🌱 حديقتكم محتاجتكم",
   f_daisy:"أقحوان",f_sunflower:"دوار الشمس",f_tulip:"توليب",f_carnation:"قرنفل",f_lavender:"خزامى",f_jasmine:"ياسمين",f_iris:"سوسن",f_lily:"زنبق",f_rose:"ورد جوري",f_orchid:"أوركيد"});
+Object.assign(T.ar, {gd_points:"نقاط الأزهار",gd_points_got:"قطفتوها ⭐ صارت {n} نقطة",gift_paid:"بالدفع",gift_paid_note:"هالهدية الفاخرة رح تكون متاحة بالدفع قريباً 💳",gift_spend:"بدك تصرف {n} نقطة على هالهدية؟",gift_points:"نقاطكم ما بتكفي، اقطفوا أزهار أكتر ⭐",fl_nogift:"ما عندك هدايا من شريكك بصندوقك بعد. أول ما يهديك بتقدر تختارها هون",fl_bat_d2:"اختار من هدايا شريكك يلي بصندوقك: شكلها الأبيض بيصير أيقونة التطبيق بشريط الحالة، والصورة الملونة بتنحط فوقها. اضغط «ضبط المكان» مرة وحدة."});
+Object.assign(T.en, {gd_points:"Flower points",gd_points_got:"Picked ⭐ it turned into {n} points",gift_paid:"Paid",gift_paid_note:"This premium gift will be available for purchase soon 💳",gift_spend:"Spend {n} points on this gift?",gift_points:"Not enough points, harvest more flowers ⭐",fl_nogift:"No gifts from your partner in your box yet. Pick one here once they send you one",fl_bat_d2:"Choose from the gifts your partner sent you: its white shape becomes the app’s status-bar icon and the colored picture goes over it. Tap “Set position” once."});
 Object.assign(T.en, {garden:"Our garden",gd_wild:"Needs cleaning",gd_clean:"Clean, needs tilling",gd_tilled:"Ready to plant",
   gd_do_clean:"🧹 Clean",gd_do_till:"⛏️ Till",gd_do_plant:"Pick a plant",gd_water:"💧 Water",gd_feed:"🌿 Fertilize",gd_pick:"✂️ Harvest",
   gd_days:"{n} days",gd_left:"About {n} days left if watered and fed",gd_bloom:"In bloom 🌸 harvest it",gd_growth:"Growth",
@@ -149,19 +151,20 @@ function showGarden(){
     });
     drawPanel();
     const got = Object.entries(data.harvested);
-    $("basket").replaceChildren(...(got.length ? got.map(([id,n]) => {
+    $("basket").replaceChildren(el("small","wallet","⭐ "+t("gd_points")+": "+(data.points||0)), ...(got.length ? got.map(([id,n]) => {
       const x = el("span","picked"); x.innerHTML = flowerPic(id); x.append(el("small","",t("f_"+id)+" ×"+n)); return x;
     }) : [el("small","",t("gd_empty"))]));
   }
 
   const act = (btn, action, flower) => run(btn, async()=>{
-    const slot = chosen;
+    const slot = chosen, plot = mine().find(p => p.slot===slot), seen = plot && plot.flower ? (data.harvested[plot.flower]||0) : 0;
+    const pts = plot && plot.flower ? Math.round((data.vip_price||200) * (.5 + .25 * (FLOWERS[plot.flower] - 21) / 39)) : 0;
     await rpc("garden_act", {p_slot:slot, p_action:action, p_flower:flower||null});
     ping();
     effect(slot, {clean:"🧹",till:"⛏️",plant:"🌱",water:"💧",feed:"✨",harvest:"💐"}[action]);
     await new Promise(ok => setTimeout(ok, 700));
     await load();
-    if (action==="harvest") $("note").textContent = t("gd_picked");
+    if (action==="harvest") $("note").textContent = seen > 0 ? t("gd_points_got").replace("{n}", pts) : t("gd_picked");
   });
   function effect(slot, mark){
     const bed = beds.querySelector(`[data-slot="${slot}"]`);
