@@ -69,23 +69,49 @@ function playerFor(path){
   return a;
 }
 
+function letterMedia(l){
+  if (l.kind === "file") return fileCard({...l, body:l.file_name}, "letter_ack");
+  const node = el(l.kind === "image" ? "img" : l.kind === "video" ? "video" : "audio");
+  if (l.kind !== "image") node.controls = true;
+  if (l.kind !== "audio") node.style.cssText = "max-width:100%;max-height:300px;border-radius:12px;display:block";
+  if (l.media_local) loadMedia(l, node, "letter_ack"); else signed(node, l.media_path).catch(()=>{});
+  return node;
+}
 function showLetters(){
   back = showHome;
   screen(t("letters"), `<div class="page">
     <textarea id="l_body" maxlength="4000" placeholder="${t("l_text")}"></textarea>
-    <button class="alt" id="l_rec">${t("l_voice")}</button>
+    <div class="line" id="l_tools"><button class="alt" id="l_rec">${t("l_voice")}</button><button class="alt" id="l_cam">📷</button><button class="alt" id="l_att">📎</button></div>
+    <input type="file" id="l_file" accept="*/*" hidden><div id="l_prev" hidden></div>
     <div id="l_voicebox" hidden><small>${t("l_ready")}</small><audio id="l_play" controls></audio><button class="alt" id="l_drop">${t("l_drop")}</button></div>
     <div class="line"><label>${t("l_day")}<input id="l_day" type="date"></label><label>${t("l_hour")}<input id="l_hour" type="time" value="09:00"></label></div>
     <button id="l_send">${t("l_send")}</button><div id="note"></div><div id="items"></div></div>`, backButton());
   $("back").onclick = showHome;
   $("l_day").min = todayIso();
   const items = $("items"), recButton = $("l_rec");
-  let voice = null, rec = null;
-  const setVoice = blob => {
-    voice = blob;
-    $("l_voicebox").hidden = !blob; recButton.hidden = !!blob; $("l_body").hidden = !!blob;
-    if (blob) $("l_play").src = URL.createObjectURL(blob);
+  let voice = null, rec = null, vKind = "audio", vName = "";
+  const setVoice = (blob, kind = "audio", name = "") => {
+    voice = blob; vKind = kind; vName = name;
+    $("l_voicebox").hidden = !blob || kind !== "audio"; $("l_prev").hidden = !blob || kind === "audio";
+    $("l_tools").hidden = !!blob; $("l_body").hidden = !!blob;
+    $("l_prev").replaceChildren();
+    if (blob && kind === "audio") $("l_play").src = URL.createObjectURL(blob);
+    else if (blob){
+      const drop = el("button","alt",t("l_drop")); drop.onclick = ()=>setVoice(null);
+      if (kind === "image" || kind === "video"){ const v = el(kind === "image" ? "img" : "video"); v.src = URL.createObjectURL(blob); if (kind === "video") v.controls = true; v.style.cssText = "max-width:100%;max-height:220px;border-radius:12px"; $("l_prev").append(v); }
+      else $("l_prev").append(el("div","filecard","📄 "+name+" · "+sizeText(blob.size)));
+      $("l_prev").append(drop);
+    }
   };
+  $("l_cam").onclick = async()=>{ const s = await cameraShot(); if (s && items.isConnected) setVoice(await shrinkImage(s), "image", "photo.jpg"); };
+  $("l_att").onclick = ()=>$("l_file").click();
+  $("l_file").onchange = () => run(null, async()=>{
+    const f = $("l_file").files[0]; $("l_file").value = "";
+    if (!f) return;
+    if (f.size > MEDIA_MAX) throw new Error(t("big25"));
+    const major = (f.type||"").split("/")[0], kind = ["image","video","audio"].includes(major) ? major : "file";
+    setVoice(kind === "image" ? await shrinkImage(f) : f, kind, f.name);
+  });
   $("l_drop").onclick = ()=>setVoice(null);
   recButton.onclick = () => run(null, async()=>{
     if (rec){ rec.stop(); return; }
@@ -114,7 +140,7 @@ function showLetters(){
       if (mine) box.append(el("small","",t(opened ? "l_arrived" : "l_arrive")+" · "+fullDate(l.open_at)));
       else box.append(el("b","",t("l_by").replace("{n}", couple.partner_name)+" "+t("l_ago").replace("{a}", age(l.created_at))),
         el("small","",fullDate(l.created_at)));
-      box.append(l.media_path ? playerFor(l.media_path) : el("div","",l.body));
+      box.append(l.media_path ? letterMedia(l) : el("div","",l.body));
       if (mine && !opened){
         const del = el("button","faded",t("remove"));
         del.onclick = async ()=>{ if (await askBox(t("sure_del"))) run(del, async()=>{
@@ -140,11 +166,13 @@ function showLetters(){
     if (!(open > new Date())) throw new Error("LETTER_TIME");
     let media_path = null;
     if (voice){
-      if (voice.size > 10*1024*1024) throw new Error(t("big"));
-      media_path = `${couple.id}/letter-${crypto.randomUUID()}.${voice.type.split("/")[1]||"webm"}`;
-      await api("/storage/v1/object/media/"+media_path, {method:"POST", body:voice, headers:{"Content-Type":voice.type}});
+      if (voice.size > MEDIA_MAX) throw new Error(t("big25"));
+      const ext = ((vName.includes(".") ? vName.split(".").pop() : (voice.type||"").split("/")[1]) || "bin").split(";")[0].replace(/[^a-z0-9]/gi,"").slice(0,8) || "bin";
+      media_path = `${couple.id}/letter-${crypto.randomUUID()}.${ext}`;
+      await mediaPut(media_path, voice, vName);
+      await api("/storage/v1/object/media/"+media_path, {method:"POST", body:voice, headers:{"Content-Type":(voice.type||"application/octet-stream").split(";")[0]}});
     }
-    await api("/rest/v1/future_letters", {json:{couple_id:couple.id, sender:session.uid, body:voice ? null : body, media_path, open_at:open.toISOString()}, headers:{Prefer:"return=minimal"}});
+    await api("/rest/v1/future_letters", {json:{couple_id:couple.id, sender:session.uid, body:voice ? null : body, media_path, open_at:open.toISOString(), ...(voice ? {kind:vKind, file_name:vName.slice(0,200)||null, media_local:true} : {})}, headers:{Prefer:"return=minimal"}});
     $("l_body").value = ""; setVoice(null); $("note").textContent = t("l_saved");
     await load();
   });
@@ -152,6 +180,14 @@ function showLetters(){
 }
 
 // ===== الذكريات: الرسائل المحفوظة، صور المحادثة، والهدايا على خط زمني =====
+(()=>{ const st = document.createElement("style"); st.textContent = `
+.memory.mc{display:flex;gap:10px;align-items:center;padding:8px 10px;margin:6px 0}
+.memory .mthumb{flex:0 0 74px;width:74px;height:74px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0001}
+.memory .mthumb img,.memory .mthumb video{width:100%;height:100%;object-fit:cover}
+.memory .mthumb.tt{font-size:34px}.memory .mthumb.gt .gi{width:64px;height:64px}
+.memory .minfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.memory .minfo small{font-size:11px;opacity:.7}.memory .minfo .said{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.memory .minfo audio{width:100%;height:32px}.memory .minfo .faded{align-self:flex-start;padding:2px 8px;font-size:12px}`; document.head.append(st); })();
 function showMemories(){
   back = showHome;
   screen(t("memories"), `<div class="page"><div id="items"></div><button class="alt" id="m_more" hidden>${t("more")}</button></div>`, backButton());
@@ -159,27 +195,30 @@ function showMemories(){
   const items = $("items"), more = $("m_more");
   let before = null;
   const card = m => {
-    const box = el("div","card item memory");
+    const box = el("div","card item memory mc"), thumb = el("div","mthumb"), info = el("div","minfo");
     const title = m.type==="gift" ? t("mem_gift") : m.type==="harvest" ? t("mem_harvest") : m.type==="photo" ? t("mem_photo") : t("mem_saved");
-    box.append(el("small","",title+" "+nameOf(m.sender)+" · "+fullDate(m.at)));
+    info.append(el("small","",title+" "+nameOf(m.sender)+" · "+fullDate(m.at)));
+    const zoom = node => { thumb.onclick = ()=>{ if (!node.src) return; const {pop, card} = popup(); const big = el(node.tagName==="VIDEO" ? "video" : "img"); big.src = node.src; if (node.tagName==="VIDEO"){ big.controls = true; big.autoplay = true; } big.style.cssText = "max-width:100%;max-height:70vh;border-radius:12px"; card.append(big); pop.onclick = e => { if (e.target===pop) pop.remove(); }; }; };
     if (m.type==="gift" || m.type==="harvest"){
-      const big = el("div","face"); big.append(giftView(m.gift)); box.append(big);
+      thumb.classList.add("gt"); thumb.append(giftView(m.gift));
     } else if (m.kind==="text"){
-      box.append(el("div","said",m.body));
+      thumb.classList.add("tt"); thumb.textContent = "💬"; info.append(el("div","said",m.body));
     } else if (m.kind==="audio"){
-      box.append(playerFor(m.media_path));
+      thumb.classList.add("tt"); thumb.textContent = "🎵";
+      const a = el("audio"); a.controls = true; a.preload = "metadata"; info.append(a); loadMedia(m, a, "media_ack");
+    } else if (m.kind==="file"){
+      thumb.classList.add("tt"); thumb.textContent = "📄"; info.append(fileCard(m, "media_ack"));
     } else {
-      const media = el(m.kind==="video" ? "video" : "img");
-      if (m.kind==="video"){ media.controls = true; media.preload = "metadata"; media.style.maxWidth = "100%"; }
-      signed(media, m.media_path).catch(()=>{});
-      box.append(media);
-      if (m.body) box.append(el("div","said",m.body));
+      const media = el(m.kind==="video" ? "video" : "img"); if (m.kind==="video") media.preload = "metadata";
+      thumb.append(media); loadMedia(m, media, "media_ack"); zoom(media);
+      if (m.body) info.append(el("div","said",m.body));
     }
     if (m.type==="saved"){
       const del = el("button","faded",t("mem_remove"));
       del.onclick = ()=>run(del, async()=>{ await rpc("remove_memory", {p_id:m.id}); ping(); showMemories(); });
-      box.append(del);
+      info.append(del);
     }
+    box.append(thumb, info);
     return box;
   };
   const load = async()=>{

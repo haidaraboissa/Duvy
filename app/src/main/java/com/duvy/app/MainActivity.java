@@ -33,6 +33,15 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest micRequest;
+    private java.io.OutputStream saveOut;
+    private Uri saveUri;
+    private String saveMime = "";
+
+    private void saveClose() {
+        try { if (saveOut != null) saveOut.close(); } catch (Exception e) { /* ignore */ }
+        saveOut = null;
+        saveUri = null;
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -110,7 +119,11 @@ public class MainActivity extends Activity {
                     Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
                     pick.addCategory(Intent.CATEGORY_OPENABLE);
                     pick.setType("*/*");
-                    pick.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*", "audio/*"});
+                    java.util.ArrayList<String> types = new java.util.ArrayList<>();
+                    for (String a : p.getAcceptTypes()) {
+                        for (String one : a.split(",")) if (!one.trim().isEmpty() && one.trim().contains("/")) types.add(one.trim());
+                    }
+                    if (!types.isEmpty() && !types.contains("*/*")) pick.putExtra(Intent.EXTRA_MIME_TYPES, types.toArray(new String[0]));
                     startActivityForResult(pick, PICK);
                 } catch (Exception e) {
                     fileCallback = null;
@@ -139,17 +152,22 @@ public class MainActivity extends Activity {
                     request.deny();
                     return;
                 }
+                java.util.ArrayList<String> need = new java.util.ArrayList<>();
                 for (String res : request.getResources()) {
-                    if (!PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.RECORD_AUDIO);
+                    } else if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res)) {
+                        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.CAMERA);
+                    } else {
                         request.deny();
                         return;
                     }
                 }
-                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                if (need.isEmpty()) {
                     request.grant(request.getResources());
                 } else {
                     micRequest = request;
-                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC);
+                    requestPermissions(need.toArray(new String[0]), MIC);
                 }
             }
         });
@@ -222,6 +240,46 @@ public class MainActivity extends Activity {
                         .put("bat_size", p.getInt("bat_size", 0)).put("bat_cx", p.getInt("bat_cx", -1)).put("bat_x", p.getInt("bat_x", 56))
                         .put("bat_y", p.getInt("bat_y", 2)).put("bat_pct", p.getBoolean("bat_pct", false)).toString();
             }
+            case "savefile": {
+                String step = c.getString("step");
+                if (step.equals("begin")) {
+                    saveClose();
+                    String name = c.getString("name").replaceAll("[\\\\/:*?\"<>|]", "_");
+                    String mime = c.optString("mime", "application/octet-stream");
+                    if (android.os.Build.VERSION.SDK_INT >= 29) {
+                        android.content.ContentValues v = new android.content.ContentValues();
+                        v.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name);
+                        v.put(android.provider.MediaStore.Downloads.MIME_TYPE, mime);
+                        v.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/Duvy");
+                        saveUri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                        if (saveUri == null) return "err";
+                        saveOut = getContentResolver().openOutputStream(saveUri);
+                    } else {
+                        java.io.File dir = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+                        saveOut = new java.io.FileOutputStream(new java.io.File(dir, name));
+                    }
+                    saveMime = mime;
+                    return saveOut == null ? "err" : "ok";
+                } else if (step.equals("chunk")) {
+                    if (saveOut == null) return "err";
+                    saveOut.write(android.util.Base64.decode(c.getString("b64"), android.util.Base64.DEFAULT));
+                    return "ok";
+                } else {
+                    Uri done = saveUri;
+                    String mime = saveMime;
+                    saveClose();
+                    if (done != null) {
+                        try {
+                            Intent open = new Intent(Intent.ACTION_VIEW).setDataAndType(done, mime)
+                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(open);
+                        } catch (Exception e) {
+                            // لا يوجد تطبيق لفتحه: الملف محفوظ في التنزيلات
+                        }
+                    }
+                    return "ok";
+                }
+            }
             case "song":
                 startActivityForResult(new Intent(this, PickSongActivity.class)
                         .putExtra("send", c.getString("send")).putExtra("hint", c.getString("hint")), SONG);
@@ -280,7 +338,9 @@ public class MainActivity extends Activity {
             return;
         }
         if (code != MIC || micRequest == null) return;
-        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+        boolean all = results.length > 0;
+        for (int r : results) if (r != PackageManager.PERMISSION_GRANTED) all = false;
+        if (all) {
             micRequest.grant(micRequest.getResources());
         } else {
             micRequest.deny();

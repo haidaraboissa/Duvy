@@ -408,13 +408,16 @@ function showChat(){
       const c = document.createElement("div");
       c.className = "content"; c.textContent = m.body; box.append(c);
     } else {
-      const el = document.createElement(m.kind==="image" ? "img" : m.kind);
-      if (m.kind!=="image"){ el.controls = true; el.preload = "metadata"; }
-      api("/storage/v1/object/sign/media/"+m.media_path, {json:{expiresIn:86400}})
-        .then(r => el.src = CONFIG.url + "/storage/v1" + r.signedURL).catch(fail);
-      el.className = "content";
-      box.append(el);
-      if (m.body){ const note = document.createElement("div"); note.className = "content caption"; note.textContent = m.body; box.append(note); }
+      if (m.kind==="file"){
+        box.append(fileCard(m, "media_ack"));
+      } else {
+        const el = document.createElement(m.kind==="image" ? "img" : m.kind);
+        if (m.kind!=="image"){ el.controls = true; el.preload = "metadata"; }
+        el.className = "content";
+        box.append(el);
+        loadMedia(m, el, "media_ack");
+      }
+      if (m.body && m.kind!=="file"){ const note = document.createElement("div"); note.className = "content caption"; note.textContent = m.body; box.append(note); }
     }
     const time = document.createElement("div");
     time.className = "time";
@@ -425,6 +428,7 @@ function showChat(){
     list.insertBefore(box, after || null);
   }
 
+  let chatRead = 0;
   function load(){
     if (!busy) busy = (async()=>{
       const base = "/rest/v1/messages?select=*&couple_id=eq."+couple.id+"&hidden_by=not.cs.{"+session.uid+"}";
@@ -442,6 +446,8 @@ function showChat(){
         .then(r => r.forEach(x => { applyEdit(x); if (Date.parse(x.edited_at)>Date.parse(editSince)) editSince = x.edited_at; })).catch(()=>{});
       gone.forEach(g => (g.hidden_by||[]).includes(session.uid) ? remove(g.id) : markDeleted(g.id));
       if (seen.size>before && (bottom || first)) list.scrollTop = list.scrollHeight;
+      const top = seen.size ? Math.max(...seen) : 0;
+      if (top > chatRead){ chatRead = top; rpc("chat_read").catch(()=>{}); }
     })().finally(()=>busy=null);
     return busy;
   }
@@ -489,13 +495,16 @@ function showChat(){
   };
 
   async function sendFile(blob, mime, caption){
-    const kind = mime.split("/")[0];
-    if (!["image","video","audio"].includes(kind)) throw new Error(t("bad"));
-    if (blob.size > 10*1024*1024) throw new Error(t("big"));
-    const ext = (mime.split("/")[1]||"bin").split(";")[0].replace(/[^a-z0-9]/gi,"");
+    const major = mime.split("/")[0], kind = ["image","video","audio"].includes(major) ? major : "file";
+    if (kind==="image") blob = await shrinkImage(blob);
+    if (blob.size > MEDIA_MAX) throw new Error(t("big25"));
+    const name = blob.name || "";
+    const ext = ((name.includes(".") ? name.split(".").pop() : mime.split("/")[1]) || "bin").split(";")[0].replace(/[^a-z0-9]/gi,"").slice(0,8) || "bin";
     const path = `${couple.id}/${crypto.randomUUID()}.${ext}`;
-    await api("/storage/v1/object/media/"+path, {method:"POST", body:blob, headers:{"Content-Type":mime.split(";")[0]}});
-    await post({kind, media_path:path, reply_to:replyTo, ...(caption ? {body:caption} : {})});
+    // نسخة المرسل تبقى على جهازه، والسيرفر ينقل فقط
+    await mediaPut(path, blob, name);
+    await api("/storage/v1/object/media/"+path, {method:"POST", body:blob, headers:{"Content-Type":(blob.type||mime).split(";")[0] || "application/octet-stream"}});
+    await post({kind, media_path:path, media_local:true, reply_to:replyTo, ...(kind==="file" ? {body:(name||"file").slice(0,200)} : caption ? {body:caption} : {})});
     setReply(null);
     await settle();
   }
@@ -531,13 +540,23 @@ function showChat(){
     if (!$("text").value) { if (typedAt) setTyping(false); }
     else if (Date.now() - typedAt > 3000) setTyping(true);
   };
-  $("attach").onclick = ()=>$("file").click();
+  let fileMode = "gal";
+  $("attach").onclick = async()=>{
+    const pick = await attachMenu();
+    if (pick==="cam"){
+      const shot = await cameraShot();
+      if (shot && list.isConnected) run($("attach"), async()=>{
+        const caption = await askCaption(shot);
+        if (caption!==null && list.isConnected) await sendFile(shot, "image/jpeg", caption);
+      });
+    } else if (pick){ fileMode = pick; $("file").accept = pick==="file" ? "*/*" : "image/*,video/*,audio/*"; $("file").click(); }
+  };
   $("file").onchange = () => run($("attach"), async()=>{
     const f = $("file").files[0];
     $("file").value = "";
     if (!f) return;
-    if (!f.type.startsWith("image/")) return sendFile(f, f.type);
-    if (f.size > 10*1024*1024) throw new Error(t("big"));
+    if (f.size > MEDIA_MAX) throw new Error(t("big25"));
+    if (fileMode==="file" || !f.type.startsWith("image/")) return sendFile(f, f.type || "application/octet-stream");
     const caption = await askCaption(f);
     if (caption!==null && list.isConnected) await sendFile(f, f.type, caption);
   });
