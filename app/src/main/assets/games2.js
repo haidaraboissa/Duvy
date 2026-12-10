@@ -34,10 +34,10 @@ VIEWS.know = function(body, r, send, start){
   if (r) body.append(box(el("b","",r.state.q), el("div","",t("k_said")+": "+r.state.guess),
     el("div","",t("k_real")+": "+r.secret.a), el("div","count",t(r.state.ok ? "k_won" : "k_lost"))));
   const q = input(t("k_ex_q"), 200), a = input(t("k_ex_a"), 200), ideas = el("select");
-  [t("k_ideas"), ...IDEAS[lang]].forEach((x, i) => { const o = el("option","",x); o.value = i ? x : ""; o.dataset.i = i - 1; ideas.append(o); });
+  [t("k_ideas"), ...(IDEAS[lang]||IDEAS.en)].forEach((x, i) => { const o = el("option","",x); o.value = i ? x : ""; o.dataset.i = i - 1; ideas.append(o); });
   ideas.onchange = ()=>{
     const i = Number(ideas.selectedOptions[0].dataset.i);
-    if (i >= 0){ q.value = IDEAS[lang][i]; a.value = ""; a.placeholder = t("k_ex") + " " + IDEA_EX[lang][i]; }
+    if (i >= 0){ q.value = (IDEAS[lang]||IDEAS.en)[i]; a.value = ""; a.placeholder = t("k_ex") + " " + (IDEA_EX[lang]||IDEA_EX.en)[i]; }
   };
   body.append(el("b","",t("k_ask")), ideas, q, a,
     button(t("g_send"), "", b => { if (q.value.trim() && a.value.trim()) start(b, {q:q.value.trim(), a:a.value.trim()}); }));

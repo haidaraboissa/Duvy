@@ -41,7 +41,7 @@ const WORDS = {
 };
 let partnerOnline = false, wordStep = 0;
 function heartText(){
-  const gender = couple.partner_gender || (me.gender==="male" ? "female" : "male"), list = WORDS[lang][gender];
+  const gender = couple.partner_gender || (me.gender==="male" ? "female" : "male"), list = (WORDS[lang]||WORDS.en)[gender];
   return wordStep % 2 ? list[(wordStep >> 1) % list.length] : couple.partner_name;
 }
 setInterval(()=>{
@@ -155,7 +155,7 @@ const NOTICES = ["running","message","location","gift","play","nudge","upset","m
 let linking = false;
 async function linkDevice(){
   const status = deviceStatus();
-  const mine = session && couple && session.uid + ":" + couple.id + ":0.24";
+  const mine = session && couple && session.uid + ":" + couple.id + ":0.25";
   if (!status || !mine || linking || (status.device && localStorage.getItem("devFor")===mine)) return;
   linking = true;
   try {

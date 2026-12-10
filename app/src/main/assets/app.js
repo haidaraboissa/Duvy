@@ -32,10 +32,12 @@ const T = {
   logout:"Log out",big:"File too large, limit is 10 MB",bad:"File type not supported",mic:"Cannot use the microphone",nokey:"Key missing. Check the SUPABASE_KEY step and rebuild.",
   age:"This app is for ages 18 and over",code_bad:"Wrong or expired code",net:"Connection problem, try again",confirm_email:"Turn off Confirm email in Supabase"}
 };
-const lang = (navigator.language||"ar").startsWith("ar") ? "ar" : "en";
+const lang = (window.pickLang ? pickLang() : ((navigator.language||"ar").startsWith("ar") ? "ar" : "en"));
+// لغة بلا ترجمة كاملة تعود للإنجليزية لكل نص ناقص
+if (lang !== "en") T[lang] = new Proxy(T[lang] || {}, {get:(o,k)=>k in o ? o[k] : T.en[k], has:(o,k)=>k in o || k in T.en});
 const t = k => T[lang][k];
 document.documentElement.lang = lang;
-document.documentElement.dir = lang==="ar" ? "rtl" : "ltr";
+document.documentElement.dir = (lang==="ar" || lang==="fa") ? "rtl" : "ltr";
 
 const latin = s => s.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6f0);
 function loginName(v){
@@ -274,6 +276,7 @@ function showSettings(){
   bindLogout();
   extraSettings(document.querySelector(".page"));
   $("out").before(styleCard());
+  if (typeof langCard === "function") $("out").before(langCard());
   $("unpair").onclick = async e => {
     const btn = e.target;
     if (await askBox(t("confirm")) && await askBox(t("confirm2"))) run(btn, async()=>{ await rpc("unpair"); await route(); });

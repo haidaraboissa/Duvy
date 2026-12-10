@@ -25,3 +25,31 @@ button.tile{position:relative}
     }).catch(()=>{});
   };
 })();
+// 0.25: أيقونة التسجيل الصوتي: موجة صوت متحركة بدل صورة الهمس
+(()=>{ const st = document.createElement("style"); st.textContent = `
+.wave{display:inline-flex;align-items:center;gap:3px;height:28px}
+.wave i{display:block;width:4px;border-radius:3px;background:linear-gradient(var(--h1,#e0568a),var(--h2,#8e3fc4));height:10px;animation:wv 1.1s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}.wave i:nth-child(5){animation-delay:.6s}
+@keyframes wv{0%,100%{height:8px}50%{height:26px}}`; document.head.append(st); })();
+window.whisper = () => '<span class="wave" aria-label="🎤"><i></i><i></i><i></i><i></i><i></i></span>';
+// 0.25: تطبيق حزمة اللغة (إن وُجدت) وزر اختيار اللغة بالإعدادات
+(()=>{
+  const P = window.LANG_PACK && LANG_PACK[lang];
+  if (P){
+    Object.assign(T[lang], P.T);
+    if (P.WORDS) WORDS[lang] = P.WORDS;
+    if (P.IDEAS) IDEAS[lang] = P.IDEAS;
+    if (P.IDEA_EX) IDEA_EX[lang] = P.IDEA_EX;
+    if (P.PAIRS) PAIRS[lang] = P.PAIRS;
+  }
+})();
+window.langCard = function(){
+  const box = el("div","card"), sel = el("select");
+  const auto = el("option","",t("lang_auto")); auto.value = ""; sel.append(auto);
+  UI_LANGS.forEach(([c, n]) => { const o = el("option","",n); o.value = c; sel.append(o); });
+  let cur = ""; try { cur = localStorage.getItem("uiLang") || ""; } catch(e){}
+  sel.value = cur;
+  sel.onchange = () => { try { sel.value ? localStorage.setItem("uiLang", sel.value) : localStorage.removeItem("uiLang"); } catch(e){} location.reload(); };
+  box.append(el("b","",t("lang_t")), sel);
+  return box;
+};

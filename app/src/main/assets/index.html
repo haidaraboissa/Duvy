@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Duvy</title>
+<script>
+window.UI_LANGS=[["ar","العربية"],["en","English"]];
+window.pickLang=function(){var s="";try{s=localStorage.getItem("uiLang")||""}catch(e){}if(!s)s=(navigator.language||"en").toLowerCase().slice(0,2);return UI_LANGS.some(function(x){return x[0]===s})?s:"en"};
+var L=pickLang();if(L!=="ar"&&L!=="en")document.write('<script src="lang_'+L+'.js"><\/script>');
+</script>
 <script src="themes.js"></script>
 <style>
 :root{--main:#7a0e2e;--soft:#fff0bd;--bg:#fff8e1;--ink:#3a0d1a}
@@ -238,5 +243,6 @@ button.swatch{color:#fff;border:3px solid transparent}button.swatch.on{border-co
 <script src="float.js"></script>
 <script src="dialog.js"></script>
 <script src="v24.js"></script>
+<script src="preview.js"></script>
 </body>
 </html>

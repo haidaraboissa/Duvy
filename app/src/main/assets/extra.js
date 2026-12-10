@@ -53,7 +53,7 @@ function showGifts(){
   };
   const shop = $("shop");
   // هدايا VIP: التاج والجوهرة بالدفع لاحقاً، والباقي بنقاط الأزهار
-  const VIP_PAID = ["crown","gem"], VIP_POINTS = ["moon","star","lock","key","miss"];
+  const VIP_PAID = ["crown","gem"], VIP_POINTS = ["moon","star","lock","key","miss","bear","ring","sun"];
   let wallet = {points:0, price:200};
   const refreshWallet = ()=>{ const w = $("wallet"); if (w) w.textContent = "⭐ "+t("gd_points")+": "+wallet.points; };
   const offer = kind => {

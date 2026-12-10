@@ -97,7 +97,7 @@ const VIEWS = {
     if (r) body.append(box(el("b","",r.state.q), el("div","",t("k_said")+": "+r.state.guess),
       el("div","",t("k_real")+": "+r.secret.a), el("div","count",t(r.state.ok ? "k_won" : "k_lost"))));
     const q = input(t("k_q"), 200), a = input(t("k_a"), 200), ideas = el("select");
-    [t("k_ideas"), ...IDEAS[lang]].forEach((x,i) => { const o = el("option","",x); o.value = i ? x : ""; ideas.append(o); });
+    [t("k_ideas"), ...(IDEAS[lang]||IDEAS.en)].forEach((x,i) => { const o = el("option","",x); o.value = i ? x : ""; ideas.append(o); });
     ideas.onchange = ()=>{ if (ideas.value) q.value = ideas.value; };
     body.append(el("b","",t("k_ask")), ideas, q, a,
       button(t("g_send"), "", b => { if (q.value.trim() && a.value.trim()) start(b, {q:q.value.trim(), a:a.value.trim()}); }));
@@ -115,7 +115,7 @@ const VIEWS = {
       el("div","",t("p_started").replace("{n}", nameOf(r.starter))+": "+r.state[r.secret.choice]),
       el("div","",t("p_started").replace("{n}", r.starter===session.uid ? couple.partner_name : me.name)+": "+r.state[r.state.choice]),
       el("div","count",t(r.state.match ? "p_match" : "p_diff"))));
-    const card = el("div","card"), pairs = PAIRS[lang];
+    const card = el("div","card"), pairs = (PAIRS[lang]||PAIRS.en);
     let n = Math.floor(Math.random()*pairs.length);
     const offer = ()=>{
       const [a,b] = pairs[n];
