@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Duvy</title>
 <script>
-window.UI_LANGS=[["ar","العربية"],["en","English"],["zh","简体中文"],["es","Español"],["pt","Português (Brasil)"],["fr","Français"],["ko","한국어"],["ja","日本語"]];
+window.UI_LANGS=[["ar","العربية"],["en","English"],["zh","简体中文"],["es","Español"],["pt","Português (Brasil)"],["fr","Français"],["ko","한국어"],["ja","日本語"],["tr","Türkçe"]];
 window.pickLang=function(){var s="";try{s=localStorage.getItem("uiLang")||""}catch(e){}if(!s)s=(navigator.language||"en").toLowerCase().slice(0,2);return UI_LANGS.some(function(x){return x[0]===s})?s:"en"};
 var L=pickLang();if(L!=="ar"&&L!=="en")document.write('<script src="lang_'+L+'.js"><\/script>');
 </script>
