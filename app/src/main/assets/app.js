@@ -818,6 +818,7 @@ async function route(){
       if (localStorage.getItem("appMode") === "friends"){ try { await rpc("set_mode", {p_mode:"friends"}); me.mode = "friends"; } catch(e){} }
       localStorage.removeItem("newProfile"); localStorage.removeItem("appMode");
     }
+    if (me.mode !== "friends" && window.__homeOrig) window.showHome = window.__homeOrig;
     if (me.mode === "friends") return showFriends();
     couple = await rpc("my_couple");
     couple ? showHome() : showPair();

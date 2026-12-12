@@ -155,7 +155,7 @@ const NOTICES = ["running","message","location","gift","play","nudge","upset","m
 let linking = false;
 async function linkDevice(){
   const status = deviceStatus();
-  const mine = session && couple && session.uid + ":" + couple.id + ":0.28.2";
+  const mine = session && couple && session.uid + ":" + couple.id + ":0.28.3";
   if (!status || !mine || linking || (status.device && localStorage.getItem("devFor")===mine)) return;
   linking = true;
   try {

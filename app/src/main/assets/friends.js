@@ -36,6 +36,7 @@ const frErr = e => { const m = String(e && e.message || e); return m.includes("G
 
 async function showFriends(){
   friendGroup = await rpc("my_group");
+  if (!window.__homeOrig) window.__homeOrig = window.showHome;
   window.showHome = showFriendsHome;
   friendGroup ? showFriendsHome() : showGroupStart();
 }
@@ -78,7 +79,7 @@ async function showFriendsHome(){
   app.className = ""; if (typeof applyLook === "function") applyLook();
   if (typeof friendUpsetBanner === "function") friendUpsetBanner($("fup_host"));
   const grid = $("fgrid"), items = [["open","open", t("fr_chat"), ()=>showFriendChat(null)], ["games","games", t("games"), showFriendGames], ["garden","garden", t("garden"), showGarden], ["pet","pet", t("pet"), showPet],
-    ["fri","nud", t("fr_members"), showFriendMembers], ["mem","mem", t("fr_mem"), showFriendMemories], ["ups","ups", t("fr_up_t"), showFriendUpset], ["set","set", t("fr_settings"), showFriendSettings]];
+    ["fri","nud", t("fr_members"), showFriendMembers], ["mem","mem", t("fr_mem"), showFriendMemories], ["ups","ups", t("fr_up_t"), showFriendUpset]];
   const tiles = el("div","grid3"); tiles.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px";
   items.forEach(([id, ic, label, go], i) => {
     const b = el("button","tile"), round = el("span","round");
@@ -86,6 +87,7 @@ async function showFriendsHome(){
     b.id = "f_"+id; b.append(round, el("span","",label)); b.onclick = go; tiles.append(b);
   });
   grid.append(tiles);
+  const [csheet, ctab] = curtainPull(showFriendSettings); app.append(csheet, ctab);
   const refresh = async()=>{
     if (!tiles.isConnected) return;
     try {
@@ -188,6 +190,7 @@ function showFriendSettings(){
     <button class="alt" id="out">${t("logout")}</button>
     <button class="faded" id="fleave">${t("fr_leave")}</button></div>`, backButton());
   $("back").onclick = showFriendsHome; bindLogout();
+  { const perms = el("div"), pc = typeof permsCard === "function" ? permsCard() : null; perms.id = "perms"; if (pc) perms.append(pc); document.querySelector(".page").prepend(perms); }
   $("out").before(styleCard());
   if (typeof langCard === "function") $("out").before(langCard());
   $("finv").onclick = e => run(e.target, async()=>{

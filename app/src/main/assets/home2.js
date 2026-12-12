@@ -83,7 +83,7 @@ document.head.append(css2);
 const COG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.200"/><path d="M19.400 15a1.700 1.700 0 00.3 1.800l.1.1a2 2 0 11-2.800 2.800l-.1-.1a1.700 1.700 0 00-1.800-.3 1.700 1.700 0 00-1 1.500V21a2 2 0 11-4 0v-.1a1.700 1.700 0 00-1.100-1.500 1.700 1.700 0 00-1.800.3l-.1.1a2 2 0 11-2.800-2.800l.1-.1a1.700 1.700 0 00.3-1.800 1.700 1.700 0 00-1.500-1H3a2 2 0 110-4h.1a1.700 1.700 0 001.500-1.100 1.700 1.700 0 00-.3-1.800l-.1-.1a2 2 0 112.800-2.800l.1.1a1.700 1.700 0 001.800.3H9a1.700 1.700 0 001-1.500V3a2 2 0 114 0v.1a1.700 1.700 0 001 1.500 1.700 1.700 0 001.800-.3l.1-.1a2 2 0 112.800 2.800l-.1.1a1.700 1.700 0 00-.3 1.800V9a1.700 1.700 0 001.500 1H21a2 2 0 110 4h-.1a1.700 1.700 0 00-1.500 1z"/></svg>`;
 
 // مثلث على حافة الشاشة اليسرى: يُسحب إلى اليمين كالستارة فتفتح الإعدادات
-function curtainPull(){
+function curtainPull(openFn){
   const sheet = el("div","curtain"), tab = el("button","pull");
   sheet.innerHTML = `${COG}<span>${t("settings")}</span>`;
   tab.setAttribute("aria-label", t("settings"));
@@ -93,7 +93,7 @@ function curtainPull(){
   const set = v => { x = Math.min(Math.max(v, 0), vw()); sheet.style.transform = `translateX(${x - vw()}px)`; tab.style.transform = `translateX(${x}px)`; };
   const settle = open => {
     sheet.style.transition = tab.style.transition = "transform .28s ease-out"; set(open ? vw() : 0);
-    if (open) setTimeout(showSettings, 300);
+    if (open) setTimeout(openFn || showSettings, 300);
     else setTimeout(()=>{ sheet.style.transition = tab.style.transition = ""; }, 300);
   };
   tab.addEventListener("pointerdown", e => { down = true; sx = e.clientX; moved = 0; tab.setPointerCapture(e.pointerId); tab.classList.add("drag"); sheet.style.transition = tab.style.transition = ""; });
