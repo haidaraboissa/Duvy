@@ -179,21 +179,31 @@ function showProfile(){
   });
 }
 
+// تبديل الوضع (حبيب/أصدقاء) متاح فقط قبل الارتباط بشريك أو بمجموعة
+async function switchMode(to){
+  if (!(await askBox(t(to === "friends" ? "fr_sw_f_q" : "fr_sw_c_q")))) return;
+  try { await rpc("set_mode", {p_mode:to}); localStorage.removeItem("appMode"); localStorage.removeItem("newProfile"); await route(); }
+  catch(e){ fail(e); }
+}
 function showPair(){
   back = null;
   screen(t("pair"), `<div class="page">
     <button id="make">${t("make")}</button><div id="mine"></div>
     <p>${t("or")}</p>
     <input id="code" dir="ltr" inputmode="numeric" maxlength="8" autocomplete="off">
-    <button class="alt" id="join">${t("join")}</button></div>`, logoutButton());
+    <button class="alt" id="join">${t("join")}</button>
+    <button class="faded" id="tofr">${t("fr_sw_f")}</button></div>`, logoutButton());
   bindLogout();
+  $("tofr").onclick = ()=>switchMode("friends");
   $("make").onclick = e => run(e.target, async()=>{
     const code = await rpc("create_code");
     $("mine").innerHTML = `<div class="code" id="shown"></div><p>${t("waiting")}</p>`;
     $("shown").textContent = code;
   });
   $("join").onclick = e => run(e.target, async()=>{
-    const ok = await rpc("join_code", {p_code:latin($("code").value).replace(/\s/g,"").toUpperCase()});
+    const typed = latin($("code").value).replace(/\s/g,"").toUpperCase();
+    if (/^\d{6}$/.test(typed)) throw new Error(t("fr_is_group"));
+    const ok = await rpc("join_code", {p_code:typed});
     if (!ok) throw new Error("CODE");
     await route();
   });
