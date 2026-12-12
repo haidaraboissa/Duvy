@@ -70,7 +70,7 @@ async function showFriendsHome(){
   back = null;
   screen(friendGroup.name, `<div class="page"><div id="fgrid" class="fr-members"></div></div>`, "");
   app.className = ""; if (typeof applyLook === "function") applyLook();
-  const grid = $("fgrid"), items = [["open", t("fr_chat"), ()=>showFriendChat(null)], ["mem", t("fr_members"), showFriendMembers], ["set", t("fr_settings"), showFriendSettings]];
+  const grid = $("fgrid"), items = [["open", t("fr_chat"), ()=>showFriendChat(null)], ["games", t("games"), showFriendGames], ["mem", t("fr_members"), showFriendMembers], ["set", t("fr_settings"), showFriendSettings]];
   const tiles = el("div","grid3"); tiles.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px";
   items.forEach(([id, label, go], i) => {
     const b = el("button","tile"), round = el("span","round");
