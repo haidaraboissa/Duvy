@@ -36,6 +36,7 @@ const frErr = e => { const m = String(e && e.message || e); return m.includes("G
 
 async function showFriends(){
   friendGroup = await rpc("my_group");
+  window.showHome = showFriendsHome;
   friendGroup ? showFriendsHome() : showGroupStart();
 }
 
@@ -62,19 +63,21 @@ function showGroupStart(){
 
 function friendName(id){
   if (id === session.uid) return t("fr_you");
-  const m = friendGroup && friendGroup.members.find(x => x.id === id);
+  const m = friendGroup && (friendGroup.members.find(x => x.id === id) || (friendGroup.former||[]).find(x => x.id === id));
   return m ? m.name : "?";
 }
 
 async function showFriendsHome(){
   back = null;
-  screen(friendGroup.name, `<div class="page"><div id="fgrid" class="fr-members"></div></div>`, "");
+  screen(friendGroup.name, `<div class="page"><div id="fup_host"></div><div id="fgrid" class="fr-members"></div></div>`, "");
   app.className = ""; if (typeof applyLook === "function") applyLook();
-  const grid = $("fgrid"), items = [["open", t("fr_chat"), ()=>showFriendChat(null)], ["games", t("games"), showFriendGames], ["mem", t("fr_members"), showFriendMembers], ["set", t("fr_settings"), showFriendSettings]];
+  if (typeof friendUpsetBanner === "function") friendUpsetBanner($("fup_host"));
+  const grid = $("fgrid"), items = [["open","open", t("fr_chat"), ()=>showFriendChat(null)], ["games","games", t("games"), showFriendGames], ["garden","garden", t("garden"), showGarden], ["pet","pet", t("pet"), showPet],
+    ["fri","nud", t("fr_members"), showFriendMembers], ["mem","mem", t("fr_mem"), showFriendMemories], ["ups","ups", t("fr_up_t"), showFriendUpset], ["set","set", t("fr_settings"), showFriendSettings]];
   const tiles = el("div","grid3"); tiles.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px";
-  items.forEach(([id, label, go], i) => {
+  items.forEach(([id, ic, label, go], i) => {
     const b = el("button","tile"), round = el("span","round");
-    round.innerHTML = tint(ICONS[id], "icons", i);
+    round.innerHTML = tint(ICONS[ic], "icons", i);
     b.id = "f_"+id; b.append(round, el("span","",label)); b.onclick = go; tiles.append(b);
   });
   grid.append(tiles);
@@ -82,9 +85,10 @@ async function showFriendsHome(){
     if (!tiles.isConnected) return;
     try {
       friendGroup = await rpc("my_group") || friendGroup;
+      if (typeof friendUpsetBanner === "function" && $("fup_host")) friendUpsetBanner($("fup_host"));
       const u = await rpc("friend_unread"), n = (u.group||0) ;
       const priv = Object.entries(u).filter(([k]) => k !== "group").reduce((s,[,v]) => s+v, 0);
-      [["f_open", n], ["f_mem", priv]].forEach(([id, c]) => { const tile = $(id); if (!tile) return; tile.querySelector(".tbadge")?.remove(); if (c > 0) tile.append(el("span","tbadge", c > 99 ? "99+" : String(c))); });
+      [["f_open", n], ["f_fri", priv]].forEach(([id, c]) => { const tile = $(id); if (!tile) return; tile.querySelector(".tbadge")?.remove(); if (c > 0) tile.append(el("span","tbadge", c > 99 ? "99+" : String(c))); });
     } catch(e){}
     if (tiles.isConnected) setTimeout(refresh, 4000);
   };
@@ -129,7 +133,7 @@ function showFriendChat(withId){
   const list = $("list"), seen = new Set(); let last = 0;
   const draw = m => {
     if (seen.has(m.id)) return; seen.add(m.id); last = Math.max(last, m.id);
-    const mine = m.sender === session.uid, box = el("div","msg"+(mine ? " me" : ""));
+    const mine = m.sender === session.uid, box = el("div","msg"+(mine ? " me" : "")+(m.faded ? " fr-faded" : ""));
     if (!withId && !mine) box.append(el("small","fr-sender",friendName(m.sender)));
     box.append(el("div","content"+(m.deleted ? " gone" : ""), m.deleted ? t("deleted") : m.body));
     box.append(el("small","time", new Date(m.created_at).toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit"})));
@@ -137,6 +141,10 @@ function showFriendChat(withId){
       if (m.deleted) return;
       const {pop, card} = popup(), acts = el("div","fr-act"); card.append(acts);
       pop.onclick = e => { if (e.target === pop) pop.remove(); };
+      if (!withId){
+        const sv = el("button","",t("fr_mem_save")); sv.onclick = ()=>run(sv, async()=>{ await rpc("save_friend_memory", {p_msg:m.id}); pop.remove(); toast(t("fr_mem_saved"), ()=>{}); });
+        acts.append(sv);
+      }
       if (mine){
         const d = el("button","",t("fr_del")); d.onclick = ()=>run(d, async()=>{ await rpc("delete_friend_msg", {p_id:m.id}); pop.remove(); m.deleted = true; box.querySelector(".content").textContent = t("deleted"); box.querySelector(".content").classList.add("gone"); });
         acts.append(d);

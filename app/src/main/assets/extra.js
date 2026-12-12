@@ -26,7 +26,7 @@ function giftView(kind){
   return v.startsWith("g_") ? el("span","wtxt",t(v)) : icon(v);
 }
 const giftLabel = kind => isWord(kind) ? "" : kind.startsWith("f_") ? t(kind) : (T[lang]["gk_"+kind] ? t("gk_"+kind) : "");
-const nameOf = id => id===session.uid ? me.name : couple.partner_name;
+const nameOf = id => id===session.uid ? me.name : (typeof friendGroup!=="undefined" && friendGroup ? friendName(id) : couple.partner_name);
 const backButton = () => `<button id="back">${t("back")}</button>`;
 const signed = (img, path) => api("/storage/v1/object/sign/media/"+path, {json:{expiresIn:3600}})
   .then(r => img.src = CONFIG.url + "/storage/v1" + r.signedURL);
