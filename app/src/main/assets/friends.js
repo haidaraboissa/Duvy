@@ -32,10 +32,11 @@ function showModePick(){
   $("m_have").onclick = ()=>{ localStorage.setItem("hasAccount","1"); showAuth(false); };
 }
 
-const frErr = e => { const m = String(e && e.message || e); return m.includes("GROUP_FULL") ? t("fr_full") : m.includes("BLOCKED") ? t("fr_blocked") : m.includes("IN_GROUP") ? "✓" : m; };
+const frErr = e => { const m = String(e && e.message || e); if (m.includes("TOUCH_SOON")) return t("touch_soon"); if (m.includes("TOO_SOON")) return t("wait") + " " + (m.split(":")[1]||2) + " " + t("min"); return m.includes("GROUP_FULL") ? t("fr_full") : m.includes("BLOCKED") ? t("fr_blocked") : m.includes("IN_GROUP") ? "✓" : m; };
 
 async function showFriends(){
   friendGroup = await rpc("my_group");
+  if (typeof startFriendPings === "function") startFriendPings();
   if (!window.__homeOrig) window.__homeOrig = window.showHome;
   window.showHome = showFriendsHome;
   friendGroup ? showFriendsHome() : showGroupStart();
@@ -131,7 +132,9 @@ function showFriendMembers(){
 function showFriendChat(withId){
   back = showFriendsHome;
   const title = withId ? friendName(withId) : friendGroup.name;
-  screen(title, `<div id="list"></div><footer>
+  const bar = withId ? `<div id="fbar" class="fbar"><select id="fstyle"><option value="notify">${t("as_notify")}</option><option value="alert">${t("as_alert")}</option></select>
+    <button class="alt" id="fmiss">👉❤️ ${t("fr_miss")}</button><button class="alt" id="ftouch">💗 ${t("fr_touch")}</button><button class="alt" id="floc">📍 ${t("fr_loc")}</button></div>` : "";
+  screen(title, `<div id="list"></div>${bar}<footer>
     <input type="text" id="text" maxlength="4000" placeholder="${t("fr_say")}">
     <button id="send" class="plane" aria-label="${t("send")}">${PLANE}</button></footer>`,
     `<button id="back" class="ico" aria-label="${t("back")}">${t("back")}</button>`);
@@ -142,7 +145,8 @@ function showFriendChat(withId){
     if (seen.has(m.id)) return; seen.add(m.id); last = Math.max(last, m.id);
     const mine = m.sender === session.uid, box = el("div","msg"+(mine ? " me" : "")+(m.faded ? " fr-faded" : ""));
     if (!withId && !mine) box.append(el("small","fr-sender",friendName(m.sender)));
-    box.append(el("div","content"+(m.deleted ? " gone" : ""), m.deleted ? t("deleted") : m.body));
+    const shownBody = m.deleted ? t("deleted") : m.kind === "nudge" ? "👉❤️ " + t("fr_miss") + (m.body === "alert" ? " 🔔" : "") : m.kind === "touch" ? "💗 " + t("fr_touch") : m.body;
+    box.append(el("div","content"+(m.deleted ? " gone" : ""), shownBody));
     box.append(el("small","time", new Date(m.created_at).toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit"})));
     box.onclick = ()=>{
       if (m.deleted) return;
@@ -180,6 +184,23 @@ function showFriendChat(withId){
     rpc("send_friend_msg", {p_body:v, p_to:withId}).then(()=>{ list.scrollTop = list.scrollHeight; }).catch(x => { $("text").value = v; fail(new Error(frErr(x))); });
   };
   $("send").onclick = send;
+  if (withId){
+    const item = (btn, kind, body) => btn.onclick = ()=>run(btn, async()=>{
+      try { await rpc("send_friend_item", {p_kind:kind, p_to:withId, p_body:body ? body() : null}); } catch(x){ throw new Error(frErr(x)); }
+      if (kind === "touch" && typeof burst === "function") burst();
+      list.scrollTop = list.scrollHeight;
+    });
+    item($("fmiss"), "nudge", ()=>$("fstyle").value);
+    item($("ftouch"), "touch");
+    $("floc").onclick = async e => {
+      if (!(await askBox(t("loc_ask")))) return;
+      run(e.target, async()=>{
+        const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, ()=>no(new Error(t("loc_fail"))), {enableHighAccuracy:true, timeout:30000}));
+        await rpc("send_friend_msg", {p_body:"📍 https://maps.google.com/?q=" + pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6), p_to:withId});
+        list.scrollTop = list.scrollHeight;
+      });
+    };
+  }
   $("text").onkeydown = e => { if (e.key === "Enter") send(); };
 }
 
