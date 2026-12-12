@@ -46,16 +46,17 @@ function showGroupStart(){
     <input id="gname" maxlength="40" placeholder="${t("fr_name")}">
     <button id="gmake">${t("fr_create")}</button><div id="gshown"></div>
     <p>${t("or")}</p>
-    <input id="gcode" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="off">
+    <input id="gcode" dir="ltr" inputmode="numeric" maxlength="20" autocomplete="off">
     <button class="alt" id="gjoin">${t("fr_join")}</button></div>`, logoutButton());
   bindLogout();
+  $("gcode").oninput = ()=>{ const v = latin($("gcode").value).replace(/\D/g,"").slice(0,6); if (v !== $("gcode").value) $("gcode").value = v; };
   $("gmake").onclick = e => run(e.target, async()=>{
     const name = $("gname").value.trim(); if (!name) return;
     try { await rpc("create_group", {p_name:name}); } catch(x){ throw new Error(frErr(x)); }
     await showFriends();
   });
   $("gjoin").onclick = e => run(e.target, async()=>{
-    let ok; try { ok = await rpc("join_group", {p_code:latin($("gcode").value).replace(/\s/g,"")}); } catch(x){ throw new Error(frErr(x)); }
+    let ok; try { ok = await rpc("join_group", {p_code:latin($("gcode").value).replace(/\D/g,"").slice(0,6)}); } catch(x){ throw new Error(frErr(x)); }
     if (!ok) throw new Error(t("fr_bad_code"));
     await showFriends();
   });
