@@ -133,7 +133,8 @@ function showFriendChat(withId){
   back = showFriendsHome;
   const title = withId ? friendName(withId) : friendGroup.name;
   const bar = withId ? `<div id="fbar" class="fbar"><select id="fstyle"><option value="notify">${t("as_notify")}</option><option value="alert">${t("as_alert")}</option></select>
-    <button class="alt" id="fmiss">👉❤️ ${t("fr_miss")}</button><button class="alt" id="ftouch">💗 ${t("fr_touch")}</button><button class="alt" id="floc">📍 ${t("fr_loc")}</button></div>` : "";
+    <button class="alt" id="fmiss">👉❤️ ${t("fr_miss")}</button><button class="alt" id="ftouch">💗 ${t("fr_touch")}</button><button class="alt" id="floc">📍 ${t("fr_loc")}</button>
+    <button class="alt" id="fgift">🎁 ${t("fr_gift")}</button><button class="alt" id="fdraw">✏️ ${t("fr_draw")}</button><button class="alt" id="fletter">💌 ${t("fr_letter")}</button></div>` : "";
   screen(title, `<div id="list"></div>${bar}<footer>
     <input type="text" id="text" maxlength="4000" placeholder="${t("fr_say")}">
     <button id="send" class="plane" aria-label="${t("send")}">${PLANE}</button></footer>`,
@@ -146,7 +147,10 @@ function showFriendChat(withId){
     const mine = m.sender === session.uid, box = el("div","msg"+(mine ? " me" : "")+(m.faded ? " fr-faded" : ""));
     if (!withId && !mine) box.append(el("small","fr-sender",friendName(m.sender)));
     const shownBody = m.deleted ? t("deleted") : m.kind === "nudge" ? "👉❤️ " + t("fr_miss") + (m.body === "alert" ? " 🔔" : "") : m.kind === "touch" ? "💗 " + t("fr_touch") : m.body;
-    box.append(el("div","content"+(m.deleted ? " gone" : ""), shownBody));
+    const special = !m.deleted && typeof friendBubbleBody === "function" ? friendBubbleBody(m) : null;
+    const contentBox = el("div","content"+(m.deleted ? " gone" : ""), special ? "" : shownBody);
+    if (special) contentBox.append(special);
+    box.append(contentBox);
     box.append(el("small","time", new Date(m.created_at).toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit"})));
     box.onclick = ()=>{
       if (m.deleted) return;
@@ -190,6 +194,9 @@ function showFriendChat(withId){
       if (kind === "touch" && typeof burst === "function") burst();
       list.scrollTop = list.scrollHeight;
     });
+    $("fgift").onclick = ()=>showFriendGift(withId);
+    $("fdraw").onclick = ()=>showFriendDraw(withId);
+    $("fletter").onclick = ()=>showFriendLetters(withId);
     item($("fmiss"), "nudge", ()=>$("fstyle").value);
     item($("ftouch"), "touch");
     $("floc").onclick = async e => {

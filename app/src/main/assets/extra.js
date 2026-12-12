@@ -85,8 +85,10 @@ function showGifts(){
 
 // ===== من إيدي لقلبك =====
 // ثلاث طبقات: الصورة تحت، ثم الرسم والبصمات، ثم الكتابة فوق (تبقى قابلة للتعديل حتى الإرسال)
-function showDraw(){
-  back = showHome;
+function showDraw(opts){
+  opts = opts && typeof opts.send === "function" ? opts : {};
+  const home = opts.back || showHome;
+  back = home;
   screen(t("draw"), `<div class="page">
     <canvas id="pad" width="600" height="750"></canvas>
     <div class="line"><button class="alt" id="d_kiss">${t("kiss")}</button><button class="alt" id="d_heart">${t("heart_btn")}</button><button class="alt" id="d_photo">🖼️ ${t("photo_add")}</button></div>
@@ -99,7 +101,7 @@ function showDraw(){
     <div id="d_tbox" class="card" hidden><small>${t("txt_hint")}</small><label>${t("txt_size")}<input type="range" id="d_size" min="24" max="200"></label>
       <div class="line"><button id="d_ok">${t("done")}</button><button class="alt" id="d_tdel">${t("remove")}</button></div></div>
     <div class="draw-send"><button id="d_send">${t("send_draw")}</button><small>${t("draw_hint")}</small><div id="note"></div></div></div>`, backButton());
-  $("back").onclick = showHome;
+  $("back").onclick = home;
   const pad = $("pad"), g = pad.getContext("2d"), W = pad.width, H = pad.height, history = [];
   const ink = el("canvas"); ink.width = W; ink.height = H;
   const k = ink.getContext("2d");
@@ -212,22 +214,26 @@ function showDraw(){
   render();
 
   const count = async()=>{
-    const n = await rpc("drawings_left"); if (!pad.isConnected) return;
+    const n = await (opts.left ? opts.left() : rpc("drawings_left")); if (!pad.isConnected) return;
     $("note").textContent = n ? t("draw_left")+": "+n : t("draw_limit");
     $("d_send").disabled = !n;
   };
   $("d_send").onclick = () => {
     if (!used || (!texts.length && !photo && !k.getImageData(0,0,W,H).data.some(v => v))) return;
     run($("d_send"), async()=>{
-      if (!await rpc("drawings_left")) throw new Error("DRAW_LIMIT");
+      if (!await (opts.left ? opts.left() : rpc("drawings_left"))) throw new Error("DRAW_LIMIT");
       choose(null); render(false);
-      const blob = await new Promise(ok => pad.toBlob(ok, "image/png"));
-      const path = `${couple.id}/draw-${crypto.randomUUID()}.png`;
-      await api("/storage/v1/object/media/"+path, {method:"POST", body:blob, headers:{"Content-Type":"image/png"}});
+      let path = null;
+      if (!opts.send){
+        const blob = await new Promise(ok => pad.toBlob(ok, "image/png"));
+        path = `${couple.id}/draw-${crypto.randomUUID()}.png`;
+        await api("/storage/v1/object/media/"+path, {method:"POST", body:blob, headers:{"Content-Type":"image/png"}});
+      }
       // نسخة مصغرة ليعرضها موبايل الشريك والتطبيق مسكر
       const small = el("canvas"); small.width = 480; small.height = 600;
       small.getContext("2d").drawImage(pad, 0, 0, 480, 600);
-      await rpc("send_drawing", {p_path:path, p_preview:small.toDataURL("image/jpeg", .75)}); ping();
+      if (opts.send) await opts.send(small.toDataURL("image/jpeg", .75));
+      else { await rpc("send_drawing", {p_path:path, p_preview:small.toDataURL("image/jpeg", .75)}); ping(); }
       history.length = 0; k.clearRect(0,0,W,H); texts = []; photo = null; used = false; panels(); render();
       await count(); $("note").textContent = t("draw_sent") + " — " + $("note").textContent;
     });

@@ -98,6 +98,9 @@ function startFriendPings(){
         const rows = await rpc("friend_take_pings");
         for (const p of rows){
           if (p.kind === "touch"){ if (typeof burst === "function") burst(); toast(t("fr_ping_touch").replace("{n}", friendName(p.sender)), ()=>showFriendChat(p.sender)); }
+          else if (p.kind === "gift"){ toast(t("fr_ping_gift").replace("{n}", friendName(p.sender)), ()=>showFriendChat(p.sender)); }
+          else if (p.kind === "drawing"){ toast(t("fr_ping_draw").replace("{n}", friendName(p.sender)), ()=>showFriendChat(p.sender)); }
+          else if (p.kind === "letter"){ toast(t("fr_ping_letter").replace("{n}", friendName(p.sender)), ()=>showFriendLetters(p.sender)); }
           else { if (p.body === "alert" && typeof ring === "function") ring(); toast(t("fr_ping_miss").replace("{n}", friendName(p.sender)), ()=>showFriendChat(p.sender)); }
         }
       }
