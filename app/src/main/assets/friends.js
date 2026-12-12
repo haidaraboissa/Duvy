@@ -1,0 +1,187 @@
+// 0.26: وضع الأصدقاء: مجموعة حتى 4، دردشة جماعية وخاصة، إبلاغ وحظر
+Object.assign(T.ar, {"fr_mode_t": "كيف رح تستخدم ديوفي؟", "fr_mode_c": "💑 مع حبيبي", "fr_mode_f": "👥 مع أصدقائي (لحد 4)", "fr_mode_note": "ما بتقدر تغيّر هالاختيار بعدين.", "fr_start_t": "مجموعة أصدقائك", "fr_name": "اسم المجموعة", "fr_create": "أنشئ مجموعة", "fr_join": "انضم بكود", "fr_code": "كود المجموعة", "fr_share": "شارك هالكود مع أصدقائك. بيشتغل 24 ساعة.", "fr_chat": "الدردشة الجماعية", "fr_members": "الأصدقاء", "fr_say": "اكتب رسالة", "fr_private": "دردشة خاصة", "fr_report": "إبلاغ", "fr_block": "حظر", "fr_unblock": "إلغاء الحظر", "fr_del": "حذف", "fr_leave": "اخرج من المجموعة", "fr_leave_q": "بدك تطلع من المجموعة؟", "fr_full": "المجموعة ممتلئة (4 كحد أقصى)", "fr_bad_code": "الكود غير صالح", "fr_invite": "كود دعوة جديد", "fr_report_q": "تبلّغ فريق ديوفي عن هالصديق؟", "fr_reported": "انرسل البلاغ، شكراً", "fr_block_q": "تحظر هالصديق؟ ما رح تشوف رسائله بالمجموعة وما رح يقدر يكتبلك بشكل خاص.", "fr_you": "أنت", "fr_settings": "الإعدادات", "fr_none": "ما في رسائل بعد", "fr_blocked": "محظور"});
+Object.assign(T.en, {"fr_mode_t": "How will you use Duvy?", "fr_mode_c": "💑 With my partner", "fr_mode_f": "👥 With my friends (up to 4)", "fr_mode_note": "You can't change this later.", "fr_start_t": "Your friends group", "fr_name": "Group name", "fr_create": "Create a group", "fr_join": "Join with a code", "fr_code": "Group code", "fr_share": "Share this code with your friends. It works for 24 hours.", "fr_chat": "Group chat", "fr_members": "Friends", "fr_say": "Write a message", "fr_private": "Private chat", "fr_report": "Report", "fr_block": "Block", "fr_unblock": "Unblock", "fr_del": "Delete", "fr_leave": "Leave the group", "fr_leave_q": "Leave the group?", "fr_full": "The group is full (4 at most)", "fr_bad_code": "This code isn't valid", "fr_invite": "New invite code", "fr_report_q": "Report this friend to the Duvy team?", "fr_reported": "Report sent, thank you", "fr_block_q": "Block this friend? You will stop seeing their group messages and they can't write to you privately.", "fr_you": "You", "fr_settings": "Settings", "fr_none": "No messages yet", "fr_blocked": "Blocked"});
+
+(()=>{ const st = document.createElement("style"); st.textContent = `
+.fr-pick{display:flex;flex-direction:column;gap:14px;margin-top:20px}.fr-pick button{padding:22px 14px;font-size:18px}
+.fr-members .card{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:6px 0}.fr-members .card b{flex:1}
+.fr-members .card button{padding:6px 10px;font-size:13px}
+.fr-sender{font-size:11px;opacity:.7;display:block;margin-bottom:2px}
+.fr-act{display:flex;flex-direction:column;gap:8px}`; document.head.append(st); })();
+
+let friendGroup = null;
+
+// اختيار الوضع قبل الدخول بالإيميل (للحسابات الجديدة فقط)
+(()=>{
+  const orig = window.showAuth;
+  window.showAuth = function(signup){
+    const s = signup === undefined ? !localStorage.getItem("hasAccount") : signup;
+    if (s && !localStorage.getItem("appMode")) return showModePick();
+    return orig(signup);
+  };
+})();
+function showModePick(){
+  back = null;
+  screen("Duvy", `<div class="page"><h3>${t("fr_mode_t")}</h3><div class="fr-pick">
+    <button id="m_c">${t("fr_mode_c")}</button><button class="alt" id="m_f">${t("fr_mode_f")}</button></div>
+    <p><small>${t("fr_mode_note")}</small></p>
+    <button class="faded" id="m_have">${t("have")}</button></div>`);
+  const go = m => { localStorage.setItem("appMode", m); showAuth(true); };
+  $("m_c").onclick = ()=>go("couple");
+  $("m_f").onclick = ()=>go("friends");
+  $("m_have").onclick = ()=>{ localStorage.setItem("hasAccount","1"); showAuth(false); };
+}
+
+const frErr = e => { const m = String(e && e.message || e); return m.includes("GROUP_FULL") ? t("fr_full") : m.includes("BLOCKED") ? t("fr_blocked") : m.includes("IN_GROUP") ? "✓" : m; };
+
+async function showFriends(){
+  friendGroup = await rpc("my_group");
+  friendGroup ? showFriendsHome() : showGroupStart();
+}
+
+function showGroupStart(){
+  back = null;
+  screen(t("fr_start_t"), `<div class="page">
+    <input id="gname" maxlength="40" placeholder="${t("fr_name")}">
+    <button id="gmake">${t("fr_create")}</button><div id="gshown"></div>
+    <p>${t("or")}</p>
+    <input id="gcode" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="off">
+    <button class="alt" id="gjoin">${t("fr_join")}</button></div>`, logoutButton());
+  bindLogout();
+  $("gmake").onclick = e => run(e.target, async()=>{
+    const name = $("gname").value.trim(); if (!name) return;
+    try { await rpc("create_group", {p_name:name}); } catch(x){ throw new Error(frErr(x)); }
+    await showFriends();
+  });
+  $("gjoin").onclick = e => run(e.target, async()=>{
+    let ok; try { ok = await rpc("join_group", {p_code:latin($("gcode").value).replace(/\s/g,"")}); } catch(x){ throw new Error(frErr(x)); }
+    if (!ok) throw new Error(t("fr_bad_code"));
+    await showFriends();
+  });
+}
+
+function friendName(id){
+  if (id === session.uid) return t("fr_you");
+  const m = friendGroup && friendGroup.members.find(x => x.id === id);
+  return m ? m.name : "?";
+}
+
+async function showFriendsHome(){
+  back = null;
+  screen(friendGroup.name, `<div class="page"><div id="fgrid" class="fr-members"></div></div>`, "");
+  app.className = ""; if (typeof applyLook === "function") applyLook();
+  const grid = $("fgrid"), items = [["open", t("fr_chat"), ()=>showFriendChat(null)], ["mem", t("fr_members"), showFriendMembers], ["set", t("fr_settings"), showFriendSettings]];
+  const tiles = el("div","grid3"); tiles.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px";
+  items.forEach(([id, label, go], i) => {
+    const b = el("button","tile"), round = el("span","round");
+    round.innerHTML = tint(ICONS[id], "icons", i);
+    b.id = "f_"+id; b.append(round, el("span","",label)); b.onclick = go; tiles.append(b);
+  });
+  grid.append(tiles);
+  const refresh = async()=>{
+    if (!tiles.isConnected) return;
+    try {
+      friendGroup = await rpc("my_group") || friendGroup;
+      const u = await rpc("friend_unread"), n = (u.group||0) ;
+      const priv = Object.entries(u).filter(([k]) => k !== "group").reduce((s,[,v]) => s+v, 0);
+      [["f_open", n], ["f_mem", priv]].forEach(([id, c]) => { const tile = $(id); if (!tile) return; tile.querySelector(".tbadge")?.remove(); if (c > 0) tile.append(el("span","tbadge", c > 99 ? "99+" : String(c))); });
+    } catch(e){}
+    if (tiles.isConnected) setTimeout(refresh, 4000);
+  };
+  refresh();
+}
+
+function showFriendMembers(){
+  back = showFriendsHome;
+  screen(t("fr_members"), `<div class="page fr-members" id="fm"></div>`, backButton());
+  $("back").onclick = showFriendsHome;
+  const draw = async()=>{
+    const u = await rpc("friend_unread").catch(()=>({}));
+    $("fm").replaceChildren();
+    friendGroup.members.forEach(m => {
+      const card = el("div","card"), who = el("b","", m.name + (m.id === session.uid ? " · "+t("fr_you") : ""));
+      card.append(who);
+      if (m.id !== session.uid){
+        const chat = el("button","", "💬 " + t("fr_private") + (u[m.id] ? " ("+u[m.id]+")" : ""));
+        chat.onclick = ()=>showFriendChat(m.id); card.append(chat);
+        const blk = el("button","faded", m.blocked ? t("fr_unblock") : t("fr_block"));
+        blk.onclick = ()=>run(blk, async()=>{
+          if (!m.blocked && !(await askBox(t("fr_block_q")))) return;
+          await rpc("block_friend", {p_user:m.id, p_on:!m.blocked}); friendGroup = await rpc("my_group"); draw();
+        });
+        card.append(blk);
+      }
+      $("fm").append(card);
+    });
+  };
+  draw().catch(fail);
+}
+
+function showFriendChat(withId){
+  back = showFriendsHome;
+  const title = withId ? friendName(withId) : friendGroup.name;
+  screen(title, `<div id="list"></div><footer>
+    <input type="text" id="text" maxlength="4000" placeholder="${t("fr_say")}">
+    <button id="send" class="plane" aria-label="${t("send")}">${PLANE}</button></footer>`,
+    `<button id="back" class="ico" aria-label="${t("back")}">${t("back")}</button>`);
+  $("back").onclick = showFriendsHome;
+  app.className = "chat"; if (typeof applyLook === "function") applyLook();
+  const list = $("list"), seen = new Set(); let last = 0;
+  const draw = m => {
+    if (seen.has(m.id)) return; seen.add(m.id); last = Math.max(last, m.id);
+    const mine = m.sender === session.uid, box = el("div","msg"+(mine ? " me" : ""));
+    if (!withId && !mine) box.append(el("small","fr-sender",friendName(m.sender)));
+    box.append(el("div","content"+(m.deleted ? " gone" : ""), m.deleted ? t("deleted") : m.body));
+    box.append(el("small","time", new Date(m.created_at).toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit"})));
+    box.onclick = ()=>{
+      if (m.deleted) return;
+      const {pop, card} = popup(), acts = el("div","fr-act"); card.append(acts);
+      pop.onclick = e => { if (e.target === pop) pop.remove(); };
+      if (mine){
+        const d = el("button","",t("fr_del")); d.onclick = ()=>run(d, async()=>{ await rpc("delete_friend_msg", {p_id:m.id}); pop.remove(); m.deleted = true; box.querySelector(".content").textContent = t("deleted"); box.querySelector(".content").classList.add("gone"); });
+        acts.append(d);
+      } else {
+        const r = el("button","faded",t("fr_report")); r.onclick = ()=>run(r, async()=>{ pop.remove(); if (!(await askBox(t("fr_report_q")))) return; await rpc("report_friend", {p_user:m.sender, p_msg:m.id}); toast(t("fr_reported"), ()=>{}); });
+        const b = el("button","faded",t("fr_block")); b.onclick = ()=>run(b, async()=>{ pop.remove(); if (!(await askBox(t("fr_block_q")))) return; await rpc("block_friend", {p_user:m.sender, p_on:true}); friendGroup = await rpc("my_group"); box.remove(); });
+        acts.append(r, b);
+      }
+    };
+    const stick = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+    list.append(box); if (stick || !last) list.scrollTop = list.scrollHeight;
+  };
+  const load = async()=>{
+    if (!list.isConnected) return;
+    try {
+      const rows = await rpc("list_friend_msgs", {p_with:withId, p_after:last});
+      rows.forEach(draw);
+      if (rows.length) { list.scrollTop = list.scrollHeight; rpc("friend_read", {p_with:withId}).catch(()=>{}); }
+    } catch(e){}
+    if (list.isConnected) setTimeout(load, 2500);
+  };
+  load();
+  const send = ()=>{
+    const v = $("text").value.trim(); if (!v) return;
+    $("text").value = "";
+    rpc("send_friend_msg", {p_body:v, p_to:withId}).then(()=>{ list.scrollTop = list.scrollHeight; }).catch(x => { $("text").value = v; fail(new Error(frErr(x))); });
+  };
+  $("send").onclick = send;
+  $("text").onkeydown = e => { if (e.key === "Enter") send(); };
+}
+
+function showFriendSettings(){
+  back = showFriendsHome;
+  screen(t("fr_settings"), `<div class="page grow"><div id="fcode"></div>
+    <button class="alt" id="finv">${t("fr_invite")}</button>
+    <button class="alt" id="out">${t("logout")}</button>
+    <button class="faded" id="fleave">${t("fr_leave")}</button></div>`, backButton());
+  $("back").onclick = showFriendsHome; bindLogout();
+  $("out").before(styleCard());
+  if (typeof langCard === "function") $("out").before(langCard());
+  $("finv").onclick = e => run(e.target, async()=>{
+    const c = await rpc("group_code");
+    $("fcode").innerHTML = `<p>${t("fr_share")}</p><div class="code" id="fshown"></div>`; $("fshown").textContent = c;
+  });
+  $("fleave").onclick = async e => {
+    if (await askBox(t("fr_leave_q"))) run(e.target, async()=>{ await rpc("leave_group"); friendGroup = null; await route(); });
+  };
+}

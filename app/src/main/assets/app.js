@@ -174,6 +174,7 @@ function showProfile(){
   $("save").onclick = e => run(e.target, async()=>{
     if (!$("name").value.trim() || !$("gender").value || !$("birth").value) return;
     await rpc("save_profile", {p_name:$("name").value.trim(), p_gender:$("gender").value, p_birth:$("birth").value});
+    localStorage.setItem("newProfile","1");
     await route();
   });
 }
@@ -803,6 +804,11 @@ async function route(){
     if (!session) return;
     me = rows[0];
     if (!me) return showProfile();
+    if (me.mode === "couple" && localStorage.getItem("newProfile")){
+      if (localStorage.getItem("appMode") === "friends"){ try { await rpc("set_mode", {p_mode:"friends"}); me.mode = "friends"; } catch(e){} }
+      localStorage.removeItem("newProfile"); localStorage.removeItem("appMode");
+    }
+    if (me.mode === "friends") return showFriends();
     couple = await rpc("my_couple");
     couple ? showHome() : showPair();
   } catch(e){
