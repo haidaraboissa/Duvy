@@ -80,6 +80,16 @@ function showFriendLetters(withId){
 
 // عرض الهدية والرسمة داخل فقاعة الدردشة
 function friendBubbleBody(m){
+  if (["image","video","audio","file"].includes(m.kind) && m.media_path){
+    const row = {...m, media_local:true, media_taken_at:null};
+    if (m.kind === "file") return fileCard(row, "friend_media_ack");
+    const w = el("div"), node = document.createElement(m.kind === "image" ? "img" : m.kind);
+    if (m.kind !== "image"){ node.controls = true; node.preload = "metadata"; }
+    node.style.cssText = "max-width:100%;border-radius:12px;display:block"; w.append(node);
+    loadMedia(row, node, "friend_media_ack");
+    if (m.body) w.append(el("small","",m.body));
+    return w;
+  }
   if (m.kind === "gift"){
     const w = el("div","fr-gift"); w.append(giftCard(m.body)); const lbl = giftLabel(m.body); if (lbl) w.append(el("small","",lbl)); return w;
   }
@@ -92,3 +102,56 @@ function friendBubbleBody(m){
 }
 
 (()=>{ const st = document.createElement("style"); st.textContent = `.fr-gift{display:flex;flex-direction:column;align-items:center;gap:2px}.fr-gift .gi,.fr-gift img{max-width:72px;max-height:72px}`; document.head.append(st); })();
+
+// إرفاق وصوت: نفس أدوات الحبيب، والإرسال لمسار المجموعة
+function bindFriendMedia(withId, list){
+  async function sendFile(blob, mime, caption){
+    const major = mime.split("/")[0], kind = ["image","video","audio"].includes(major) ? major : "file";
+    if (kind === "image") blob = await shrinkImage(blob);
+    if (blob.size > MEDIA_MAX) throw new Error(t("big25"));
+    const name = blob.name || "";
+    const ext = ((name.includes(".") ? name.split(".").pop() : mime.split("/")[1]) || "bin").split(";")[0].replace(/[^a-z0-9]/gi,"").slice(0,8) || "bin";
+    const path = `f/${friendGroup.id}/${crypto.randomUUID()}.${ext}`;
+    await mediaPut(path, blob, name);
+    await api("/storage/v1/object/media/"+path, {method:"POST", body:blob, headers:{"Content-Type":(blob.type||mime).split(";")[0] || "application/octet-stream"}});
+    try { await rpc("send_friend_media", {p_to:withId, p_kind:kind, p_path:path, p_caption: kind === "file" ? (name||"file").slice(0,200) : caption || null}); }
+    catch(x){ throw new Error(frErr(x)); }
+    list.scrollTop = list.scrollHeight;
+  }
+  let fileMode = "gal";
+  $("attach").onclick = async()=>{
+    const pick = await attachMenu();
+    if (pick === "cam"){
+      const shot = await cameraShot();
+      if (shot && list.isConnected) run($("attach"), async()=>{
+        const caption = await askCaption(shot);
+        if (caption !== null && list.isConnected) await sendFile(shot, "image/jpeg", caption);
+      });
+    } else if (pick){ fileMode = pick; $("file").accept = pick === "file" ? "*/*" : "image/*,video/*,audio/*"; $("file").click(); }
+  };
+  $("file").onchange = () => run($("attach"), async()=>{
+    const f = $("file").files[0]; $("file").value = "";
+    if (!f) return;
+    if (f.size > MEDIA_MAX) throw new Error(t("big25"));
+    if (fileMode === "file" || !f.type.startsWith("image/")) return sendFile(f, f.type || "application/octet-stream");
+    const caption = await askCaption(f);
+    if (caption !== null && list.isConnected) await sendFile(f, f.type, caption);
+  });
+  let rec = null;
+  $("mic").onclick = () => run(null, async()=>{
+    if (rec){ rec.stop(); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); } catch(e){ throw new Error(t("mic")); }
+    const chunks = [], r = new MediaRecorder(stream);
+    r.ondataavailable = e => chunks.push(e.data);
+    r.onstop = () => {
+      rec = null; stream.getTracks().forEach(x=>x.stop());
+      if (!list.isConnected) return;
+      $("mic").innerHTML = typeof whisper === "function" ? whisper() : "🎙️";
+      const type = "audio/" + ((r.mimeType||"audio/webm").split("/")[1]);
+      run($("mic"), ()=>sendFile(new Blob(chunks,{type}), type));
+    };
+    r.start(); rec = r; $("mic").textContent = "⏹️";
+    setTimeout(()=>{ if (r.state === "recording") r.stop(); }, 120000);
+  });
+}

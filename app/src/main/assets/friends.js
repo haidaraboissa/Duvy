@@ -136,8 +136,10 @@ function showFriendChat(withId){
     <button class="alt" id="fmiss">👉❤️ ${t("fr_miss")}</button><button class="alt" id="ftouch">💗 ${t("fr_touch")}</button><button class="alt" id="floc">📍 ${t("fr_loc")}</button>
     <button class="alt" id="fgift">🎁 ${t("fr_gift")}</button><button class="alt" id="fdraw">✏️ ${t("fr_draw")}</button><button class="alt" id="fletter">💌 ${t("fr_letter")}</button></div>` : "";
   screen(title, `<div id="list"></div>${bar}<footer>
+    <button class="alt" id="attach">📎</button><button class="alt" id="mic">${typeof whisper === "function" ? whisper() : "🎙️"}</button>
     <input type="text" id="text" maxlength="4000" placeholder="${t("fr_say")}">
-    <button id="send" class="plane" aria-label="${t("send")}">${PLANE}</button></footer>`,
+    <button id="send" class="plane" aria-label="${t("send")}">${PLANE}</button>
+    <input type="file" id="file" accept="image/*,video/*,audio/*" hidden></footer>`,
     `<button id="back" class="ico" aria-label="${t("back")}">${t("back")}</button>`);
   $("back").onclick = showFriendsHome;
   app.className = "chat"; if (typeof applyLook === "function") applyLook();
@@ -188,6 +190,7 @@ function showFriendChat(withId){
     rpc("send_friend_msg", {p_body:v, p_to:withId}).then(()=>{ list.scrollTop = list.scrollHeight; }).catch(x => { $("text").value = v; fail(new Error(frErr(x))); });
   };
   $("send").onclick = send;
+  if (typeof bindFriendMedia === "function") bindFriendMedia(withId, list);
   if (withId){
     const item = (btn, kind, body) => btn.onclick = ()=>run(btn, async()=>{
       try { await rpc("send_friend_item", {p_kind:kind, p_to:withId, p_body:body ? body() : null}); } catch(x){ throw new Error(frErr(x)); }

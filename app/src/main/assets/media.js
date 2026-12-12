@@ -36,8 +36,9 @@ async function takeMedia(path, ack){
   await mediaPut(path, blob);
   const back = await mediaGet(path);
   if (!back || back.blob.size !== blob.size) throw new Error("save");
-  try { await api("/storage/v1/object/media/"+path, {method:"DELETE"}); } catch(e){}
-  try { await ack(); } catch(e){}
+  let done; try { done = await ack(); } catch(e){}
+  // في مجموعة الأصدقاء لا يُحذف الملف من السيرفر إلا بعد أن يستلمه الجميع (الخادم يرجع false قبل ذلك)
+  if (done !== false){ try { await api("/storage/v1/object/media/"+path, {method:"DELETE"}); } catch(e){} }
   return mediaUrl(path);
 }
 
