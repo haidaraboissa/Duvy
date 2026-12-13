@@ -92,3 +92,8 @@ select cron.schedule('friend_letters_push', '* * * * *', 'select public.friend_l
 revoke all on function public.push_post(jsonb), public.friend_msg_push(), public.friend_letters_push() from public, anon, authenticated;
 revoke all on function public.register_push(text), public.unregister_push(text) from public, anon;
 grant execute on function public.register_push(text), public.unregister_push(text) to authenticated;
+
+-- صلاحيات حساب الخدمة للدالة الطرفية (أقل ما يلزم)
+grant select on public.push_config to service_role;
+grant select, delete on public.push_tokens to service_role;
+grant select (id, name) on public.profiles to service_role;
