@@ -14,7 +14,7 @@ create table if not exists public.push_config (k text primary key, v text not nu
 alter table public.push_config enable row level security;
 insert into public.push_config (k, v) values
   ('url', 'https://ctrpemnhxjonnpfzugyl.supabase.co/functions/v1/push'),
-  ('secret', encode(extensions.gen_random_bytes(24), 'hex'))
+  ('secret', replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-',''))
 on conflict (k) do nothing;
 
 alter table public.friend_letters add column if not exists pushed boolean not null default true;
@@ -79,8 +79,8 @@ create or replace function public.friend_letters_push() returns void
 language plpgsql security definer set search_path = '' as $$
 declare r record;
 begin
-  for r in update public.friend_letters set pushed = true
-           where pushed = false and open_at <= now() returning sender, recipient loop
+  for r in with u as (update public.friend_letters set pushed = true
+           where pushed = false and open_at <= now() returning sender, recipient) select sender, recipient from u loop
     perform public.push_post(jsonb_build_object('t', 'fr_ping_letter', 'sender', r.sender,
       'to', jsonb_build_array(r.recipient), 'alert', false));
   end loop;
