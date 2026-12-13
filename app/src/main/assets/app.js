@@ -130,6 +130,7 @@ async function run(btn, fn){
 
 function screen(title, html, actions=""){
   clearTimeout(timer); timer = null;
+  { const stale = document.getElementById("askbox"); if (stale) stale.remove(); }
   app.className = "";
   if (typeof applyLook==="function") applyLook();
   app.innerHTML = `<header><b id="title"></b><span>${actions}</span></header>${html}<div class="err" id="err"></div>`;

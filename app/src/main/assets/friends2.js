@@ -39,6 +39,10 @@ async function showFriendMemories(){
       if (r.type === "harvest"){
         const f = el("div"); if (typeof HEADS !== "undefined" && HEADS[r.body]) f.innerHTML = flowerIcon(r.body) + " "; f.append(document.createTextNode(friendName(r.who) + " · " + t("fr_harvest")));
         c.append(f);
+      } else if (r.type === "drawing"){
+        const img = el("img"); img.style.cssText = "max-width:100%;border-radius:12px";
+        rpc("friend_drawing_get", {p_id:Number(r.body)}).then(src => { if (src) img.src = src; }).catch(()=>{});
+        c.append(el("small","", "🎨 " + friendName(r.who)), img);
       } else {
         c.append(el("small","", friendName(r.who)), el("div","", r.body));
         if (r.saved_by === session.uid){ const d = el("button","faded", t("fr_mem_del")); d.onclick = ()=>run(d, async()=>{ await rpc("remove_friend_memory", {p_id:r.id}); draw(); }); c.append(d); }

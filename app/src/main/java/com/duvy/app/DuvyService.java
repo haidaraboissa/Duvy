@@ -303,13 +303,18 @@ public class DuvyService extends Service {
             Bitmap picture = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
             if (picture == null) return;
             waitingDrawing = 0;
-            call("device_seen_drawing", new JSONObject().put("p_id", id));
-            ui.post(() -> addOverlay(picture));
+            ui.post(() -> {
+                if (addOverlay(picture)) {
+                    new Thread(() -> {
+                        try { call("device_seen_drawing", new JSONObject().put("p_id", id)); } catch (Exception ignored) { }
+                    }).start();
+                }
+            });
         } catch (Exception ignored) {
         }
     }
 
-    private void addOverlay(Bitmap picture) {
+    private boolean addOverlay(Bitmap picture) {
         removeOverlay();
         ImageView image = new ImageView(this);
         image.setImageBitmap(picture);
@@ -324,8 +329,10 @@ public class DuvyService extends Service {
         try {
             ((WindowManager) getSystemService(WINDOW_SERVICE)).addView(image, params);
             overlay = image;
-            ui.postDelayed(this::removeOverlay, 5000);
+            ui.postDelayed(this::removeOverlay, 8000);
+            return true;
         } catch (Exception ignored) {
+            return false;
         }
     }
 

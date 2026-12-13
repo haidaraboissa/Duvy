@@ -416,7 +416,7 @@ async function checkExtra(){
         const {pop, card} = popup();
         card.append(el("b","","🎨 "+couple.partner_name), img);
         const done = ()=>pop.remove();
-        pop.onclick = done; setTimeout(done, 5000);
+        pop.onclick = done; setTimeout(done, 60000);
         await rpc("see_drawing",{p_id:d.id});
       }
     }

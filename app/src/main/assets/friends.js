@@ -81,6 +81,7 @@ async function showFriendsHome(){
   app.className = ""; if (typeof applyLook === "function") applyLook();
   if (typeof friendUpsetBanner === "function") friendUpsetBanner($("fup_host"));
   const grid = $("fgrid"), items = [["open","open", t("fr_chat"), ()=>showFriendChat(null)],
+    ["fri","fri", t("fr_pc"), showFriendMembers],
     ["nud","nud", t("nudges"), ()=>pickFriend(t("nudges"), showFriendNudges)],
     ["gif","gif", t("gifts"), ()=>pickFriend(t("gifts"), showFriendGift)],
     ["drw","drw", t("draw"), ()=>pickFriend(t("draw"), showFriendDraw)],
@@ -88,7 +89,7 @@ async function showFriendsHome(){
     ["let","let", t("letters"), ()=>pickFriend(t("letters"), showFriendLetters)],
     ["mem","mem", t("fr_mem"), showFriendMemories],
     ["loc","loc", t("loc_t"), ()=>pickFriend(t("loc_t"), sendFriendLocation)],
-    ["fri","fri", t("fr_members"), showFriendMembers], ["ups","ups", t("fr_up_t"), showFriendUpset]];
+    ["ups","ups", t("fr_up_t"), showFriendUpset]];
   const tiles = el("div","grid3"); tiles.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px";
   items.forEach(([id, ic, label, go], i) => {
     const b = el("button","tile"), round = el("span","round");

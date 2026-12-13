@@ -196,11 +196,13 @@ function showMemories(){
   let before = null;
   const card = m => {
     const box = el("div","card item memory mc"), thumb = el("div","mthumb"), info = el("div","minfo");
-    const title = m.type==="gift" ? t("mem_gift") : m.type==="harvest" ? t("mem_harvest") : m.type==="photo" ? t("mem_photo") : t("mem_saved");
+    const title = m.type==="gift" ? t("mem_gift") : m.type==="harvest" ? t("mem_harvest") : m.type==="photo" ? t("mem_photo") : m.type==="drawing" ? "🎨 " + t("draw") : t("mem_saved");
     info.append(el("small","",title+" "+nameOf(m.sender)+" · "+fullDate(m.at)));
     const zoom = node => { thumb.onclick = ()=>{ if (!node.src) return; const {pop, card} = popup(); const big = el(node.tagName==="VIDEO" ? "video" : "img"); big.src = node.src; if (node.tagName==="VIDEO"){ big.controls = true; big.autoplay = true; } big.style.cssText = "max-width:100%;max-height:70vh;border-radius:12px"; card.append(big); pop.onclick = e => { if (e.target===pop) pop.remove(); }; }; };
     if (m.type==="gift" || m.type==="harvest"){
       thumb.classList.add("gt"); thumb.append(giftView(m.gift));
+    } else if (m.type==="drawing"){
+      const img = el("img"); thumb.append(img); signed(img, m.media_path).catch(()=>{}); zoom(img);
     } else if (m.kind==="text"){
       thumb.classList.add("tt"); thumb.textContent = "💬"; info.append(el("div","said",m.body));
     } else if (m.kind==="audio"){
