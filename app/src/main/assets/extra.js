@@ -354,7 +354,7 @@ function startPlayer(p){
   else {
     // مشغل يوتيوب الرسمي، ظاهر بحجم لا يقل عن 200×200
     media = el("iframe"); media.allow = "autoplay; encrypted-media"; media.referrerPolicy = "strict-origin-when-cross-origin";
-    media.src = "https://www.youtube.com/embed/"+encodeURIComponent(p.url)+"?autoplay=1&playsinline=1";
+    media.src = "https://www.youtube.com/embed/"+encodeURIComponent(p.url)+"?autoplay=1&playsinline=1&enablejsapi=1";
   }
   $("player").append(head, media); $("player").hidden = false;
 }

@@ -163,7 +163,7 @@ function showFriendChat(withId){
   const title = withId ? friendName(withId) : friendGroup.name;
   screen(title, `<div id="list"></div><footer>
     <button class="alt" id="attach">📎</button><button class="alt" id="mic">${typeof whisper === "function" ? whisper() : "🎙️"}</button>
-    <input type="text" id="text" maxlength="4000" placeholder="${t("fr_say")}">
+    <textarea id="text" rows="1" maxlength="4000" placeholder="${t("fr_say")}"></textarea>
     <button id="send" class="plane" aria-label="${t("send")}">${PLANE}</button>
     <input type="file" id="file" accept="image/*,video/*,audio/*" hidden></footer>`,
     `<button id="fradio" class="ico" aria-label="${t("radio")}">${ICO_RADIO}</button><button id="fsong" class="ico" aria-label="${t("song")}">${ICO_SONG}</button><button id="back" class="ico" aria-label="${t("back")}">${t("back")}</button>`);
@@ -172,17 +172,20 @@ function showFriendChat(withId){
   $("fsong").onclick = ()=>{ window.__musicTo = withId || null; if (native({cmd:"song", send:t("song_send"), hint:t("song_hint")}) !== "ok") toast(t("song_phone"), ()=>{}); };
   { const head = document.querySelector("header"); if (head) head.classList.add("talk"); }
   app.className = "chat"; if (typeof applyLook === "function") applyLook();
-  const list = $("list"), seen = new Set(); let last = 0;
+  const list = $("list"), seen = new Set(), bodies = new Map(); let last = 0, editSince = null, editId = null;
   const draw = m => {
     if (seen.has(m.id)) return; seen.add(m.id); last = Math.max(last, m.id);
     const mine = m.sender === session.uid, box = el("div","msg"+(mine ? " me" : "")+(m.faded ? " fr-faded" : ""));
     if (!withId && !mine) box.append(el("small","fr-sender",friendName(m.sender)));
     const shownBody = m.deleted ? t("deleted") : m.kind === "nudge" ? "👉❤️ " + t("fr_miss") + (m.body === "alert" ? " 🔔" : "") : m.kind === "touch" ? "💗 " + t("fr_touch") : m.body;
-    const special = !m.deleted && typeof friendBubbleBody === "function" ? friendBubbleBody(m) : null;
+    let special = !m.deleted && typeof friendBubbleBody === "function" ? friendBubbleBody(m) : null;
+    const isMap = !m.deleted && m.kind === "text" && MAP.test(m.body || "");
+    if (isMap){ special = el("a","",t("map")); special.href = m.body.match(MAP)[1]; special.target = "_blank"; special.rel = "noopener"; }
     const contentBox = el("div","content"+(m.deleted ? " gone" : ""), special ? "" : shownBody);
     if (special) contentBox.append(special);
     box.append(contentBox);
-    box.append(el("small","time", new Date(m.created_at).toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit"})));
+    bodies.set(m.id, contentBox);
+    box.append(el("small","time", new Date(m.created_at).toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit"}) + (m.edited_at ? " ✎" : "")));
     box.onclick = ()=>{
       if (m.deleted) return;
       const {pop, card} = popup(), acts = el("div","fr-act"); card.append(acts);
@@ -190,6 +193,10 @@ function showFriendChat(withId){
       if (!withId){
         const sv = el("button","",t("fr_mem_save")); sv.onclick = ()=>run(sv, async()=>{ await rpc("save_friend_memory", {p_msg:m.id}); pop.remove(); toast(t("fr_mem_saved"), ()=>{}); });
         acts.append(sv);
+      }
+      if (mine && m.kind === "text" && !MAP.test(m.body || "")){
+        const ed = el("button","",t("edit")); ed.onclick = ()=>{ pop.remove(); setEdit(m); };
+        acts.append(ed);
       }
       if (mine){
         const d = el("button","",t("fr_del")); d.onclick = ()=>run(d, async()=>{ await rpc("delete_friend_msg", {p_id:m.id}); pop.remove(); m.deleted = true; box.querySelector(".content").textContent = t("deleted"); box.querySelector(".content").classList.add("gone"); });
@@ -208,19 +215,35 @@ function showFriendChat(withId){
     try {
       const rows = await rpc("list_friend_msgs", {p_with:withId, p_after:last});
       rows.forEach(draw);
+      if (editSince === null) editSince = new Date().toISOString();
+      const eds = await rpc("list_friend_edits", {p_with:withId, p_since:editSince});
+      eds.forEach(x => { const c = bodies.get(x.id); if (c && !c.querySelector("a")){ c.textContent = x.body; const tm = c.parentNode.querySelector(".time"); if (tm && !tm.textContent.includes("✎")) tm.textContent += " ✎"; } if (x.edited_at > editSince) editSince = x.edited_at; });
       if (rows.length) { list.scrollTop = list.scrollHeight; rpc("friend_read", {p_with:withId}).catch(()=>{}); }
     } catch(e){}
     if (list.isConnected) setTimeout(load, 2500);
   };
   load();
+  const bar = el("div","fr-editbar"); bar.hidden = true; $("list").after(bar);
+  const setEdit = m => {
+    editId = m ? m.id : null; bar.hidden = !m; bar.textContent = "";
+    if (!m) { $("text").value = ""; return; }
+    const x = el("button","alt","✕"); x.onclick = ()=>setEdit(null);
+    bar.append(el("span","","✎ " + t("edit") + ": " + (m.body || "").slice(0, 50)), x);
+    $("text").value = m.body; $("text").focus();
+  };
   const send = ()=>{
     const v = $("text").value.trim(); if (!v) return;
+    if (editId){
+      const id = editId, c = bodies.get(id);
+      if (c && c.textContent === v) return setEdit(null);
+      return rpc("edit_friend_msg", {p_id:id, p_body:v}).then(()=>{ if (c){ c.textContent = v; const tm = c.parentNode.querySelector(".time"); if (tm && !tm.textContent.includes("✎")) tm.textContent += " ✎"; } setEdit(null); }).catch(x => fail(new Error(frErr(x))));
+    }
     $("text").value = "";
     rpc("send_friend_msg", {p_body:v, p_to:withId}).then(()=>{ list.scrollTop = list.scrollHeight; }).catch(x => { $("text").value = v; fail(new Error(frErr(x))); });
   };
   $("send").onclick = send;
   if (typeof bindFriendMedia === "function") bindFriendMedia(withId, list);
-  $("text").onkeydown = e => { if (e.key === "Enter") send(); };
+  $("text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) send(); };
 }
 
 function showFriendSettings(){

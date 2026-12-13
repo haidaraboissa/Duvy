@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
       method: "POST", headers: { Authorization: "Bearer " + at, "Content-Type": "application/json" },
       body: JSON.stringify({ message: { token, android: { priority: "HIGH" },
-        data: { t: String(p.t), n: who?.name || "", a: p.alert ? "1" : "0" } } }),
+        data: { t: String(p.t), n: who?.name || "", a: p.alert ? "1" : "0", s: String(p.sender), p: p.priv ? "1" : "0" } } }),
     });
     if (r.ok) sent++;
     else if (r.status === 404 || r.status === 400) {

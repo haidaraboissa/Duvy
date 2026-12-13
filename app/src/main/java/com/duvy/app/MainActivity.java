@@ -176,10 +176,25 @@ public class MainActivity extends Activity {
         DuvyService.start(this);
         DuvyFcm.fetchToken(this);
         DuvyFcm.ensureChannels(this);
+        takeOpen(getIntent());
     }
 
     private SharedPreferences prefs() {
         return getSharedPreferences(DuvyService.PREFS, MODE_PRIVATE);
+    }
+
+    static volatile String pendingOpen = null;
+
+    private static void takeOpen(Intent i) {
+        if (i != null && i.getStringExtra("open") != null) { pendingOpen = i.getStringExtra("open"); i.removeExtra("open"); }
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        takeOpen(i);
+        if (pendingOpen != null) web.evaluateJavascript("window.__checkOpen && window.__checkOpen()", null);
     }
 
     private String command(JSONObject c) throws Exception {
@@ -246,6 +261,10 @@ public class MainActivity extends Activity {
                     open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
                 }
                 return "ok";
+            case "pendingopen": {
+                String v = pendingOpen; pendingOpen = null;
+                return v == null ? "" : v;
+            }
             case "pushtexts":
                 DuvyFcm.saveTexts(this, c.getJSONObject("texts").toString());
                 return "ok";

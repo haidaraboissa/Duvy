@@ -306,7 +306,7 @@ function showChat(){
     <div id="quote" hidden><span id="qtext"></span><button class="alt" id="q_x">✕</button></div>
     <footer>
       <button class="alt" id="attach">📎</button><button class="alt" id="mic">${whisper()}</button>
-      <input type="text" id="text" maxlength="4000" placeholder="${t("write")}">
+      <textarea id="text" rows="1" maxlength="4000" placeholder="${t("write")}"></textarea>
       <button id="send" class="plane" aria-label="${t("send")}">${PLANE}</button>
       <input type="file" id="file" accept="image/*,video/*,audio/*" hidden>
     </footer>`, `<button id="tunes" class="ico" aria-label="${t("radio")}">${ICO_RADIO}</button><button id="song" class="ico" aria-label="${t("song")}">${ICO_SONG}</button><button id="back" class="ico" aria-label="${t("back")}">${t("back")}</button>`);
@@ -589,11 +589,11 @@ function showChat(){
     r.onstop = () => {
       rec = null; stream.getTracks().forEach(x=>x.stop());
       if (!list.isConnected) return;
-      $("mic").innerHTML = whisper();
+      $("mic").classList.remove("rec");
       const type = "audio/" + ((r.mimeType||"audio/webm").split("/")[1]);
       run($("mic"), ()=>sendFile(new Blob(chunks,{type}), type));
     };
-    r.start(); rec = r; $("mic").textContent = "⏹️";
+    r.start(); rec = r; $("mic").classList.add("rec");
     setTimeout(()=>{ if (r.state==="recording") r.stop(); }, 120000);
   });
 

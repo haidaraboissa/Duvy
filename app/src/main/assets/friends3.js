@@ -147,11 +147,11 @@ function bindFriendMedia(withId, list){
     r.onstop = () => {
       rec = null; stream.getTracks().forEach(x=>x.stop());
       if (!list.isConnected) return;
-      $("mic").innerHTML = typeof whisper === "function" ? whisper() : "🎙️";
+      $("mic").classList.remove("rec");
       const type = "audio/" + ((r.mimeType||"audio/webm").split("/")[1]);
       run($("mic"), ()=>sendFile(new Blob(chunks,{type}), type));
     };
-    r.start(); rec = r; $("mic").textContent = "⏹️";
+    r.start(); rec = r; $("mic").classList.add("rec");
     setTimeout(()=>{ if (r.state === "recording") r.stop(); }, 120000);
   });
 }

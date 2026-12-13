@@ -71,7 +71,8 @@ public class DuvyFcm extends FirebaseMessagingService {
             b = new Notification.Builder(this).setDefaults(Notification.DEFAULT_ALL).setPriority(Notification.PRIORITY_HIGH);
         }
         Intent open = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        b.setContentIntent(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE))
+        if (d.get("s") != null) open.putExtra("open", ("1".equals(d.get("p")) ? "1|" : "0|") + d.get("s"));
+        b.setContentIntent(PendingIntent.getActivity(this, (int) (System.currentTimeMillis() & 0xfffffff), open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
                 .setColor(Color.parseColor("#800020")).setSmallIcon(R.drawable.ic_g_heart)
                 .setContentTitle("Duvy").setContentText(body).setAutoCancel(true)
                 .setVisibility(Notification.VISIBILITY_PRIVATE);

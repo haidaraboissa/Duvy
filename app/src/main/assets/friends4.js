@@ -39,7 +39,7 @@ function startFriendPlayer(p){
   if (p.kind === "radio"){ media = el("audio"); media.controls = true; media.autoplay = true; media.src = p.url; }
   else {
     media = el("iframe"); media.allow = "autoplay; encrypted-media"; media.referrerPolicy = "strict-origin-when-cross-origin";
-    media.src = "https://www.youtube.com/embed/" + encodeURIComponent(p.url) + "?autoplay=1&playsinline=1";
+    media.src = "https://www.youtube.com/embed/" + encodeURIComponent(p.url) + "?autoplay=1&playsinline=1&enablejsapi=1";
   }
   $("player").append(head, media); $("player").hidden = false;
 }
