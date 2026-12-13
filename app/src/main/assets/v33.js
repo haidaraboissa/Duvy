@@ -10,7 +10,9 @@ html .msg.cldb,html[data-theme] .msg.cldb{padding:18px 28px 32px !important;marg
 html .msg.cldb::before{display:none !important}
 html .msg.cldb::after{content:"" !important;display:block !important;position:absolute !important;inset:0 !important;width:auto !important;height:auto !important;border-radius:0 !important;background:var(--cs) 0 0/100% 100% no-repeat !important;z-index:2 !important;pointer-events:none}
 #bgimg{position:fixed;inset:0;z-index:0;background:center/cover no-repeat;pointer-events:none}
-#app{position:relative;z-index:1}`;
+#app{position:relative;z-index:1}
+html #app header.talk{align-items:center}
+html #app header>span{display:inline-flex;align-items:center;gap:6px}`;
   document.head.append(st);
   const D = 8, TAIL = 16, LINE = "rgba(122,14,46,.55)";
   const circle = (cx, cy, r) => `M${cx - r},${cy}a${r},${r} 0 1 0 ${2*r},0a${r},${r} 0 1 0 ${-2*r},0Z`;
@@ -56,12 +58,12 @@ function applyBg(){
   d.style.backgroundImage = `url("${src}")`; d.style.opacity = String(op);
 }
 function bgControls(){
-  const box = el("div"); box.append(el("b","",t("bg_t")));
-  const pick = el("button","alt",t("bg_pick")), clear = el("button","faded",t("bg_clear")), file = el("input");
+  const title = el("b","",t("bg_t")), row = el("div","kinds");
+  const pick = el("button","alt",t("bg_pick")), clear = el("button","alt",t("bg_clear")), file = el("input");
   file.type = "file"; file.accept = "image/*"; file.hidden = true;
-  const range = el("input"); range.type = "range"; range.min = "5"; range.max = "80";
+  const range = el("input"); range.type = "range"; range.min = "5"; range.max = "80"; range.style.cssText = "width:100%;margin:6px 0 4px";
   try { range.value = String(Math.round(Number(localStorage.getItem("bgop") || .25) * 100)); } catch(e){ range.value = "25"; }
-  const lab = el("small","",t("bg_op"));
+  const lab = el("div","",t("bg_op")); lab.style.cssText = "text-align:center;font-size:14px;opacity:.75;margin-top:10px";
   pick.onclick = ()=>file.click();
   file.onchange = ()=>{
     const f = file.files[0]; if (!f) return;
@@ -77,8 +79,8 @@ function bgControls(){
   };
   range.oninput = ()=>{ try { localStorage.setItem("bgop", String(range.value / 100)); } catch(e){} applyBg(); };
   clear.onclick = ()=>{ try { localStorage.removeItem("bgimg"); } catch(e){} applyBg(); };
-  box.append(pick, lab, range, clear, file);
-  return box;
+  row.append(pick, clear);
+  return [title, row, lab, range, file];
 }
-{ const base = styleCard; styleCard = function(){ const c = base(); c.append(bgControls()); return c; }; }
+{ const base = styleCard; styleCard = function(){ const c = base(); c.append(...bgControls()); return c; }; }
 applyBg();

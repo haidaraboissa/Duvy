@@ -166,9 +166,11 @@ function showFriendChat(withId){
     <input type="text" id="text" maxlength="4000" placeholder="${t("fr_say")}">
     <button id="send" class="plane" aria-label="${t("send")}">${PLANE}</button>
     <input type="file" id="file" accept="image/*,video/*,audio/*" hidden></footer>`,
-    `<button id="fmusic" class="ico" aria-label="${t("music")}">🎵</button><button id="back" class="ico" aria-label="${t("back")}">${t("back")}</button>`);
+    `<button id="fradio" class="ico" aria-label="${t("radio")}">${ICO_RADIO}</button><button id="fsong" class="ico" aria-label="${t("song")}">${ICO_SONG}</button><button id="back" class="ico" aria-label="${t("back")}">${t("back")}</button>`);
   $("back").onclick = showFriendsHome;
-  $("fmusic").onclick = ()=>showFriendMusic(withId);
+  $("fradio").onclick = ()=>showFriendMusic(withId);
+  $("fsong").onclick = ()=>{ window.__musicTo = withId || null; if (native({cmd:"song", send:t("song_send"), hint:t("song_hint")}) !== "ok") toast(t("song_phone"), ()=>{}); };
+  { const head = document.querySelector("header"); if (head) head.classList.add("talk"); }
   app.className = "chat"; if (typeof applyLook === "function") applyLook();
   const list = $("list"), seen = new Set(); let last = 0;
   const draw = m => {
