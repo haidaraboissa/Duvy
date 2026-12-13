@@ -84,6 +84,7 @@ function showPet(){
       if (!name.value.trim()){ name.focus(); return; }
       if (await askBox(t(changing ? "pet_sure_change" : "pet_sure").replace("{n}", t("pk_"+kind)))) run(go, async()=>{
         await rpc("pet_choose", {p_kind:kind, p_name:name.value.trim()}); ping(); await load();
+        if (!pet && typeof pickWaitNote === "function" && typeof inFriends === "function" && inFriends()) pickWaitNote();
       });
     };
     const cancel = el("button","alt",t("close")); cancel.onclick = ()=>{ shown = null; load().catch(fail); };

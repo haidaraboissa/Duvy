@@ -97,6 +97,7 @@ const GARDEN_CSS = `
 #app button.field:hover,#app button.field:active,#app button.field.on{background:none!important;border:0!important;box-shadow:none!important;transform:none!important}#app button.field.f1{left:2.4%;width:49.7%;top:40.9%;height:26.4%}#app button.field.f2{left:51%;width:48%;top:42%;height:28%}
 .field svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .field .tag{position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);white-space:nowrap;font:bold 12px/1.2 system-ui,sans-serif;background:#ffffffd9;color:#1b3a0b;padding:3px 9px;border-radius:12px;direction:rtl;box-shadow:0 1px 4px #0003}
+.field .owners{position:absolute;bottom:2%;left:6%;font-size:11px;background:#fffc;border-radius:8px;padding:1px 6px;color:#333}
 .field.on .tag{background:#fff59d;box-shadow:0 0 0 2px #f9a825}
 .field .needs{position:absolute;top:2%;right:12%;font-size:20px;animation:blink .8s infinite alternate;filter:drop-shadow(0 1px 2px #0006)}
 .field .drop{position:absolute;top:10%;font-style:normal;font-size:20px;animation:fall 1s ease-in forwards;pointer-events:none}
@@ -145,6 +146,7 @@ function showGarden(){
       const needs = p.state==="planted" && !bloomed(p) ? (wet ? "" : "💧") + (hoursTo(p.food_until)>0 ? "" : "🌿") : "";
       b.append(el("span","tag", p.state==="planted" ? t("f_"+p.flower) + (bloomed(p) ? " 🌸" : " "+Math.floor(100*p.grown/p.need)+"%") : t("gd_"+p.state)));
       if (needs) b.append(el("span","needs",needs));
+      if (p.owners && p.owners.length) b.append(el("span","owners", "👤 " + p.owners.map(friendName).join(" + ")));
       b.dataset.slot = p.slot;
       b.onclick = ()=>{ chosen = p.slot; $("note").textContent = ""; draw(); };
       beds.append(b);
@@ -161,6 +163,7 @@ function showGarden(){
     const pts = plot && plot.flower ? Math.round((data.vip_price||200) * (.5 + .25 * (FLOWERS[plot.flower] - 21) / 39)) : 0;
     await rpc("garden_act", {p_slot:slot, p_action:action, p_flower:flower||null});
     ping();
+    if (action==="plant" && plot && plot.owners && plot.owners.length > 1 && typeof pickWaitNote === "function"){ pickWaitNote(); await load(); return; }
     effect(slot, {clean:"🧹",till:"⛏️",plant:"🌱",water:"💧",feed:"✨",harvest:"💐"}[action]);
     await new Promise(ok => setTimeout(ok, 700));
     await load();
