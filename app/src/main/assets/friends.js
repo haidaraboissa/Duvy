@@ -166,8 +166,9 @@ function showFriendChat(withId){
     <input type="text" id="text" maxlength="4000" placeholder="${t("fr_say")}">
     <button id="send" class="plane" aria-label="${t("send")}">${PLANE}</button>
     <input type="file" id="file" accept="image/*,video/*,audio/*" hidden></footer>`,
-    `<button id="back" class="ico" aria-label="${t("back")}">${t("back")}</button>`);
+    `<button id="fmusic" class="ico" aria-label="${t("music")}">🎵</button><button id="back" class="ico" aria-label="${t("back")}">${t("back")}</button>`);
   $("back").onclick = showFriendsHome;
+  $("fmusic").onclick = ()=>showFriendMusic(withId);
   app.className = "chat"; if (typeof applyLook === "function") applyLook();
   const list = $("list"), seen = new Set(); let last = 0;
   const draw = m => {

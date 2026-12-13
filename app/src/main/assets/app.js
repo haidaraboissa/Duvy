@@ -162,6 +162,7 @@ function logoutButton(){ return `<button id="out">${t("logout")}</button>`; }
 function bindLogout(){ $("out").onclick = async()=>{
   try { await rpc("unregister_device"); } catch(e){}
   try { const s = deviceStatus(); if (s && s.push) await rpc("unregister_push", {p_token:s.push}); localStorage.removeItem("pushTok"); window.__pushOk = false; } catch(e){}
+  try { if (typeof stopPlayer === "function") stopPlayer(); if (typeof fpPlaying !== "undefined") fpPlaying = null; } catch(e){}
   keep(null); showAuth();
 }; }
 

@@ -99,6 +99,7 @@ function startFriendPings(){
     if (!session || typeof friendGroup === "undefined" || !friendGroup){ window.__fpTimer = null; return; }
     try {
       if (!window.__pushOk) window.__pushOk = await registerPush().catch(()=>false);
+      if (!document.hidden && typeof checkFriendPlays === "function") await checkFriendPlays().catch(()=>{});
       if (!document.hidden){
         const rows = await rpc("friend_take_pings");
         for (const p of rows){
