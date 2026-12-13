@@ -160,6 +160,7 @@ function showAuth(signup = !localStorage.getItem("hasAccount")){
 function logoutButton(){ return `<button id="out">${t("logout")}</button>`; }
 function bindLogout(){ $("out").onclick = async()=>{
   try { await rpc("unregister_device"); } catch(e){}
+  try { const s = deviceStatus(); if (s && s.push) await rpc("unregister_push", {p_token:s.push}); localStorage.removeItem("pushTok"); window.__pushOk = false; } catch(e){}
   keep(null); showAuth();
 }; }
 

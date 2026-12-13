@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "964712651454",
+    "project_id": "duvy-3df71",
+    "storage_bucket": "duvy-3df71.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:964712651454:android:bb4ee71b5036c675325cef",
+        "android_client_info": {
+          "package_name": "com.duvy.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDpHfu0ine6k73ctelb_ThAnFvP_YaV4N4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

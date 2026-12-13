@@ -174,6 +174,7 @@ public class MainActivity extends Activity {
 
         web.loadUrl("https://" + HOST + "/index.html");
         DuvyService.start(this);
+        DuvyFcm.fetchToken(this);
     }
 
     private SharedPreferences prefs() {
@@ -203,8 +204,12 @@ public class MainActivity extends Activity {
                         .put("battery", Build.VERSION.SDK_INT < 23 || power.isIgnoringBatteryOptimizations(getPackageName()))
                         .put("overlay", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this))
                         .put("device", prefs().contains("device"))
+                        .put("push", DuvyFcm.token(this))
                         .toString();
             }
+            case "pushtexts":
+                DuvyFcm.saveTexts(this, c.getJSONObject("texts").toString());
+                return "ok";
             case "notify":
                 if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
                     requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, NOTIFY);
