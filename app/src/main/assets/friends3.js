@@ -4,9 +4,9 @@ Object.assign(T.en, {"fr_gift": "Gift", "fr_draw": "Drawing", "fr_letter": "Futu
 
 // ===== هدية لصديق =====
 function showFriendGift(withId){
-  back = ()=>showFriendChat(withId);
+  back = showFriendsHome;
   screen(t("fr_gift") + " · " + friendName(withId), `<div class="page"><b>${t("send_gift")}</b><small id="wallet"></small><div class="gifts" id="shop"></div><div id="note"></div><div id="err"></div></div>`, backButton());
-  $("back").onclick = ()=>showFriendChat(withId);
+  $("back").onclick = showFriendsHome;
   const shop = $("shop");
   const VIP_PAID = ["crown","gem"], VIP_POINTS = ["moon","star","lock","key","miss","bear","ring","sun"];
   let wallet = {points:0, price:200};
@@ -38,7 +38,7 @@ function showFriendGift(withId){
 // ===== رسم لصديق: نفس محرر الحبيب مع إرسال النسخة المصغرة =====
 function showFriendDraw(withId){
   showDraw({
-    back: ()=>showFriendChat(withId),
+    back: showFriendsHome,
     left: ()=>rpc("friend_drawings_left"),
     send: preview => rpc("send_friend_drawing", {p_to:withId, p_preview:preview}).catch(x => { throw new Error(frErr(x)); })
   });
@@ -46,12 +46,12 @@ function showFriendDraw(withId){
 
 // ===== رسالة للمستقبل لصديق =====
 function showFriendLetters(withId){
-  back = ()=>showFriendChat(withId);
+  back = showFriendsHome;
   screen(t("fr_letters_t") + " · " + friendName(withId), `<div class="page fr-mem">
     <textarea id="fl_body" maxlength="4000" rows="5" placeholder="${t("fr_letter_ph")}"></textarea>
     <label>${t("fr_letter_when")}<input type="datetime-local" id="fl_when"></label>
     <button id="fl_send">${t("fr_letter_send")}</button><div id="note"></div><div id="err"></div><div id="fl_list"></div></div>`, backButton());
-  $("back").onclick = ()=>showFriendChat(withId);
+  $("back").onclick = showFriendsHome;
   const soon = new Date(Date.now() + 3600000); soon.setMinutes(soon.getMinutes() - soon.getTimezoneOffset());
   $("fl_when").value = soon.toISOString().slice(0,16);
   const fmt = d => new Date(d).toLocaleString(lang, {year:"numeric", month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
@@ -154,4 +154,20 @@ function bindFriendMedia(withId, list){
     r.start(); rec = r; $("mic").textContent = "⏹️";
     setTimeout(()=>{ if (r.state === "recording") r.stop(); }, 120000);
   });
+}
+
+// ===== اشتقتلك + لمسة قلب لصديق =====
+function showFriendNudges(withId){
+  back = showFriendsHome;
+  screen(t("nudges") + " · " + friendName(withId), `<div class="page"><div class="poke">👉<span>❤️</span></div>
+    <select id="style"><option value="notify">${t("as_notify")}</option><option value="alert">${t("as_alert")}</option></select>
+    <button id="poke">👉❤️ ${t("fr_miss")}</button><button class="alt" id="touch">💗 ${t("fr_touch")}</button><div id="note"></div></div>`, backButton());
+  $("back").onclick = showFriendsHome;
+  const item = (btn, kind, body) => btn.onclick = ()=>run(btn, async()=>{
+    try { await rpc("send_friend_item", {p_kind:kind, p_to:withId, p_body:body ? body() : null}); } catch(x){ throw new Error(frErr(x)); }
+    if (kind === "touch" && typeof burst === "function") burst();
+    $("note").textContent = t("sent");
+  });
+  item($("poke"), "nudge", ()=>$("style").value);
+  item($("touch"), "touch");
 }

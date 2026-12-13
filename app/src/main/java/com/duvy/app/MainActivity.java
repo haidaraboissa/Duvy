@@ -175,6 +175,7 @@ public class MainActivity extends Activity {
         web.loadUrl("https://" + HOST + "/index.html");
         DuvyService.start(this);
         DuvyFcm.fetchToken(this);
+        DuvyFcm.ensureChannels(this);
     }
 
     private SharedPreferences prefs() {
@@ -205,8 +206,46 @@ public class MainActivity extends Activity {
                         .put("overlay", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this))
                         .put("device", prefs().contains("device"))
                         .put("push", DuvyFcm.token(this))
+                        .put("maker", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase())
                         .toString();
             }
+            case "bgsettings": {
+                String[][] targets = {
+                    {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+                    {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+                    {"com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+                    {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+                    {"com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"},
+                    {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+                    {"com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+                    {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+                    {"com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"},
+                    {"com.asus.mobilemanager", "com.asus.mobilemanager.autostart.AutoStartActivity"},
+                    {"com.letv.android.letvsafe", "com.letv.android.letvsafe.AutobootManageActivity"},
+                    {"com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"}};
+                for (String[] t : targets) {
+                    Intent i = new Intent().setClassName(t[0], t[1]);
+                    if (getPackageManager().resolveActivity(i, 0) != null) {
+                        try { open(i); return "ok"; } catch (Exception ignored) { }
+                    }
+                }
+                open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+                return "fallback";
+            }
+            case "powerkeeper": {
+                Intent i = new Intent().setClassName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")
+                        .putExtra("package_name", getPackageName()).putExtra("package_label", "Duvy");
+                if (getPackageManager().resolveActivity(i, 0) != null) { open(i); return "ok"; }
+                return "none";
+            }
+            case "chansettings":
+                if (Build.VERSION.SDK_INT >= 26) {
+                    open(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID, DuvyFcm.EVENTS));
+                } else {
+                    open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+                }
+                return "ok";
             case "pushtexts":
                 DuvyFcm.saveTexts(this, c.getJSONObject("texts").toString());
                 return "ok";

@@ -74,13 +74,21 @@ function friendName(id){
   return m ? m.name : "?";
 }
 
+ICONS.fri = svg(`<g class="a-pop"><circle cx="17" cy="16" r="7" fill="#a3173f"/><circle cx="32" cy="18" r="6" fill="#d9486f"/><path d="M4 40c0-9 6-14 13-14s13 5 13 14z" fill="#7a0e2e"/><path d="M28 40c0-6 3-10 8-10s8 4 8 10z" fill="#b8264f"/></g>`);
 async function showFriendsHome(){
   back = null;
   screen(friendGroup.name, `<div class="page"><div id="fup_host"></div><div id="fgrid" class="fr-members"></div></div>`, "");
   app.className = ""; if (typeof applyLook === "function") applyLook();
   if (typeof friendUpsetBanner === "function") friendUpsetBanner($("fup_host"));
-  const grid = $("fgrid"), items = [["open","open", t("fr_chat"), ()=>showFriendChat(null)], ["games","games", t("games"), showFriendGames], ["garden","garden", t("garden"), showGarden], ["pet","pet", t("pet"), showPet],
-    ["fri","nud", t("fr_members"), showFriendMembers], ["mem","mem", t("fr_mem"), showFriendMemories], ["ups","ups", t("fr_up_t"), showFriendUpset]];
+  const grid = $("fgrid"), items = [["open","open", t("fr_chat"), ()=>showFriendChat(null)],
+    ["nud","nud", t("nudges"), ()=>pickFriend(t("nudges"), showFriendNudges)],
+    ["gif","gif", t("gifts"), ()=>pickFriend(t("gifts"), showFriendGift)],
+    ["drw","drw", t("draw"), ()=>pickFriend(t("draw"), showFriendDraw)],
+    ["games","games", t("games"), showFriendGames], ["garden","garden", t("garden"), showGarden], ["pet","pet", t("pet"), showPet],
+    ["let","let", t("letters"), ()=>pickFriend(t("letters"), showFriendLetters)],
+    ["mem","mem", t("fr_mem"), showFriendMemories],
+    ["loc","loc", t("loc_t"), ()=>pickFriend(t("loc_t"), sendFriendLocation)],
+    ["fri","fri", t("fr_members"), showFriendMembers], ["ups","ups", t("fr_up_t"), showFriendUpset]];
   const tiles = el("div","grid3"); tiles.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px";
   items.forEach(([id, ic, label, go], i) => {
     const b = el("button","tile"), round = el("span","round");
@@ -101,6 +109,26 @@ async function showFriendsHome(){
     if (tiles.isConnected) setTimeout(refresh, 4000);
   };
   refresh();
+}
+
+function friendOthers(){ return (friendGroup.members || []).filter(m => m.id !== session.uid); }
+// اختيار الصديق ثم تنفيذ الإجراء. إذا في صديق واحد بالمجموعة ننفذ مباشرة
+function pickFriend(title, go){
+  const others = friendOthers();
+  if (others.length === 1) return go(others[0].id);
+  back = showFriendsHome;
+  screen(title, `<div class="page"><p>${t("fr_pick")}</p><div id="fpick"></div></div>`, backButton());
+  $("back").onclick = showFriendsHome;
+  others.forEach(m => { const b = el("button","alt fr-pick", m.name); b.onclick = ()=>go(m.id); $("fpick").append(b); });
+}
+async function sendFriendLocation(withId){
+  if (!(await askBox(t("loc_ask")))) return;
+  const btn = $("f_loc");
+  run(btn, async()=>{
+    const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, ()=>no(new Error(t("loc_fail"))), {enableHighAccuracy:true, timeout:30000}));
+    await rpc("send_friend_msg", {p_body:"📍 https://maps.google.com/?q=" + pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6), p_to:withId}).catch(x => { throw new Error(frErr(x)); });
+    toast(t("loc_ok") + " · " + friendName(withId));
+  });
 }
 
 function showFriendMembers(){
@@ -132,10 +160,7 @@ function showFriendMembers(){
 function showFriendChat(withId){
   back = showFriendsHome;
   const title = withId ? friendName(withId) : friendGroup.name;
-  const bar = withId ? `<div id="fbar" class="fbar"><select id="fstyle"><option value="notify">${t("as_notify")}</option><option value="alert">${t("as_alert")}</option></select>
-    <button class="alt" id="fmiss">👉❤️ ${t("fr_miss")}</button><button class="alt" id="ftouch">💗 ${t("fr_touch")}</button><button class="alt" id="floc">📍 ${t("fr_loc")}</button>
-    <button class="alt" id="fgift">🎁 ${t("fr_gift")}</button><button class="alt" id="fdraw">✏️ ${t("fr_draw")}</button><button class="alt" id="fletter">💌 ${t("fr_letter")}</button></div>` : "";
-  screen(title, `<div id="list"></div>${bar}<footer>
+  screen(title, `<div id="list"></div><footer>
     <button class="alt" id="attach">📎</button><button class="alt" id="mic">${typeof whisper === "function" ? whisper() : "🎙️"}</button>
     <input type="text" id="text" maxlength="4000" placeholder="${t("fr_say")}">
     <button id="send" class="plane" aria-label="${t("send")}">${PLANE}</button>
@@ -191,26 +216,6 @@ function showFriendChat(withId){
   };
   $("send").onclick = send;
   if (typeof bindFriendMedia === "function") bindFriendMedia(withId, list);
-  if (withId){
-    const item = (btn, kind, body) => btn.onclick = ()=>run(btn, async()=>{
-      try { await rpc("send_friend_item", {p_kind:kind, p_to:withId, p_body:body ? body() : null}); } catch(x){ throw new Error(frErr(x)); }
-      if (kind === "touch" && typeof burst === "function") burst();
-      list.scrollTop = list.scrollHeight;
-    });
-    $("fgift").onclick = ()=>showFriendGift(withId);
-    $("fdraw").onclick = ()=>showFriendDraw(withId);
-    $("fletter").onclick = ()=>showFriendLetters(withId);
-    item($("fmiss"), "nudge", ()=>$("fstyle").value);
-    item($("ftouch"), "touch");
-    $("floc").onclick = async e => {
-      if (!(await askBox(t("loc_ask")))) return;
-      run(e.target, async()=>{
-        const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, ()=>no(new Error(t("loc_fail"))), {enableHighAccuracy:true, timeout:30000}));
-        await rpc("send_friend_msg", {p_body:"📍 https://maps.google.com/?q=" + pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6), p_to:withId});
-        list.scrollTop = list.scrollHeight;
-      });
-    };
-  }
   $("text").onkeydown = e => { if (e.key === "Enter") send(); };
 }
 
@@ -221,7 +226,7 @@ function showFriendSettings(){
     <button class="alt" id="out">${t("logout")}</button>
     <button class="faded" id="fleave">${t("fr_leave")}</button></div>`, backButton());
   $("back").onclick = showFriendsHome; bindLogout();
-  { const perms = el("div"), pc = typeof permsCard === "function" ? permsCard() : null; perms.id = "perms"; if (pc) perms.append(pc); document.querySelector(".page").prepend(perms); }
+  { const perms = el("div"), pc = typeof permsCard === "function" ? permsCard() : null; perms.id = "perms"; if (pc) perms.append(pc); document.querySelector(".page").prepend(perms); const pg = typeof pushGuideCard === "function" ? pushGuideCard() : null; if (pg) perms.after(pg); }
   $("out").before(styleCard());
   if (typeof langCard === "function") $("out").before(langCard());
   $("finv").onclick = e => run(e.target, async()=>{

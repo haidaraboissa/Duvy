@@ -118,7 +118,27 @@ async function registerPush(){
   const s = deviceStatus(); if (!s || !s.push || !session) return false;
   native({cmd:"pushtexts", texts:Object.fromEntries(PUSH_KEYS.map(k => [k, t(k)]))});
   if (!s.notify && !window.__askedNotify){ window.__askedNotify = true; native({cmd:"notify"}); }
+  if (!localStorage.getItem("pushGuide") && PUSH_AGGRESSIVE.test(s.maker || "")){ localStorage.setItem("pushGuide","1"); toast(t("pg_toast"), showPushGuide); }
   const mark = session.uid + ":" + s.push;
   if (localStorage.getItem("pushTok") !== mark){ await rpc("register_push", {p_token:s.push}); localStorage.setItem("pushTok", mark); }
   return true;
+}
+
+Object.assign(T.ar, {"fr_pick": "اختر الصديق", "pg_t": "الإشعارات ما بتوصل والتطبيق مغلق؟", "pg_note": "بعض الهواتف (شاومي، أوبو، فيفو، هواوي، سامسونج...) بتوقف التطبيقات المغلقة لتوفير البطارية. فعّل الخيارات التالية مرة وحدة:", "pg_auto": "1) السماح بالتشغيل بالخلفية / التشغيل التلقائي", "pg_batt": "2) البطارية: بدون قيود", "pg_chan": "3) صوت وأهمية الإشعارات", "pg_pk": "4) شاومي: توفير البطارية ← بدون قيود", "pg_toast": "🔔 اضغط هون لضبط وصول الإشعارات على هاتفك"});
+Object.assign(T.en, {"fr_pick": "Choose a friend", "pg_t": "Notifications not arriving when the app is closed?", "pg_note": "Some phones (Xiaomi, Oppo, Vivo, Huawei, Samsung…) stop closed apps to save battery. Turn these on once:", "pg_auto": "1) Allow background run / Autostart", "pg_batt": "2) Battery: no restrictions", "pg_chan": "3) Notification sound and importance", "pg_pk": "4) Xiaomi: Battery saver → No restrictions", "pg_toast": "🔔 Tap here to set up notification delivery on your phone"});
+const PUSH_AGGRESSIVE = /xiaomi|redmi|poco|oppo|realme|oneplus|vivo|iqoo|huawei|honor|samsung|asus|tecno|infinix|itel|meizu|lenovo|letv/;
+function showPushGuide(){
+  back = typeof showFriendsHome === "function" ? showFriendsHome : showHome;
+  const st = deviceStatus() || {}, miui = /xiaomi|redmi|poco/.test(st.maker || "");
+  screen(t("pg_t"), `<div class="page"><p>${t("pg_note")}</p><div id="pg"></div></div>`, backButton());
+  $("back").onclick = back;
+  const add = (label, cmd) => { const b = el("button","alt",label); b.onclick = ()=>native({cmd}); $("pg").append(b); };
+  add(t("pg_auto"), "bgsettings"); add(t("pg_batt"), "battery"); add(t("pg_chan"), "chansettings");
+  if (miui) add(t("pg_pk"), "powerkeeper");
+}
+function pushGuideCard(){
+  const st = deviceStatus(); if (!st || !st.push) return null;
+  const card = el("div","card"); card.append(el("b","",t("pg_t")));
+  const b = el("button","alt","⚙️ " + t("pg_chan").replace(/^\d\) /,"")); b.onclick = showPushGuide; card.append(b);
+  return card;
 }

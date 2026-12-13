@@ -19,7 +19,8 @@ import org.json.JSONObject;
 
 /** إشعارات الأصدقاء عبر Firebase والتطبيق مغلق. الرسالة تحمل نوع الحدث واسم المرسل فقط، لا نص الرسالة. */
 public class DuvyFcm extends FirebaseMessagingService {
-    private static final String PREFS = "duvy_push", EVENTS = "events", ALERT = "alert";
+    private static final String PREFS = "duvy_push", ALERT = "alert";
+    static final String EVENTS = "events";
 
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -77,9 +78,16 @@ public class DuvyFcm extends FirebaseMessagingService {
         nm.notify(100 + (key + name).hashCode() % 10000, b.build());
     }
 
+    static void ensureChannels(Context c) { new DuvyFcm().channels((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)); }
+
     private void channels(NotificationManager nm) {
         if (Build.VERSION.SDK_INT < 26) return;
-        nm.createNotificationChannel(new NotificationChannel(EVENTS, "Duvy 💌", NotificationManager.IMPORTANCE_HIGH));
+        NotificationChannel ev = new NotificationChannel(EVENTS, "Duvy 💌", NotificationManager.IMPORTANCE_HIGH);
+        ev.enableVibration(true);
+        ev.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
+        ev.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+        nm.createNotificationChannel(ev);
         NotificationChannel alert = new NotificationChannel(ALERT, "Duvy 🔔", NotificationManager.IMPORTANCE_HIGH);
         alert.enableVibration(true);
         alert.setVibrationPattern(new long[]{0, 500, 200, 500, 200, 500});
