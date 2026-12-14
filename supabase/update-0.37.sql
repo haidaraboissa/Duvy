@@ -1,5 +1,5 @@
 -- 0.37: Duvy+ (القفل مطفي). التشغيل لاحقاً بجعل paywall_on() ترجع true.
-create table public.plus_grants (
+create table if not exists public.plus_grants (
   user_id uuid not null references public.profiles(id) on delete cascade,
   plan text not null check (plan in ('couple', 'group')),
   until timestamptz,

@@ -41,7 +41,7 @@ function showAdmin(){
   const home = back;
   const leave = ()=>{ if (home) home(); else route(); };
   back = leave;
-  screen("المشرف", `<div class="page"><div id="adm"></div><div id="note"></div></div>`, `<button id="back">${t("back")}</button>`);
+  screen("المشرف", `<div class="page"><div id="stats_a"></div><div id="plus_a"></div><div id="adm"></div><div id="note"></div></div>`, `<button id="back">${t("back")}</button>`);
   $("back").onclick = leave;
   const list = $("adm");
   const STATUS = {new:"🔴 جديد", warned:"⚠️ انبعت إنذار", banned:"⛔ انحظر", dismissed:"✓ تم تجاهله"};
@@ -79,6 +79,39 @@ function showAdmin(){
     });
   };
   load().catch(fail);
+  adminStats().catch(fail);
+  adminPlus().catch(fail);
+}
+async function adminStats(){
+  const box = $("stats_a"), s = await rpc("admin_stats");
+  const card = el("div","card");
+  [["المستخدمين",s.users],["جدد خلال 7 أيام",s.new_week],["أزواج مرتبطين",s.couples],["مجموعات أصدقاء",s.groups],
+   ["نشطين آخر 24 ساعة",s.active_day],["نشطين آخر 7 أيام",s.active_week],["تبليغات جديدة",s.new_reports]]
+    .forEach(([k, v]) => card.append(el("div","",k+": "+v)));
+  box.replaceChildren(el("b","","أرقام التطبيق"), card);
+}
+async function adminPlus(){
+  const box = $("plus_a"), card = el("div","card"), mail = el("input"), rows = el("div");
+  mail.type = "email"; mail.placeholder = "إيميل الحساب بالتطبيق"; mail.dir = "ltr";
+  const draw = async()=>{
+    const list = await rpc("admin_grants");
+    rows.replaceChildren(...list.map(g => {
+      const line = el("div"), off = el("button","faded","سحب");
+      off.onclick = async()=>{ if (await askBox("تسحب Duvy+ من "+g.name+"؟")) run(off, async()=>{ await rpc("admin_revoke", {p_user:g.user_id, p_plan:g.plan}); await draw(); }); };
+      line.append(el("div","",g.name+" · "+(g.plan==="group" ? "مجموعة" : "حبيبين")), el("small","",g.email), off);
+      return line;
+    }));
+    if (!list.length) rows.append(el("small","","ما في حسابات ممنوحة"));
+  };
+  const give = (label, plan) => {
+    const b = el("button","alt",label);
+    b.onclick = ()=>{ if (!mail.value.trim()){ mail.focus(); return; }
+      run(b, async()=>{ const name = await rpc("admin_grant", {p_email:mail.value.trim(), p_plan:plan}); mail.value = ""; $("note").textContent = "انمنح Duvy+ لـ "+name; await draw(); }); };
+    return b;
+  };
+  card.append(mail, give("منح للحبيبين","couple"), give("منح لمجموعة أصدقاء","group"), rows);
+  box.replaceChildren(el("b","","Duvy+ (بيشتغل لما يتشغّل القفل)"), card);
+  await draw();
 }
 const addAdminButton = () => {
   const out = $("out"); if (!ADMIN || !out) return;
