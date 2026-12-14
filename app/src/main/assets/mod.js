@@ -114,45 +114,76 @@ async function adminPlus(){
   box.replaceChildren(el("b","","Duvy+ (بيشتغل لما يتشغّل القفل)"), card);
   await draw();
 }
+const span = secs => secs < 60 ? (secs ? "أقل من دقيقة" : "0") : secs < 3600 ? Math.round(secs/60)+" دقيقة" : (secs/3600).toFixed(1)+" ساعة";
+const ago = at => { if (!at) return "—"; const m = Math.floor((Date.now()-new Date(at))/60000);
+  return m < 3 ? "هلق" : m < 60 ? "قبل "+m+" د" : m < 1440 ? "قبل "+Math.floor(m/60)+" س" : "قبل "+Math.floor(m/1440)+" يوم"; };
+const countryName = c => { if (!c) return "غير معروف"; try { return new Intl.DisplayNames(["ar"], {type:"region"}).of(c); } catch(e){ return c; } };
 async function adminUsers(){
-  const box = $("users_a"), find = el("input"), rows = el("div");
+  const box = $("users_a"), find = el("input"), rows = el("div"), filters = el("div");
   find.placeholder = "دوّر بالاسم أو الإيميل";
+  const pick = options => { const s = el("select");
+    options.forEach(([v, label]) => { const o = el("option","",label); o.value = v; s.append(o); }); return s; };
+  const country = pick([["","كل البلاد"]]), years = pick([["","كل الأعمار"],["0-17","تحت 18"],["18-24","18 - 24"],["25-34","25 - 34"],["35-200","35 وفوق"]]),
+    since = pick([["","كل تواريخ التسجيل"],["1","سجّل آخر يوم"],["7","آخر 7 أيام"],["30","آخر 30 يوم"],["90","آخر 90 يوم"]]),
+    sort = pick([["new","الأحدث تسجيلاً"],["seen","آخر نشاط"],["usage","الأكثر استعمالاً"]]);
+  filters.append(country, years, since, sort);
+  rpc("admin_countries").then(list => list.forEach(c => { const o = el("option","",countryName(c.country)+" ("+c.n+")"); o.value = c.country; country.append(o); })).catch(()=>{});
+  const open = new Set();
   const act = (label, cls, question, fn) => {
     const b = el("button", cls, label);
     b.onclick = async()=>{ if (await askBox(question)) run(b, async()=>{ await fn(); await draw(); adminPlus().catch(fail); }); };
     return b;
   };
+  const details = u => {
+    const card = el("div","card"), mail = el("small","",u.email); mail.dir = "ltr";
+    const tags = [u.plans.includes("couple") ? "Duvy+ حبيبين" : "", u.plans.includes("group") ? "Duvy+ مجموعة" : "",
+      u.banned ? "⛔ محظور" : "", u.warnings ? "إنذارات: "+u.warnings : ""].filter(Boolean).join(" · ");
+    card.append(mail, el("small","","العمر: "+u.age+" · تاريخ التسجيل: "+new Date(u.created_at).toLocaleDateString("ar")));
+    if (u.shares) card.append(el("small","","البلد: "+countryName(u.country)+" · آخر نشاط: "+ago(u.last_seen)),
+      el("small","","اليوم: "+span(u.today)+" · 7 أيام: "+span(u.week)+" · 30 يوم: "+span(u.month)+" · أيام الدخول: "+u.days));
+    else card.append(el("small","","ما وافق على مشاركة بيانات الاستخدام"));
+    if (tags) card.append(el("small","",tags));
+    for (const [plan, label] of [["couple","حبيبين"],["group","مجموعة"]]){
+      card.append(u.plans.includes(plan)
+        ? act("سحب Duvy+ "+label, "faded", "تسحب Duvy+ من "+u.name+"؟", ()=>rpc("admin_revoke", {p_user:u.id, p_plan:plan}))
+        : act("منح Duvy+ "+label, "alt", "تمنح Duvy+ لـ "+u.name+"؟", ()=>rpc("admin_grant", {p_email:u.email, p_plan:plan})));
+    }
+    if (!u.me){
+      const say = (action, days) => rpc("admin_user_act", {p_user:u.id, p_action:action, p_days:days});
+      card.append(act("إنذار","alt","تبعت إنذار لـ "+u.name+"؟", ()=>say("warn", null)));
+      if (u.banned) card.append(act("رفع الحظر","alt","ترفع الحظر عن "+u.name+"؟", ()=>rpc("admin_unban", {p_user:u.id})));
+      else card.append(act("حظر 7 أيام","alt","تحظر "+u.name+" 7 أيام؟", ()=>say("ban", 7)),
+        act("حظر دائم","faded","تحظر "+u.name+" بشكل دائم؟", ()=>say("ban", null)));
+    }
+    return card;
+  };
+  // سطر صغير لكل مستخدم، والتفاصيل عند الضغط
+  const row = u => {
+    const wrap = el("div"), head = el("button","urow");
+    const marks = (u.plans.length ? " 💎" : "")+(u.banned ? " ⛔" : "");
+    head.append(el("span","",u.name+(u.me ? " (إنت)" : "")+marks), el("small","",u.shares ? ago(u.last_seen) : "—"));
+    const show = ()=>{ wrap.append(details(u)); head.setAttribute("aria-expanded","true"); };
+    head.onclick = ()=>{ if (open.delete(u.id)){ wrap.lastChild.remove(); head.setAttribute("aria-expanded","false"); } else { open.add(u.id); show(); } };
+    wrap.append(head); if (open.has(u.id)) show();
+    return wrap;
+  };
   let turn = 0;
   const draw = async()=>{
-    const mine = ++turn, list = await rpc("admin_users", {p_q:find.value});
+    const mine = ++turn, [min, max] = years.value ? years.value.split("-").map(Number) : [null, null];
+    const list = await rpc("admin_users", {p_q:find.value, p_country:country.value||null, p_age_min:min, p_age_max:max,
+      p_since_days:since.value ? Number(since.value) : null, p_sort:sort.value});
     if (mine !== turn) return;
-    rows.replaceChildren(...list.map(u => {
-      const card = el("div","card"), mail = el("small","",u.email); mail.dir = "ltr";
-      const tags = [u.plans.includes("couple") ? "Duvy+ حبيبين" : "", u.plans.includes("group") ? "Duvy+ مجموعة" : "",
-        u.banned ? "⛔ محظور" : "", u.warnings ? "إنذارات: "+u.warnings : ""].filter(Boolean).join(" · ");
-      card.append(el("b","",u.name+(u.me ? " (إنت)" : "")), mail);
-      if (tags) card.append(el("small","",tags));
-      for (const [plan, label] of [["couple","حبيبين"],["group","مجموعة"]]){
-        card.append(u.plans.includes(plan)
-          ? act("سحب Duvy+ "+label, "faded", "تسحب Duvy+ من "+u.name+"؟", ()=>rpc("admin_revoke", {p_user:u.id, p_plan:plan}))
-          : act("منح Duvy+ "+label, "alt", "تمنح Duvy+ لـ "+u.name+"؟", ()=>rpc("admin_grant", {p_email:u.email, p_plan:plan})));
-      }
-      if (!u.me){
-        const say = (action, days) => rpc("admin_user_act", {p_user:u.id, p_action:action, p_days:days});
-        card.append(act("إنذار","alt","تبعت إنذار لـ "+u.name+"؟", ()=>say("warn", null)));
-        if (u.banned) card.append(act("رفع الحظر","alt","ترفع الحظر عن "+u.name+"؟", ()=>rpc("admin_unban", {p_user:u.id})));
-        else card.append(act("حظر 7 أيام","alt","تحظر "+u.name+" 7 أيام؟", ()=>say("ban", 7)),
-          act("حظر دائم","faded","تحظر "+u.name+" بشكل دائم؟", ()=>say("ban", null)));
-      }
-      return card;
-    }));
-    if (!list.length) rows.append(el("small","","ما في نتائج"));
+    rows.replaceChildren(...list.map(row));
+    rows.prepend(el("small","", list.length >= 50 ? "أول 50 نتيجة" : "العدد: "+list.length));
   };
   let wait;
   find.oninput = ()=>{ clearTimeout(wait); wait = setTimeout(()=>draw().catch(fail), 400); };
-  box.replaceChildren(el("b","","المستخدمين"), find, rows);
+  [country, years, since, sort].forEach(s => s.onchange = ()=>draw().catch(fail));
+  box.replaceChildren(el("b","","المستخدمين"), find, filters, rows);
   await draw();
 }
+document.head.append(Object.assign(document.createElement("style"), {textContent:
+  "#users_a button.urow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:3px 0;padding:7px 12px;font-size:14px;font-weight:600;border-radius:12px}#users_a .urow small{font-weight:400;opacity:.7}#users_a select{font-size:13px;margin:2px}"}));
 const addAdminButton = () => {
   const out = $("out"); if (!ADMIN || !out) return;
   const b = el("button","alt","🛡️ المشرف"); b.id = "b_admin"; b.onclick = showAdmin; out.before(b);
