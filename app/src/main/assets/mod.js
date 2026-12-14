@@ -41,7 +41,7 @@ function showAdmin(){
   const home = back;
   const leave = ()=>{ if (home) home(); else route(); };
   back = leave;
-  screen("المشرف", `<div class="page"><div id="stats_a"></div><div id="plus_a"></div><div id="adm"></div><div id="note"></div></div>`, `<button id="back">${t("back")}</button>`);
+  screen("المشرف", `<div class="page"><div id="stats_a"></div><div id="plus_a"></div><div id="users_a"></div><div id="adm"></div><div id="note"></div></div>`, `<button id="back">${t("back")}</button>`);
   $("back").onclick = leave;
   const list = $("adm");
   const STATUS = {new:"🔴 جديد", warned:"⚠️ انبعت إنذار", banned:"⛔ انحظر", dismissed:"✓ تم تجاهله"};
@@ -81,6 +81,7 @@ function showAdmin(){
   load().catch(fail);
   adminStats().catch(fail);
   adminPlus().catch(fail);
+  adminUsers().catch(fail);
 }
 async function adminStats(){
   const box = $("stats_a"), s = await rpc("admin_stats");
@@ -111,6 +112,45 @@ async function adminPlus(){
   };
   card.append(mail, give("منح للحبيبين","couple"), give("منح لمجموعة أصدقاء","group"), rows);
   box.replaceChildren(el("b","","Duvy+ (بيشتغل لما يتشغّل القفل)"), card);
+  await draw();
+}
+async function adminUsers(){
+  const box = $("users_a"), find = el("input"), rows = el("div");
+  find.placeholder = "دوّر بالاسم أو الإيميل";
+  const act = (label, cls, question, fn) => {
+    const b = el("button", cls, label);
+    b.onclick = async()=>{ if (await askBox(question)) run(b, async()=>{ await fn(); await draw(); adminPlus().catch(fail); }); };
+    return b;
+  };
+  let turn = 0;
+  const draw = async()=>{
+    const mine = ++turn, list = await rpc("admin_users", {p_q:find.value});
+    if (mine !== turn) return;
+    rows.replaceChildren(...list.map(u => {
+      const card = el("div","card"), mail = el("small","",u.email); mail.dir = "ltr";
+      const tags = [u.plans.includes("couple") ? "Duvy+ حبيبين" : "", u.plans.includes("group") ? "Duvy+ مجموعة" : "",
+        u.banned ? "⛔ محظور" : "", u.warnings ? "إنذارات: "+u.warnings : ""].filter(Boolean).join(" · ");
+      card.append(el("b","",u.name+(u.me ? " (إنت)" : "")), mail);
+      if (tags) card.append(el("small","",tags));
+      for (const [plan, label] of [["couple","حبيبين"],["group","مجموعة"]]){
+        card.append(u.plans.includes(plan)
+          ? act("سحب Duvy+ "+label, "faded", "تسحب Duvy+ من "+u.name+"؟", ()=>rpc("admin_revoke", {p_user:u.id, p_plan:plan}))
+          : act("منح Duvy+ "+label, "alt", "تمنح Duvy+ لـ "+u.name+"؟", ()=>rpc("admin_grant", {p_email:u.email, p_plan:plan})));
+      }
+      if (!u.me){
+        const say = (action, days) => rpc("admin_user_act", {p_user:u.id, p_action:action, p_days:days});
+        card.append(act("إنذار","alt","تبعت إنذار لـ "+u.name+"؟", ()=>say("warn", null)));
+        if (u.banned) card.append(act("رفع الحظر","alt","ترفع الحظر عن "+u.name+"؟", ()=>rpc("admin_unban", {p_user:u.id})));
+        else card.append(act("حظر 7 أيام","alt","تحظر "+u.name+" 7 أيام؟", ()=>say("ban", 7)),
+          act("حظر دائم","faded","تحظر "+u.name+" بشكل دائم؟", ()=>say("ban", null)));
+      }
+      return card;
+    }));
+    if (!list.length) rows.append(el("small","","ما في نتائج"));
+  };
+  let wait;
+  find.oninput = ()=>{ clearTimeout(wait); wait = setTimeout(()=>draw().catch(fail), 400); };
+  box.replaceChildren(el("b","","المستخدمين"), find, rows);
   await draw();
 }
 const addAdminButton = () => {
