@@ -77,7 +77,7 @@ function showPet(){
       [...choices.children].forEach(b => b.classList.toggle("on", b.dataset.kind===k));
     };
     Object.keys(PET_KINDS).forEach(k => {
-      const b = el("button","alt",PET_KINDS[k]+" "+t("pk_"+k)); b.dataset.kind = k; b.onclick = ()=>pick(k); choices.append(b);
+      const b = el("button","alt",PET_KINDS[k]+" "+t("pk_"+k)+plusMark(k!=="cat" && k!=="dog")); b.dataset.kind = k; b.onclick = ()=>pick(k); choices.append(b);
     });
     const go = el("button","",t("pet_adopt"));
     go.onclick = async ()=>{

@@ -189,7 +189,7 @@ function showGarden(){
       const seeds = el("div","seeds");
       Object.entries(FLOWERS).forEach(([id,days]) => {
         const b = el("button","seed"); b.innerHTML = flowerPic(id);
-        b.append(el("b","",t("f_"+id)), el("small","",t("gd_days").replace("{n}",days)));
+        b.append(el("b","",t("f_"+id)+plusMark(["orchid","iris","lily","carnation"].includes(id))), el("small","",t("gd_days").replace("{n}",days)));
         b.onclick = ()=>act(b,"plant",id);
         seeds.append(b);
       });

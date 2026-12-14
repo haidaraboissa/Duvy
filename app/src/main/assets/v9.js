@@ -227,7 +227,7 @@ function styleCard(){
   });
   card.append(el("b","",t("style_t")));
   Object.keys(STYLES).forEach(name => {
-    const b = button(t("st_"+name), "swatch"+(now.style===name ? " on" : ""), ()=>pick(name, now.tone));
+    const b = button(t("st_"+name)+plusMark(name!=="clay"), "swatch"+(now.style===name ? " on" : ""), ()=>pick(name, now.tone));
     b.style.background = `linear-gradient(90deg,${STYLES[name].a},${STYLES[name].b})`;
     card.append(b);
   });

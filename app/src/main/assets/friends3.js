@@ -14,9 +14,9 @@ function showFriendGift(withId){
   const offer = kind => {
     const b = el("button","gift");
     b.append(giftCard(kind)); const lbl = giftLabel(kind); if (lbl) b.append(el("small","",lbl));
-    if (VIP_PAID.includes(kind)) b.append(el("small","vipcost","💳 "+t("gift_paid")));
+    if (VIP_PAID.includes(kind) && !PLUS.plus) b.append(el("small","vipcost","💳 "+t("gift_paid")));
     else if (VIP_POINTS.includes(kind)) b.append(el("small","vipcost","⭐ "+wallet.price));
-    b.onclick = VIP_PAID.includes(kind) ? ()=>{ $("note").textContent = t("gift_paid_note"); }
+    b.onclick = VIP_PAID.includes(kind) && !PLUS.plus ? ()=>{ $("note").textContent = t("gift_paid_note"); }
       : ()=>run(b, async()=>{
         if (VIP_POINTS.includes(kind) && !(await askBox(t("gift_spend").replace("{n}", wallet.price)))) return;
         try { await rpc("send_friend_gift", {p_to:withId, p_kind:kind}); } catch(x){ throw new Error(frErr(x)); }
