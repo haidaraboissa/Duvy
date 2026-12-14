@@ -199,12 +199,6 @@ public class MainActivity extends Activity {
 
     private String command(JSONObject c) throws Exception {
         switch (c.getString("cmd")) {
-            // رمز البلد من شبكة الهاتف (أو إعدادات المنطقة) بلا أي إذن
-            case "country": {
-                android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) getSystemService(TELEPHONY_SERVICE);
-                String iso = tm == null ? "" : tm.getNetworkCountryIso();
-                return iso == null || iso.isEmpty() ? java.util.Locale.getDefault().getCountry() : iso;
-            }
             case "setup": {
                 SharedPreferences.Editor e = prefs().edit();
                 // حساب أو ربط جديد: نبدأ العدّ من الصفر دون إشعارات قديمة
