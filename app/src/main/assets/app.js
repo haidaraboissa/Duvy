@@ -94,6 +94,7 @@ function message(e){
   if (m.includes("Invalid login")) return t("wrong");
   if (m.includes("already registered")) return t("exists");
   if (m.includes("Signups not allowed")) return t("closed");
+  if (m.includes("BANNED")) return t("mod_banned");
   if (m.includes("PLUS_ONLY")) return t("plus_only");
   if (m.includes("GARDEN_WET")) return t("garden_wet");
   if (m.includes("GARDEN_FED")) return t("garden_fed");
