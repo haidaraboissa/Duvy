@@ -197,6 +197,13 @@ public class MainActivity extends Activity {
         if (pendingOpen != null) web.evaluateJavascript("window.__checkOpen && window.__checkOpen()", null);
     }
 
+    private long appVersion() {
+        try {
+            android.content.pm.PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode;
+        } catch (Exception e) { return 0; }
+    }
+
     private String command(JSONObject c) throws Exception {
         switch (c.getString("cmd")) {
             case "setup": {
@@ -221,8 +228,16 @@ public class MainActivity extends Activity {
                         .put("overlay", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this))
                         .put("device", prefs().contains("device"))
                         .put("push", DuvyFcm.token(this))
+                        .put("version", appVersion())
                         .put("maker", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase())
                         .toString();
+            }
+            // فتح رابط التحديث (متجر Google Play أو GitHub فقط)
+            case "openurl": {
+                Uri u = Uri.parse(c.getString("url"));
+                if (!"https".equals(u.getScheme()) || !("play.google.com".equals(u.getHost()) || "github.com".equals(u.getHost()))) return "no";
+                startActivity(new Intent(Intent.ACTION_VIEW, u));
+                return "ok";
             }
             case "bgsettings": {
                 String[][] targets = {

@@ -41,7 +41,7 @@ function showAdmin(){
   const home = back;
   const leave = ()=>{ if (home) home(); else route(); };
   back = leave;
-  screen("المشرف", `<div class="page"><div id="stats_a"></div><div id="plus_a"></div><div id="users_a"></div><div id="adm"></div><div id="note"></div></div>`, `<button id="back">${t("back")}</button>`);
+  screen("المشرف", `<div class="page"><div id="stats_a"></div><div id="notice_a"></div><div id="plus_a"></div><div id="users_a"></div><div id="adm"></div><div id="note"></div></div>`, `<button id="back">${t("back")}</button>`);
   $("back").onclick = leave;
   const list = $("adm");
   const STATUS = {new:"🔴 جديد", warned:"⚠️ انبعت إنذار", banned:"⛔ انحظر", dismissed:"✓ تم تجاهله"};
@@ -80,6 +80,7 @@ function showAdmin(){
   };
   load().catch(fail);
   adminStats().catch(fail);
+  adminNotice().catch(fail);
   adminPlus().catch(fail);
   adminUsers().catch(fail);
 }
@@ -90,6 +91,24 @@ async function adminStats(){
    ["نشطين آخر 24 ساعة",s.active_day],["نشطين آخر 7 أيام",s.active_week],["تبليغات جديدة",s.new_reports]]
     .forEach(([k, v]) => card.append(el("div","",k+": "+v)));
   box.replaceChildren(el("b","","أرقام التطبيق"), card);
+}
+async function adminNotice(){
+  const box = $("notice_a"), card = el("div","card"), cfg = await rpc("app_config"), st = deviceStatus();
+  const text = el("textarea"), min = el("input"), url = el("input");
+  text.maxLength = 300; text.rows = 3; text.placeholder = "نص الإعلان (حد أقصى 300 حرف)"; text.value = cfg.notice || "";
+  min.type = "number"; min.dir = "ltr"; min.placeholder = "أقل نسخة مسموحة (versionCode)"; min.value = cfg.min_version || "";
+  url.dir = "ltr"; url.placeholder = "رابط التحديث (Google Play أو GitHub)"; url.value = cfg.update_url || "";
+  const say = m => { $("note").textContent = m; };
+  const post = el("button","alt","نشر الإعلان"), off = el("button","faded","شيل الإعلان"), save = el("button","alt","حفظ إجبار التحديث");
+  post.onclick = async()=>{ if (!text.value.trim()) return text.focus();
+    if (await askBox("تنشر هالإعلان لكل المستخدمين؟")) run(post, async()=>{ await rpc("admin_set_notice", {p_body:text.value}); say("اننشر الإعلان"); }); };
+  off.onclick = ()=>run(off, async()=>{ await rpc("admin_set_notice", {p_body:null}); text.value = ""; say("انشال الإعلان"); });
+  save.onclick = async()=>{ const n = Number(min.value || 0);
+    const q = n > 0 ? "بيصير كل مين نسخته أقدم من "+n+" ما يقدر يستعمل التطبيق لحد ما يحدّث. متأكد؟" : "تلغي إجبار التحديث؟";
+    if (await askBox(q)) run(save, async()=>{ await rpc("admin_set_update", {p_min:n, p_url:url.value.trim() || null}); say(n > 0 ? "انحفظ إجبار التحديث" : "انلغى إجبار التحديث"); }); };
+  card.append(el("small","","نسختك الحالية: "+(st && st.version ? st.version : "—")+" · الأرقام: 0.45 = 58"), text, post, off,
+    el("b","","إجبار التحديث (0 = معطّل)"), min, url, save);
+  box.replaceChildren(el("b","","الإعلان والتحديث"), card);
 }
 async function adminPlus(){
   const box = $("plus_a"), card = el("div","card"), mail = el("input"), rows = el("div");
