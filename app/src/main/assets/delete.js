@@ -41,3 +41,17 @@ for (const name of ["showSettings", "showFriendSettings"]){
   const open = window[name];
   window[name] = function(){ window.__lastSettings = window[name]; open.apply(this, arguments); addDeleteButton(); };
 }
+
+// رابط سياسة الخصوصية بالإعدادات
+Object.assign(T.ar, {pp_btn:"سياسة الخصوصية"}); Object.assign(T.en, {pp_btn:"Privacy policy"});
+const PRIVACY_URL = "https://haidaraboissa.github.io/Duvy/privacy.html";
+const addPrivacyButton = () => {
+  const out = $("out"); if (!out || $("b_pp")) return;
+  const b = el("button","alt",t("pp_btn")); b.id = "b_pp";
+  b.onclick = () => { if (typeof native==="function") native({cmd:"openurl", url:PRIVACY_URL}); else window.open(PRIVACY_URL); };
+  out.parentNode.append(b);
+};
+for (const name of ["showSettings", "showFriendSettings"]){
+  const open = window[name];
+  window[name] = function(){ open.apply(this, arguments); addPrivacyButton(); };
+}

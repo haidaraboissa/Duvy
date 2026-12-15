@@ -235,7 +235,7 @@ public class MainActivity extends Activity {
             // فتح رابط التحديث (متجر Google Play أو GitHub فقط)
             case "openurl": {
                 Uri u = Uri.parse(c.getString("url"));
-                if (!"https".equals(u.getScheme()) || !("play.google.com".equals(u.getHost()) || "github.com".equals(u.getHost()))) return "no";
+                if (!"https".equals(u.getScheme()) || !("play.google.com".equals(u.getHost()) || "github.com".equals(u.getHost()) || "haidaraboissa.github.io".equals(u.getHost()))) return "no";
                 startActivity(new Intent(Intent.ACTION_VIEW, u));
                 return "ok";
             }
