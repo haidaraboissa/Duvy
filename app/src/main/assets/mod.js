@@ -43,7 +43,7 @@ function showAdmin(){
   back = leave;
   screen("المشرف", `<div class="page"><div id="stats_a"></div><div id="notice_a"></div><div id="plus_a"></div><div id="users_a"></div><div id="adm"></div><div id="note"></div></div>`, `<button id="back">${t("back")}</button>`);
   $("back").onclick = leave;
-  const list = $("adm");
+  const list = $("adm"), openRows = new Set();
   const STATUS = {new:"🔴 جديد", warned:"⚠️ انبعت إنذار", banned:"⛔ انحظر", dismissed:"✓ تم تجاهله"};
   const act = (label, cls, question, fn) => {
     const b = el("button", cls, label);
@@ -54,7 +54,16 @@ function showAdmin(){
     const data = await rpc("admin_reports");
     list.replaceChildren(el("b","","التبليغات"));
     if (!data.reports.length) list.append(el("small","","ما في تبليغات"));
-    data.reports.forEach(r => {
+    // سطر صغير لكل تبليغ (الاسم والحالة)، والتفاصيل عند الضغط
+    const rowOf = (key, title, small, makeCard) => {
+      const wrap = el("div"), head = el("button","urow");
+      head.append(el("span","",title), el("small","",small));
+      const show = ()=>{ wrap.append(makeCard()); head.setAttribute("aria-expanded","true"); };
+      head.onclick = ()=>{ if (openRows.delete(key)){ wrap.lastChild.remove(); head.setAttribute("aria-expanded","false"); } else { openRows.add(key); show(); } };
+      wrap.append(head); if (openRows.has(key)) show();
+      return wrap;
+    };
+    data.reports.forEach(r => list.append(rowOf("r"+r.id, (r.status === "new" ? "🔴 " : "")+r.reported, STATUS[r.status].replace(/^\S+ /, ""), ()=>{
       const card = el("div","card"), note = el("input"); note.maxLength = 500; note.placeholder = "ملاحظة (اختياري، بتظهر مع الإنذار)";
       card.append(el("b","", "#"+r.id+" · "+STATUS[r.status]),
         el("small","", new Date(r.created_at).toLocaleString("ar")),
@@ -67,16 +76,15 @@ function showAdmin(){
         act("حظر 7 أيام","alt","تحظر "+r.reported+" 7 أيام؟", ()=>say("ban", 7)),
         act("حظر دائم","faded","تحظر "+r.reported+" بشكل دائم؟", ()=>say("ban", null)),
         act("تجاهل","faded","تتجاهل هالتبليغ؟", ()=>say("dismiss", null)));
-      list.append(card);
-    });
+      return card;
+    })));
     list.append(el("b","","المحظورين"));
     if (!data.bans.length) list.append(el("small","","ما في محظورين"));
-    data.bans.forEach(n => {
+    data.bans.forEach(n => list.append(rowOf("b"+n.user_id, "⛔ "+n.name, n.until ? "لحد "+new Date(n.until).toLocaleDateString("ar") : "دائم", ()=>{
       const card = el("div","card");
-      card.append(el("div","", n.name+" · "+(n.until ? "لحد "+new Date(n.until).toLocaleDateString("ar") : "دائم")),
-        act("رفع الحظر","alt","ترفع الحظر عن "+n.name+"؟", ()=>rpc("admin_unban", {p_user:n.user_id})));
-      list.append(card);
-    });
+      card.append(act("رفع الحظر","alt","ترفع الحظر عن "+n.name+"؟", ()=>rpc("admin_unban", {p_user:n.user_id})));
+      return card;
+    })));
   };
   load().catch(fail);
   adminStats().catch(fail);
@@ -193,7 +201,7 @@ async function adminUsers(){
   await draw();
 }
 document.head.append(Object.assign(document.createElement("style"), {textContent:
-  "#users_a button.urow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:3px 0;padding:7px 12px;font-size:14px;font-weight:600;border-radius:12px}#users_a .urow small{font-weight:400;opacity:.7}#users_a select{font-size:13px;margin:2px}"}));
+  "#adm button.urow,#users_a button.urow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:3px 0;padding:7px 12px;font-size:14px;font-weight:600;border-radius:12px}#adm .urow small,#users_a .urow small{font-weight:400;opacity:.7}#users_a select{font-size:13px;margin:2px}"}));
 const addAdminButton = () => {
   const out = $("out"); if (!ADMIN || !out) return;
   const b = el("button","alt","🛡️ المشرف"); b.id = "b_admin"; b.onclick = showAdmin; out.before(b);
