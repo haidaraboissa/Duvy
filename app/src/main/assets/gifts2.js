@@ -99,6 +99,6 @@ function giftCard(kind){
   else if (isWord(kind)){ const w = el("span","gword"); w.append(el("span","",t(GIFTS[kind]))); c.append(w); }
   else c.append(giftView(kind));
   c.append(el("i","glint"), el("i","sp s1","✦"), el("i","sp s2","✦"));
-  if (kind==="crown" || kind==="gem"){ const v = el("span","vip"); v.append(el("b","","VIP"), el("i","","✦")); c.append(v); }
+  if (isPaidGift(kind)){ const v = el("span","vip"); v.append(el("b","","VIP"), el("i","","✦")); c.append(v); }
   return c;
 }

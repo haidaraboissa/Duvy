@@ -202,7 +202,8 @@ async function checkGames(mine){
 
 // ===== الستايلات: مشتركة بين الشريكين =====
 const STYLES = {clay:{a:"#6C63FF", b:"#FF6584"}, glass:{a:"#A78BFA", b:"#8EC5FC"}, neu:{a:"#4A90E2", b:"#50E3C2"}, vibrant:{a:"#FF4757", b:"#2ED573"}};
-const TONES = {pink:["#ffa0c8","#e8559a"], blue:["#7db6f7","#2f80ed"], classic:["#8f88ff","#ff6584"]};
+const TONES = {pink:["#ffa0c8","#e8559a"], blue:["#7db6f7","#2f80ed"], classic:["#8f88ff","#ff6584"], night:["#8f7cf0","#3a2a8e"], sunset:["#ffb36b","#ff5a4e"], mint:["#9be8c4","#1fb87a"]};
+Object.assign(T.ar, {tn_night:"ليل", tn_sunset:"غروب", tn_mint:"نعناع"}); Object.assign(T.en, {tn_night:"Night", tn_sunset:"Sunset", tn_mint:"Mint"});
 // المظهر خاص بكل شخص: ستايل + درجة لون. الافتراضي للبنت وردي وللشب أزرق
 function look(){
   let saved = {};
@@ -234,7 +235,7 @@ function styleCard(){
   card.append(el("b","",t("tone_t")));
   const tones = el("div","kinds");
   Object.keys(TONES).forEach(name => {
-    const b = button(t("tn_"+name), "swatch"+(now.tone===name ? " on" : ""), ()=>pick(now.style, name));
+    const b = button(t("tn_"+name)+plusMark(["night","sunset","mint"].includes(name)), "swatch"+(now.tone===name ? " on" : ""), ()=>pick(now.style, name));
     b.style.background = `linear-gradient(90deg,${TONES[name][0]},${TONES[name][1]})`;
     tones.append(b);
   });

@@ -14,13 +14,13 @@ function showFriendGift(withId){
   const offer = kind => {
     const b = el("button","gift");
     b.append(giftCard(kind)); const lbl = giftLabel(kind); if (lbl) b.append(el("small","",lbl));
-    if (VIP_PAID.includes(kind) && !PLUS.plus) b.append(el("small","vipcost","💳 "+t("gift_paid")));
+    if (giftBlocked(kind)) b.append(el("small","vipcost","💳 "+t("gift_paid")));
     else if (VIP_POINTS.includes(kind)) b.append(el("small","vipcost","⭐ "+wallet.price));
-    b.onclick = VIP_PAID.includes(kind) && !PLUS.plus ? ()=>{ $("note").textContent = t("gift_paid_note"); }
+    b.onclick = giftBlocked(kind) ? ()=>{ $("note").textContent = t("gift_paid_note"); }
       : ()=>run(b, async()=>{
         if (VIP_POINTS.includes(kind) && !(await askBox(t("gift_spend").replace("{n}", wallet.price)))) return;
         try { await rpc("send_friend_gift", {p_to:withId, p_kind:kind}); } catch(x){ throw new Error(frErr(x)); }
-        $("note").textContent = t("gift_sent");
+        $("note").textContent = t("gift_sent"); playFx(kind);
         if (VIP_POINTS.includes(kind)){ wallet.points = Math.max(0, wallet.points - wallet.price); refreshWallet(); }
       });
     return b;
@@ -91,7 +91,7 @@ function friendBubbleBody(m){
     return w;
   }
   if (m.kind === "gift"){
-    const w = el("div","fr-gift"); w.append(giftCard(m.body)); const lbl = giftLabel(m.body); if (lbl) w.append(el("small","",lbl)); return w;
+    const w = el("div","fr-gift"); w.append(giftCard(m.body)); if (FX_KINDS.includes(m.body)){ w.style.cursor = "pointer"; w.onclick = ()=>playFx(m.body); fxAuto(m); } const lbl = giftLabel(m.body); if (lbl) w.append(el("small","",lbl)); return w;
   }
   if (m.kind === "drawing"){
     const img = el("img","fr-draw"); img.alt = "🖼️"; img.style.cssText = "max-width:100%;border-radius:12px;display:block";

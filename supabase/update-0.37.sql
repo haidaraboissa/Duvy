@@ -51,7 +51,8 @@ begin
     bad := new.state = 'planted' and new.flower in ('orchid', 'iris', 'lily', 'carnation')
         and (tg_op = 'INSERT' or old.state is distinct from 'planted');
   elsif tg_table_name = 'profiles' then
-    bad := new.style in ('glass', 'neu', 'vibrant') and new.style is distinct from old.style;
+    bad := (new.style in ('glass', 'neu', 'vibrant') and new.style is distinct from old.style)
+        or (new.tone in ('night', 'sunset', 'mint') and new.tone is distinct from old.tone);
   elsif tg_table_name in ('future_letters', 'friend_letters') then
     if tg_table_name = 'future_letters' then
       bad := exists (select 1 from public.future_letters where sender = new.sender and open_at > now());
@@ -90,7 +91,7 @@ begin
   if other is null then raise exception 'AUTH'; end if;
   if left(p_kind, 2) = 'f_' and not exists (select 1 from public.garden_harvests
       where couple_id = cid and flower = substr(p_kind, 3)) then raise exception 'GIFT_LOCKED'; end if;
-  if p_kind in ('crown', 'gem') and not public.has_plus(auth.uid()) then raise exception 'GIFT_PAID'; end if;
+  if public.gift_blocked(p_kind) then raise exception 'GIFT_PAID'; end if;
   if p_kind in ('moon', 'star', 'lock', 'key', 'miss', 'bear', 'ring', 'sun') then
     update public.couple_points set points = points - public.vip_price()
       where couple_id = cid and points >= public.vip_price();
@@ -120,12 +121,12 @@ begin
   cid := public.my_garden_id();
   if left(p_kind, 2) = 'f_' and not exists (select 1 from public.garden_harvests where couple_id = cid and flower = substr(p_kind, 3)) then
     raise exception 'GIFT_LOCKED'; end if;
-  if p_kind in ('crown', 'gem') and not public.has_plus(auth.uid()) then raise exception 'GIFT_PAID'; end if;
+  if public.gift_blocked(p_kind) then raise exception 'GIFT_PAID'; end if;
   if p_kind in ('moon', 'star', 'lock', 'key', 'miss', 'bear', 'ring', 'sun') then
     update public.couple_points set points = points - public.vip_price()
       where couple_id = cid and points >= public.vip_price();
     if not found then raise exception 'GIFT_POINTS'; end if;
-  elsif p_kind not in ('heart','kiss','rose','letter','bouquet','love','crown','gem') and left(p_kind, 2) <> 'f_' then
+  elsif p_kind not in ('heart','kiss','rose','letter','bouquet','love','crown','gem') and left(p_kind, 2) <> 'f_' and left(p_kind, 3) <> 'fx_' then
     raise exception 'BODY';
   end if;
   insert into public.friend_msgs (group_id, sender, recipient, kind, body) values (g, auth.uid(), p_to, 'gift', p_kind) returning id into v;

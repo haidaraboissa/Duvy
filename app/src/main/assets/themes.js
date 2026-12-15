@@ -174,6 +174,25 @@ vibrant:{
   blue:{"#FF4757":"#2F80ED","#ff6b81":"#5aa2f7","#ff7a5c":"#56b4ff","#b3202d":"#1b4fa8","#e8303f":"#1f6fdb","#c2303d":"#1b4fa8","#ffb3ba":"#b7d4fb","#ffd0d5":"#cfe1fb","#ffe9eb":"#e4f0ff","#e8203a":"#1553a8","#ff4757":"#2f80ed","#ff7a8a":"#6fa8f5","#ffd23f":"#ffd23f","#17b890":"#17b8c8","#4a7bff":"#4a7bff","#ffe3e8":"#dcecff","#ffb8c6":"#a9cbff","#fff1f2":"#eaf3ff"}}
 };
 TONE_MAPS.neu.blue = {};
+// درجات Duvy+: تُولَّد من خريطة الوردي بتدوير درجة اللون (ليل بنفسجي، غروب برتقالي، نعناع أخضر)
+function shiftHex(hex, deg){
+  const m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(hex); if (!m) return hex;
+  const n = parseInt(m[1],16), r=(n>>16&255)/255, g=(n>>8&255)/255, b=(n&255)/255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn, l=(mx+mn)/2;
+  if (!d) return hex;
+  const sat = d/(1-Math.abs(2*l-1));
+  let h = mx===r ? ((g-b)/d)%6 : mx===g ? (b-r)/d+2 : (r-g)/d+4; h = ((h*60+deg)%360+360)%360;
+  const c=(1-Math.abs(2*l-1))*sat, x=c*(1-Math.abs((h/60)%2-1)), mm=l-c/2;
+  const [R,G,B] = h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+  const out = [R,G,B].map(v=>Math.round((v+mm)*255).toString(16).padStart(2,"0")).join("");
+  return "#"+out+(m[2]||"");
+}
+const EXTRA_TONES = {night:-60, sunset:55, mint:150};
+for (const style of ["clay","glass","neu","vibrant"]){
+  const pink = TONE_MAPS[style].pink || {};
+  for (const [tone, deg] of Object.entries(EXTRA_TONES))
+    TONE_MAPS[style][tone] = Object.fromEntries(Object.entries(pink).map(([k,v])=>[k, shiftHex(v,deg)]));
+}
 TONE_MAPS.clay.classic = TONE_MAPS.glass.classic = TONE_MAPS.neu.classic = TONE_MAPS.vibrant.classic = {};
 
 function themeCss(name, tone){

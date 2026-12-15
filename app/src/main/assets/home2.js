@@ -149,11 +149,12 @@ function showHome(){
   if (card) $("perms").append(card);
   linkDevice().catch(()=>{});
   upsetInto($("upset")).catch(()=>{});
-  api("/rest/v1/gifts?select=kind,featured,recipient&limit=1000").then(rows => {
+  api("/rest/v1/gifts?select=id,kind,featured,recipient&limit=1000").then(rows => {
+    if (typeof fxCheck==="function") fxCheck(rows);
     if (!stats.isConnected) return;
     setStat("s_g", rows.length);
     const f = rows.find(g => g.featured && g.recipient===session.uid);
-    if (f && !localStorage.getItem("hideGift")){ const w = el("div","gift-mini"); w.append(giftView(f.kind)); $("sideL").append(w); }
+    if (f && !localStorage.getItem("hideGift")){ const w = el("div","gift-mini"); w.append(giftView(f.kind)); if (typeof FX_KINDS!=="undefined" && FX_KINDS.includes(f.kind)) w.onclick = ()=>playFx(f.kind); $("sideL").append(w); }
   }).catch(()=>{});
   rpc("couple_stats").then(r => {
     if (!stats.isConnected) return;

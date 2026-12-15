@@ -263,7 +263,8 @@ function showHome(){
   if (card) $("perms").append(card);
   linkDevice().catch(()=>{});
   upsetInto($("upset")).catch(()=>{});
-  api("/rest/v1/gifts?select=kind,featured,recipient&limit=1000").then(rows => {
+  api("/rest/v1/gifts?select=id,kind,featured,recipient&limit=1000").then(rows => {
+    if (typeof fxCheck==="function") fxCheck(rows);
     if (!stats.isConnected) return;
     setStat("s_g", rows.length);
     const f = rows.find(g => g.featured && g.recipient===session.uid);
