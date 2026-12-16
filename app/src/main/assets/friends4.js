@@ -28,7 +28,7 @@ function startFriendPlayer(p){
   stopPlayer(); fpPlaying = p.id;
   const head = el("div","line"), stop = el("button","alt","⏹");
   stop.title = t("fp_stop_me");
-  head.append(el("b","",(p.kind === "radio" ? "📻 " : "🎵 ") + p.title), stop);
+  head.append(p.kind === "radio" ? radioTicker(p.title) : el("b","","🎵 " + p.title), stop);
   stop.onclick = ()=>{ fpDismissed.add(p.id); fpStore(); stopPlayer(); fpPlaying = null; rpc("friend_play_answer", {p_id:p.id, p_ok:false}).catch(()=>{}); };
   if (p.sender === session.uid){
     const end = el("button","alt","⛔"); end.title = t("fp_end_all");
@@ -36,7 +36,7 @@ function startFriendPlayer(p){
     head.append(end);
   }
   let media;
-  if (p.kind === "radio"){ media = el("audio"); media.controls = true; media.autoplay = true; media.src = p.url; }
+  if (p.kind === "radio"){ media = el("audio"); media.controls = false; media.hidden = true; media.autoplay = true; media.src = p.url; }
   else {
     media = el("iframe"); media.allow = "autoplay; encrypted-media"; media.referrerPolicy = "strict-origin-when-cross-origin";
     media.src = "https://www.youtube.com/embed/" + encodeURIComponent(p.url) + "?autoplay=1&playsinline=1&enablejsapi=1";

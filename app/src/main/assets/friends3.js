@@ -137,23 +137,7 @@ function bindFriendMedia(withId, list){
     const caption = await askCaption(f);
     if (caption !== null && list.isConnected) await sendFile(f, f.type, caption);
   });
-  let rec = null;
-  $("mic").onclick = () => run(null, async()=>{
-    if (rec){ rec.stop(); return; }
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); } catch(e){ throw new Error(t("mic")); }
-    const chunks = [], r = new MediaRecorder(stream);
-    r.ondataavailable = e => chunks.push(e.data);
-    r.onstop = () => {
-      rec = null; stream.getTracks().forEach(x=>x.stop());
-      if (!list.isConnected) return;
-      $("mic").classList.remove("rec");
-      const type = "audio/" + ((r.mimeType||"audio/webm").split("/")[1]);
-      run($("mic"), ()=>sendFile(new Blob(chunks,{type}), type));
-    };
-    r.start(); rec = r; $("mic").classList.add("rec");
-    setTimeout(()=>{ if (r.state === "recording") r.stop(); }, 120000);
-  });
+  holdMic($("mic"), (blob,type)=>run($("mic"), ()=>sendFile(blob,type)), ()=>list.isConnected, run);
 }
 
 // ===== اشتقتلك + لمسة قلب لصديق =====

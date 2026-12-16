@@ -347,10 +347,10 @@ function stopPlayer(){ playing = null; $("player").replaceChildren(); $("player"
 function startPlayer(p){
   stopPlayer(); playing = p.id;
   const head = el("div","line"), close = el("button","alt","✕");
-  head.append(el("b","",(p.kind==="radio"?"📻 ":"🎵 ")+p.title), close);
+  head.append(p.kind==="radio" ? radioTicker(p.title) : el("b","","🎵 "+p.title), close);
   close.onclick = ()=>{ const id = playing; stopPlayer(); rpc("answer_play",{p_id:id,p_status:"stopped"}).then(ping).catch(fail); };
   let media;
-  if (p.kind==="radio"){ media = el("audio"); media.controls = true; media.autoplay = true; media.src = p.url; }
+  if (p.kind==="radio"){ media = el("audio"); media.controls = false; media.hidden = true; media.autoplay = true; media.src = p.url; }
   else {
     // مشغل يوتيوب الرسمي، ظاهر بحجم لا يقل عن 200×200
     media = el("iframe"); media.allow = "autoplay; encrypted-media"; media.referrerPolicy = "strict-origin-when-cross-origin";
