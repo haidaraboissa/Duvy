@@ -292,7 +292,7 @@ public class MainActivity extends Activity {
                 return "ok";
             case "battery":
                 if (Build.VERSION.SDK_INT >= 23) {
-                    open(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+                    open(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); // list screen: no special permission needed
                 }
                 return "ok";
             case "overlay":
