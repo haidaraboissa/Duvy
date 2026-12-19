@@ -154,8 +154,10 @@ function showAuth(signup = !localStorage.getItem("hasAccount")){
     if (!email) throw new Error(t("bad_id"));
     if (password.length < 6) throw new Error(t("short"));
     keep(null);
-    const data = await api(signup ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password", {json:{email, password}});
-    if (!data.access_token) throw new Error(t("confirm_email"));
+    let data;
+    try { data = await api(signup ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password", {json:{email, password}}); }
+    catch(err){ if (!signup && /not confirmed/i.test(err.message) && typeof showConfirm === "function") return showConfirm(email, false); throw err; }
+    if (!data.access_token){ if (signup && typeof showConfirm === "function") return showConfirm(email, true); throw new Error(t("confirm_email")); }
     keep(data); localStorage.setItem("hasAccount","1"); await route();
   });
   if (!CONFIG.key || CONFIG.key.startsWith("__")) fail(t("nokey"));

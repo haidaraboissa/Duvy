@@ -4,13 +4,13 @@ plugins {
 }
 android {
     namespace "com.duvy.app"
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId "com.duvy.app"
         minSdk 24
-        targetSdk 34
-        versionCode 67
-        versionName "0.54"
+        targetSdk 36
+        versionCode 68
+        versionName "0.55"
     }
     // مفتاح توقيع للتجربة فقط، ليس للنشر
     signingConfigs {
