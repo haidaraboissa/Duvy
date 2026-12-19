@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="315" android:startColor="#FF8FB8" android:centerColor="#C95BD0" android:endColor="#6F5CF0"/>
+        </shape>
+    </item>
+    <item android:gravity="center" android:width="130dp" android:height="130dp">
+        <bitmap android:src="@drawable/ic_launcher_fg" android:gravity="fill"/>
+    </item>
+</layer-list>

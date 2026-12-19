@@ -222,6 +222,8 @@ button.swatch{color:#fff;border:3px solid transparent}button.swatch.on{border-co
 </style>
 </head>
 <body>
+<div id="splash" style="position:fixed;inset:0;z-index:100000;background:#c95bd0 url(welcome.webp) center/cover no-repeat;transition:opacity .5s"></div>
+<script>setTimeout(function(){var s=document.getElementById("splash");if(s){s.style.opacity="0";setTimeout(function(){s.remove()},600)}},1800)</script>
 <div id="player" hidden></div>
 <div id="app"></div>
 <script src="config.js"></script>

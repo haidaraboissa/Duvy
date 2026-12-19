@@ -53,7 +53,6 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         // Android 15+ draws edge-to-edge: pad the page by the system bars and the keyboard ourselves
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xFFFFFFFF);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         root.setOnApplyWindowInsetsListener((v, ins) -> {

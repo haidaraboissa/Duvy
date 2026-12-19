@@ -5,7 +5,7 @@ const T = {
   p_rest:"أيام تعب",p_up:"طاقة عم ترجع",p_glow:"أيام حلوة",p_calm:"أيام هادية",p_soft:"أيام حساسة",
   h_rest:"يمكن تكون تعبانة ومزعوجة هالأيام. تحمّلها ودلّلها، هي بتحبك.",h_up:"يمكن تكون طاقتها عم ترجع. وقت حلو لمشروع أو حديث سوا.",h_glow:"يمكن تكون مشتاقتلك. قلّلها كلمة حلوة 💗",h_calm:"أيام هادية غالباً. اسألها كيف يومها.",h_soft:"يمكن تكون حساسة أكتر من العادة. خليك لطيف وطوّل بالك.",
   nudges:"اشتقتلك",nudge:"ابعت اشتقتلك",as_notify:"إشعار هادي",as_alert:"تنبيه (صوت واهتزاز)",sent:"وصلت اشتقتلك 💗",wait:"فيك تبعتها بعد",min:"دقيقة",got:"💗 اشتقتلك… من",back_nudge:"وأنا كمان",close:"إغلاق",seen:"شافها",unseen:"لسا ما شافها",from_me:"منك",
-  occ:"المناسبات",occ_title:"اسم المناسبة",occ_note:"ملاحظة أو تجهيزات (اختياري)",add:"إضافة",left:"باقي",ago:"مضى",today:"اليوم! 🎉",none:"ما في شي لسا",remove:"حذف",id:"البريد الإلكتروني أو رقم الهاتف مع رمز البلد",have:"عندي حساب",nohave:"إنشاء حساب جديد",bad_id:"اكتب بريداً صحيحاً، أو رقماً يبدأ بـ + ورمز البلد",short:"كلمة السر 6 أحرف على الأقل",
+  occ:"المناسبات",occ_title:"اسم المناسبة",occ_note:"ملاحظة أو تجهيزات (اختياري)",add:"إضافة",left:"باقي",ago:"مضى",today:"اليوم! 🎉",none:"ما في شي لسا",remove:"حذف",id:"البريد الإلكتروني (لازم إيميل حقيقي، رح يوصلك رمز تأكيد)",have:"عندي حساب",nohave:"إنشاء حساب جديد",bad_id:"اكتب بريداً إلكترونياً صحيحاً",short:"كلمة السر 6 أحرف على الأقل",
   wrong:"البيانات أو كلمة السر خاطئة",exists:"الحساب موجود، سجّل الدخول",closed:"التسجيل الجديد متوقف حالياً",
   chat:"المحادثة",settings:"الإعدادات",back:"رجوع",since:"مرتبطين من",days:"يوم",msgs:"رسالة",words:"كلمة",emojis:"إيموشن",
   reply:"رد",del_me:"حذف عندي",del_all:"حذف للجميع",cancel:"إلغاء",deleted:"🚫 رسالة محذوفة",sure_del:"متأكد من الحذف؟",photo:"📷 صورة",vid:"🎬 فيديو",aud:"🎤 صوت",
@@ -21,7 +21,7 @@ const T = {
   p_rest:"Tired days",p_up:"Energy returning",p_glow:"Bright days",p_calm:"Calm days",p_soft:"Sensitive days",
   h_rest:"She may be tired or uncomfortable. Be patient and spoil her.",h_up:"Her energy may be returning. A good time to plan something.",h_glow:"She may be missing you. Say something sweet 💗",h_calm:"Likely calm days. Ask about her day.",h_soft:"She may be more sensitive than usual. Be gentle.",
   nudges:"Miss you",nudge:"Send miss you",as_notify:"Quiet notice",as_alert:"Alert (sound and vibration)",sent:"Sent 💗",wait:"You can send again in",min:"min",got:"💗 Miss you… from",back_nudge:"Me too",close:"Close",seen:"Seen",unseen:"Not seen yet",from_me:"You",
-  occ:"Occasions",occ_title:"Occasion name",occ_note:"Note or preparations (optional)",add:"Add",left:"In",ago:"Passed",today:"Today! 🎉",none:"Nothing yet",remove:"Delete",id:"Email, or phone number with country code",have:"I have an account",nohave:"Create a new account",bad_id:"Enter a valid email, or a number starting with + and country code",short:"Password needs at least 6 characters",
+  occ:"Occasions",occ_title:"Occasion name",occ_note:"Note or preparations (optional)",add:"Add",left:"In",ago:"Passed",today:"Today! 🎉",none:"Nothing yet",remove:"Delete",id:"Email (a real one: we send you a confirmation code)",have:"I have an account",nohave:"Create a new account",bad_id:"Enter a valid email address",short:"Password needs at least 6 characters",
   wrong:"Wrong details or password",exists:"Account exists, please log in",closed:"New sign-ups are closed",
   chat:"Chat",settings:"Settings",back:"Back",since:"Together since",days:"days",msgs:"messages",words:"words",emojis:"emojis",
   reply:"Reply",del_me:"Delete for me",del_all:"Delete for everyone",cancel:"Cancel",deleted:"🚫 Message deleted",sure_del:"Delete?",photo:"📷 Photo",vid:"🎬 Video",aud:"🎤 Audio",
@@ -151,7 +151,7 @@ function showAuth(signup = !localStorage.getItem("hasAccount")){
   $("swap").onclick = ()=>showAuth(!signup);
   $("go").onclick = e => run(e.target, async()=>{
     const email = loginName($("ident").value), password = $("pass").value;
-    if (!email) throw new Error(t("bad_id"));
+    if (!email || (signup && email.endsWith("@phone.duvy.app"))) throw new Error(t("bad_id"));
     if (password.length < 6) throw new Error(t("short"));
     keep(null);
     let data;

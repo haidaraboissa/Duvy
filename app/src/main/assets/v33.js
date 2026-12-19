@@ -65,6 +65,8 @@ footer textarea#text{flex:1;min-width:0;min-height:46px;height:46px;max-height:1
 function applyBg(){
   let src = null; try { src = localStorage.getItem("bgimg"); } catch(e){}
   let d = document.getElementById("bgimg");
+  let off = false; try { off = localStorage.getItem("bgoff") === "1"; } catch(e){}
+  if (!src && !off) src = "welcome.webp";   // default background
   if (!src){ if (d) d.remove(); return; }
   if (!d){ d = document.createElement("div"); d.id = "bgimg"; document.body.prepend(d); }
   let op = .25; try { op = Number(localStorage.getItem("bgop") || .25); } catch(e){}
@@ -85,13 +87,13 @@ function bgControls(){
       const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement("canvas");
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      try { localStorage.setItem("bgimg", c.toDataURL("image/jpeg", .8)); applyBg(); } catch(e){ toast(t("bg_fail"), ()=>{}); }
+      try { localStorage.setItem("bgimg", c.toDataURL("image/jpeg", .8)); localStorage.removeItem("bgoff"); applyBg(); } catch(e){ toast(t("bg_fail"), ()=>{}); }
     };
     img.onerror = ()=>toast(t("bg_fail"), ()=>{});
     img.src = url; file.value = "";
   };
   range.oninput = ()=>{ try { localStorage.setItem("bgop", String(range.value / 100)); } catch(e){} applyBg(); };
-  clear.onclick = ()=>{ try { localStorage.removeItem("bgimg"); } catch(e){} applyBg(); };
+  clear.onclick = ()=>{ try { localStorage.removeItem("bgimg"); localStorage.setItem("bgoff","1"); } catch(e){} applyBg(); };
   row.append(pick, clear);
   return [title, row, lab, range, file];
 }
