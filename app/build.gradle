@@ -12,13 +12,6 @@ android {
         versionCode 70
         versionName "0.57"
     }
-    buildTypes {
-        release {
-            minifyEnabled false
-            if (System.getenv("DUVY_KEYSTORE")) signingConfig signingConfigs.release
-        }
-    }
-    lint { abortOnError false }
     // debug: test key only (never for publishing). release: upload key from CI secrets
     signingConfigs {
         release {
@@ -36,6 +29,13 @@ android {
             keyPassword "duvytest"
         }
     }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv("DUVY_KEYSTORE")) signingConfig signingConfigs.release
+        }
+    }
+    lint { abortOnError false }
 }
 
 dependencies {
