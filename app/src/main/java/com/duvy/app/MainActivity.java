@@ -229,8 +229,15 @@ public class MainActivity extends Activity {
         } catch (Exception e) { return 0; }
     }
 
+    private Billing billing;
+    private Billing billing() { if (billing == null) billing = new Billing(this, web); return billing; }
+
     private String command(JSONObject c) throws Exception {
         switch (c.getString("cmd")) {
+            case "bill_products": billing().products(); return "ok";
+            case "bill_buy": billing().buy(c.getString("sku"), c.getString("account")); return "ok";
+            case "bill_restore": billing().restore(); return "ok";
+            case "bill_ack": billing().ack(c.getString("token")); return "ok";
             case "setup": {
                 SharedPreferences.Editor e = prefs().edit();
                 // حساب أو ربط جديد: نبدأ العدّ من الصفر دون إشعارات قديمة

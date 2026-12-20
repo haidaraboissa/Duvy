@@ -9,8 +9,8 @@ android {
         applicationId "com.duvy.app"
         minSdk 24
         targetSdk 36
-        versionCode 70
-        versionName "0.57"
+        versionCode 71
+        versionName "0.58"
     }
     // debug: test key only (never for publishing). release: upload key from CI secrets
     signingConfigs {
@@ -41,4 +41,5 @@ android {
 dependencies {
     implementation platform("com.google.firebase:firebase-bom:33.7.0")
     implementation "com.google.firebase:firebase-messaging"
+    implementation "com.android.billingclient:billing:7.1.1"
 }
