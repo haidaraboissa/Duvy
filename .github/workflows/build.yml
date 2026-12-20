@@ -3,6 +3,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      task:
+        description: "apk = test APK, aab = release bundle for Google Play, key = make the upload key (run once)"
+        type: choice
+        options: [apk, aab, key]
+        default: apk
 permissions:
   contents: read
 jobs:
@@ -17,9 +23,54 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Build
+      - name: Build APK
+        if: ${{ github.event.inputs.task != 'aab' && github.event.inputs.task != 'key' }}
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
+        if: ${{ github.event.inputs.task != 'aab' && github.event.inputs.task != 'key' }}
         with:
           name: Duvy-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Restore upload key (if secrets exist)
+        if: ${{ github.event.inputs.task == 'aab' }}
+        env:
+          B64: ${{ secrets.DUVY_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$B64" ]; then
+            echo "$B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "DUVY_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "SIGNED=yes" >> "$GITHUB_ENV"
+          else
+            echo "No upload key secrets: building an UNSIGNED bundle (only to test the build)"
+          fi
+      - name: Build bundle
+        if: ${{ github.event.inputs.task == 'aab' }}
+        env:
+          DUVY_STORE_PASSWORD: ${{ secrets.DUVY_STORE_PASSWORD }}
+          DUVY_KEY_PASSWORD: ${{ secrets.DUVY_KEY_PASSWORD }}
+          DUVY_KEY_ALIAS: ${{ secrets.DUVY_KEY_ALIAS }}
+        run: gradle bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event.inputs.task == 'aab' }}
+        with:
+          name: ${{ env.SIGNED == 'yes' && 'Duvy-aab-signed' || 'Duvy-aab-UNSIGNED-test' }}
+          path: app/build/outputs/bundle/release/app-release.aab
+      - name: Generate upload key with random password
+        if: ${{ github.event.inputs.task == 'key' }}
+        run: |
+          set -e
+          PASS=$(openssl rand -hex 12)
+          keytool -genkeypair -keystore duvy-upload.jks -storetype PKCS12 -alias duvy-upload \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Duvy, O=Duvy, C=SY" -storepass "$PASS" -keypass "$PASS" >/dev/null 2>&1
+          mkdir out
+          mv duvy-upload.jks out/
+          base64 -w0 out/duvy-upload.jks > out/KEYSTORE_BASE64.txt
+          echo -n "$PASS" > out/PASSWORD.txt
+          printf 'Add these 4 secrets in GitHub (Settings > Secrets and variables > Actions):\nDUVY_KEYSTORE_BASE64 = content of KEYSTORE_BASE64.txt\nDUVY_STORE_PASSWORD = content of PASSWORD.txt\nDUVY_KEY_PASSWORD = content of PASSWORD.txt\nDUVY_KEY_ALIAS = duvy-upload\nKeep duvy-upload.jks and PASSWORD.txt safe (never in the repo).\n' > out/README.txt
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event.inputs.task == 'key' }}
+        with:
+          name: duvy-upload-key
+          path: out
+          retention-days: 1
