@@ -1,0 +1,26 @@
+name: Make upload key (run once)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate keystore with random passwords
+        run: |
+          set -e
+          PASS=$(openssl rand -hex 12)
+          keytool -genkeypair -v -keystore duvy-upload.jks -storetype PKCS12 -alias duvy-upload \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Duvy, O=Duvy, C=SY" -storepass "$PASS" -keypass "$PASS" >/dev/null 2>&1
+          mkdir out
+          mv duvy-upload.jks out/
+          base64 -w0 out/duvy-upload.jks > out/KEYSTORE_BASE64.txt
+          echo -n "$PASS" > out/PASSWORD.txt
+          printf 'Secrets to add in GitHub (Settings > Secrets and variables > Actions):\nDUVY_KEYSTORE_BASE64 = content of KEYSTORE_BASE64.txt\nDUVY_STORE_PASSWORD = content of PASSWORD.txt\nDUVY_KEY_PASSWORD = content of PASSWORD.txt\nDUVY_KEY_ALIAS = duvy-upload\nKeep duvy-upload.jks and PASSWORD.txt somewhere safe (not in the repo).\n' > out/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: duvy-upload-key
+          path: out
+          retention-days: 1

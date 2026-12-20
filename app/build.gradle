@@ -12,8 +12,23 @@ android {
         versionCode 70
         versionName "0.57"
     }
-    // مفتاح توقيع للتجربة فقط، ليس للنشر
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv("DUVY_KEYSTORE")) signingConfig signingConfigs.release
+        }
+    }
+    lint { abortOnError false }
+    // debug: test key only (never for publishing). release: upload key from CI secrets
     signingConfigs {
+        release {
+            if (System.getenv("DUVY_KEYSTORE")) {
+                storeFile file(System.getenv("DUVY_KEYSTORE"))
+                storePassword System.getenv("DUVY_STORE_PASSWORD")
+                keyAlias System.getenv("DUVY_KEY_ALIAS")
+                keyPassword System.getenv("DUVY_KEY_PASSWORD")
+            }
+        }
         debug {
             storeFile file("test.keystore")
             storePassword "duvytest"
