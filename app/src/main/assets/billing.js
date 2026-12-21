@@ -10,6 +10,9 @@ Object.assign(T.en, {bl_btn:"✨ Duvy+ subscription", bl_title:"Duvy+",
   bl_on:"Duvy+ is active ✓", bl_na:"Subscriptions are only available in the Google Play version.", bl_wait:"Confirming payment…", bl_done:"Duvy+ activated ✓",
   bl_fail:"Could not confirm the payment. Try “Restore my subscription” in a moment.", bl_pending:"Payment is pending, Duvy+ will turn on automatically.", bl_none:"No subscription found on your Google Play account."});
 
+Object.assign(T.ar, {bl_what:"شو بتاخد مع Duvy+", bl_f1:"🐻 حيوانات خاصة: دب وأرنب وسمكة وطائر", bl_f2:"🌸 زهور نادرة لحديقتكم", bl_f3:"🎆 هدايا متحركة: ألعاب نارية وورد وقلوب ونجوم وشجرة", bl_f4:"👑 هدايا التاج والجوهرة", bl_f5:"🎨 أنماط وألوان جديدة: زجاجي، بارز، نابض، ليلي، غروب، نعناع", bl_f6:"💌 رسائل للمستقبل بلا حد", bl_f7:"✏️ 10 رسومات باليوم بدل 2", bl_renew:"بيتجدد شهرياً لحد ما تلغيه. وبتقدر تلغيه بأي وقت من Google Play.", bl_free:"الدردشة والصور والصوت والذكريات والحديقة والألعاب وقطة وكلب كلها مجانية دائماً."});
+Object.assign(T.en, {bl_what:"What you get with Duvy+", bl_f1:"🐻 Special pets: bear, rabbit, fish and bird", bl_f2:"🌸 Rare flowers for your garden", bl_f3:"🎆 Animated gifts: fireworks, roses, hearts, stars and a tree", bl_f4:"👑 Crown and gem gifts", bl_f5:"🎨 New app styles and colours: glass, emboss, vibrant, night, sunset, mint", bl_f6:"💌 Unlimited letters to the future", bl_f7:"✏️ 10 drawings a day instead of 2", bl_renew:"Renews monthly until you cancel. You can cancel any time in Google Play.", bl_free:"Chat, photos, voice, memories, the garden, games, a cat and a dog are always free."});
+
 const BILL_PLANS = [["duvy_plus_couple","bl_couple","bl_couple_d","2.99"], ["duvy_plus_friends","bl_friends","bl_friends_d","3.99"]];
 let billPrices = {}, billFrom = null, billManual = false;
 const billNative = () => typeof native === "function" && location.host.indexOf("appassets") >= 0;
@@ -49,13 +52,17 @@ function showPlusScreen(from){
   const on = typeof PLUS !== "undefined" && PLUS && PLUS.plus;
   const cards = BILL_PLANS.map(([sku,n,d]) => `<div class="card"><b>${t(n)}</b><div>${t(d)}</div>
     <div dir="auto" id="bp_${sku}" style="margin:6px 0"></div>
-    <button class="faded" data-sku="${sku}">${t("bl_sub")}</button></div>`).join("");
-  screen(t("bl_title"), `<div class="page" id="bl_c">${on ? `<p><b>${t("bl_on")}</b></p>` : ""}
+    <button data-sku="${sku}">${t("bl_sub")}</button></div>`).join("");
+  const perks = [1,2,3,4,5,6,7].map(i => `<li>${t("bl_f"+i)}</li>`).join("");
+  screen(t("bl_title"), `<div class="page" id="bl_c">${on ? `<p><b>${t("bl_on")}</b></p>` : `<b>${t("bl_what")}</b><ul style="margin:6px 0;padding-inline-start:20px;line-height:1.7">${perks}</ul>`}
     ${on ? "" : cards}
+    <small>${t("bl_renew")}</small><small>${t("bl_free")}</small>
     <p id="bl_msg" style="min-height:1.4em"></p>
     <button class="alt" id="bl_rs">${t("bl_restore")}</button>
     <button class="alt" id="bl_mg">${t("bl_manage")}</button>
-    <button class="alt" id="bl_back">${t("back")}</button></div>`);
+    <button class="alt" id="bl_back">${t("back")}</button></div>`, typeof backButton==="function" ? backButton() : "");
+  if ($("back")) $("back").onclick = from;
+  if (typeof scrim === "function") scrim();
   fillPrices();
   $("bl_back").onclick = from;
   $("bl_mg").onclick = () => native({cmd:"openurl", url:"https://play.google.com/store/account/subscriptions"});

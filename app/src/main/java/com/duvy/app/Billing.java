@@ -65,12 +65,17 @@ class Billing implements PurchasesUpdatedListener {
                         details.put(pd.getProductId(), pd);
                         List<ProductDetails.SubscriptionOfferDetails> offers = pd.getSubscriptionOfferDetails();
                         if (offers != null && !offers.isEmpty())
-                            prices.put(pd.getProductId(), offers.get(0).getPricingPhases().getPricingPhaseList().get(0).getFormattedPrice());
+                            prices.put(pd.getProductId(), lastPrice(offers.get(0)));
                     }
                     send(out.put("prices", prices));
                 } catch (Exception e) { err("products", String.valueOf(e)); }
             });
         }, "products");
+    }
+
+    private static String lastPrice(ProductDetails.SubscriptionOfferDetails o) {
+        List<ProductDetails.PricingPhase> ph = o.getPricingPhases().getPricingPhaseList();
+        return ph.get(ph.size() - 1).getFormattedPrice();
     }
 
     void buy(String sku, String account) {

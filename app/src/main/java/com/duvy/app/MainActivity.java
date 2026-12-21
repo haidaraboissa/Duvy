@@ -271,6 +271,16 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(Intent.ACTION_VIEW, u));
                 return "ok";
             }
+            case "share": {
+                Intent sh = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, c.getString("text"));
+                startActivity(Intent.createChooser(sh, null));
+                return "ok";
+            }
+            case "mail": {
+                open(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:appduvy94@gmail.com"))
+                        .putExtra(Intent.EXTRA_SUBJECT, "Duvy " + c.optString("subject")));
+                return "ok";
+            }
             case "bgsettings": {
                 String[][] targets = {
                     {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
