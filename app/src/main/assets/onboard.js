@@ -1,10 +1,10 @@
 // 0.60: الشروط وحد 18، جولة تعريفية، دعوة الشريك، تواصل وتقييم، تحسينات شاشة الدخول
 Object.assign(T.ar, {id_ph:"البريد الإلكتروني", code_ph:"رمز شريكك", terms_lbl:"أوافق على سياسة الخصوصية وعمري 18 سنة أو أكثر", terms_need:"لازم توافق على الشروط لتكمل", age18:"Duvy للبالغين 18 سنة وما فوق",
   tr_1t:"دردشة لإلنا الاثنين بس", tr_1d:"مساحة خاصة إلك ولشريكك: رسائل وصور وصوت وذكريات.", tr_2t:"اهتموا بأشياء سوا", tr_2d:"ازرعوا حديقة، وربّوا حيوان، والعبوا ألعاب تقرّبكم.", tr_3t:"فاجئوا بعض", tr_3d:"ابعتوا هدايا ورسومات ورسائل بتنفتح بالمستقبل.", tr_4t:"جاهزين للربط؟", tr_4d:"اعمل رمز وابعتو لشريكك، أو اكتب الرمز اللي وصلك منه.", tr_next:"التالي", tr_skip:"تخطّي", tr_go:"يلا نبدأ",
-  inv_btn:"ادعُ شريكك", inv_text:"تعال نحكي عبر Duvy 💞 نزّل التطبيق: {url} وادخل رمز الربط: {code}", ct_btn:"تواصل معنا", rate_btn:"قيّم Duvy"});
+  inv_btn:"ادعُ شريكك", inv_text:"تعال نحكي عبر Duvy 💞 نزّل التطبيق: {url} وادخل رمز الربط: {code}", inv_btn_f:"شارك الدعوة", inv_text_f:"تعال نكون أصدقاء على Duvy 🎉 نزّل التطبيق: {url} وادخل رمز الدعوة: {code}", ct_btn:"تواصل معنا", rate_btn:"قيّم Duvy"});
 Object.assign(T.en, {id_ph:"Email address", code_ph:"Your partner's code", terms_lbl:"I agree to the Privacy Policy and I am 18 or older", terms_need:"Please accept the terms to continue", age18:"Duvy is for adults 18 and over",
   tr_1t:"A chat just for two", tr_1d:"A private space for you and your partner: messages, photos, voice and memories.", tr_2t:"Care for things together", tr_2d:"Grow a garden, look after a pet and play games that bring you closer.", tr_3t:"Surprise each other", tr_3d:"Send gifts, drawings and letters that open in the future.", tr_4t:"Ready to link?", tr_4d:"Create a code and send it to your partner, or enter the code they sent you.", tr_next:"Next", tr_skip:"Skip", tr_go:"Let's start",
-  inv_btn:"Invite your partner", inv_text:"Let's chat on Duvy 💞 Install the app: {url} and enter my link code: {code}", ct_btn:"Contact us", rate_btn:"Rate Duvy"});
+  inv_btn:"Invite your partner", inv_text:"Let's chat on Duvy 💞 Install the app: {url} and enter my link code: {code}", inv_btn_f:"Share invite", inv_text_f:"Join me on Duvy 🎉 Install the app: {url} and enter invite code: {code}", ct_btn:"Contact us", rate_btn:"Rate Duvy"});
 Object.entries({
   de:["Ich stimme der Datenschutzerklärung zu und bin mindestens 18 Jahre alt","Bitte stimme den Bedingungen zu","Duvy ist nur für Erwachsene ab 18"],
   es:["Acepto la política de privacidad y tengo 18 años o más","Acepta las condiciones para continuar","Duvy es solo para mayores de 18 años"],

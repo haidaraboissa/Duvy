@@ -183,7 +183,7 @@ function showFriendChat(withId){
     if (seen.has(m.id)) return; seen.add(m.id); last = Math.max(last, m.id);
     const mine = m.sender === session.uid, box = el("div","msg"+(mine ? " me" : "")+(m.faded ? " fr-faded" : ""));
     if (!withId && !mine) box.append(el("small","fr-sender",friendName(m.sender)));
-    const shownBody = m.deleted ? t("deleted") : m.kind === "nudge" ? "👉❤️ " + t("fr_miss") + (m.body === "alert" ? " 🔔" : "") : m.kind === "touch" ? "💗 " + t("fr_touch") : m.body;
+    const shownBody = m.deleted ? t("deleted") : m.kind === "nudge" ? "👉❤️ " + t("fr_miss") + (m.body === "alert" ? " 🔔" : "") : m.kind === "touch" ? "💗 " + t("fr_touch") : (heardText(m.body) || m.body);
     let special = !m.deleted && typeof friendBubbleBody === "function" ? friendBubbleBody(m) : null;
     const isMap = !m.deleted && m.kind === "text" && MAP.test(m.body || "");
     if (isMap){ special = el("a","",t("map")); special.href = m.body.match(MAP)[1]; special.target = "_blank"; special.rel = "noopener"; }
@@ -200,7 +200,7 @@ function showFriendChat(withId){
         const sv = el("button","",t("fr_mem_save")); sv.onclick = ()=>run(sv, async()=>{ await rpc("save_friend_memory", {p_msg:m.id}); pop.remove(); toast(t("fr_mem_saved"), ()=>{}); });
         acts.append(sv);
       }
-      if (mine && m.kind === "text" && !MAP.test(m.body || "")){
+      if (mine && m.kind === "text" && !MAP.test(m.body || "") && !HEARD.test(m.body || "")){
         const ed = el("button","",t("edit")); ed.onclick = ()=>{ pop.remove(); setEdit(m); };
         acts.append(ed);
       }
@@ -265,6 +265,7 @@ function showFriendSettings(){
   $("finv").onclick = e => run(e.target, async()=>{
     const c = await rpc("group_code");
     $("fcode").innerHTML = `<p>${t("fr_share")}</p><div class="code" id="fshown"></div>`; $("fshown").textContent = c;
+    if (typeof PLAY_URL !== "undefined"){ const sb = el("button","alt",t("inv_btn_f")); sb.onclick = () => nat({cmd:"share", text:t("inv_text_f").replace("{url}", PLAY_URL).replace("{code}", c)}); $("fcode").append(sb); }
   });
   $("fleave").onclick = async e => {
     if (await askBox(t("fr_leave_q"))) run(e.target, async()=>{ await rpc("leave_group"); friendGroup = null; await route(); });
