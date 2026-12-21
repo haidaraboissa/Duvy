@@ -1,10 +1,11 @@
 const T = {
  ar:{loc:"ابعت موقعي",loc_ask:"إرسال موقعك الحالي لشريكك مرة واحدة؟",loc_ok:"انبعت موقعك ✓",loc_fail:"تعذر تحديد الموقع. فعّل الـ GPS واسمح للتطبيق",map:"📍 افتح الموقع على الخريطة",
+  heard_song:"🎵 سمعنا أغنية:",heard_radio:"📻 سمعنا راديو:",
   mood:"مزاجي",mood_p:"مزاجها",last:"أول يوم من آخر موعد",cyc:"كل كم يوم بيتكرر؟",len:"كم يوم بيستمر؟",share:"بتحبي حبيبك يشوف مؤشر مزاجك ليراعيكي؟ (بيشوف المؤشر بس، مو التواريخ)",
   stop:"احذف بياناتي",saved:"انحفظ ✓",update:"حدّثي تاريخ آخر موعد ليرجع المؤشر",
   p_rest:"أيام تعب",p_up:"طاقة عم ترجع",p_glow:"أيام حلوة",p_calm:"أيام هادية",p_soft:"أيام حساسة",
   h_rest:"يمكن تكون تعبانة ومزعوجة هالأيام. تحمّلها ودلّلها، هي بتحبك.",h_up:"يمكن تكون طاقتها عم ترجع. وقت حلو لمشروع أو حديث سوا.",h_glow:"يمكن تكون مشتاقتلك. قلّلها كلمة حلوة 💗",h_calm:"أيام هادية غالباً. اسألها كيف يومها.",h_soft:"يمكن تكون حساسة أكتر من العادة. خليك لطيف وطوّل بالك.",
-  nudges:"اشتقتلك",nudge:"ابعت اشتقتلك",as_notify:"إشعار هادي",as_alert:"تنبيه (صوت واهتزاز)",sent:"وصلت اشتقتلك 💗",wait:"فيك تبعتها بعد",min:"دقيقة",got:"💗 اشتقتلك… من",back_nudge:"وأنا كمان",close:"إغلاق",seen:"شافها",unseen:"لسا ما شافها",from_me:"منك",
+  nudges:"اشتقتلك",nudge:"ابعت اشتقتلك",as_notify:"إشعار هادي (بدون صوت)",as_alert:"تنبيه (صوت إشعار عادي)",sent:"وصلت اشتقتلك 💗",wait:"فيك تبعتها بعد",min:"دقيقة",got:"💗 اشتقتلك… من",back_nudge:"وأنا كمان",close:"إغلاق",seen:"شافها",unseen:"لسا ما شافها",from_me:"منك",
   occ:"المناسبات",occ_title:"اسم المناسبة",occ_note:"ملاحظة أو تجهيزات (اختياري)",add:"إضافة",left:"باقي",ago:"مضى",today:"اليوم! 🎉",none:"ما في شي لسا",remove:"حذف",id:"البريد الإلكتروني (لازم إيميل حقيقي، رح يوصلك رمز تأكيد)",have:"عندي حساب",nohave:"إنشاء حساب جديد",bad_id:"اكتب بريداً إلكترونياً صحيحاً",short:"كلمة السر 6 أحرف على الأقل",
   wrong:"البيانات أو كلمة السر خاطئة",exists:"الحساب موجود، سجّل الدخول",closed:"التسجيل الجديد متوقف حالياً",
   chat:"المحادثة",settings:"الإعدادات",back:"رجوع",since:"مرتبطين من",days:"يوم",msgs:"رسالة",words:"كلمة",emojis:"إيموشن",
@@ -16,11 +17,12 @@ const T = {
   logout:"خروج",big:"الملف كبير، الحد 10 ميغا",bad:"نوع الملف غير مدعوم",mic:"تعذر استخدام الميكروفون",nokey:"المفتاح غير موجود. راجع خطوة SUPABASE_KEY وأعد البناء.",
   age:"التطبيق لعمر 18 سنة وما فوق",code_bad:"الكود خاطئ أو منتهي",net:"مشكلة بالاتصال، حاول مجدداً",confirm_email:"أوقف خيار Confirm email في Supabase"},
  en:{loc:"Send my location",loc_ask:"Send your current location to your partner once?",loc_ok:"Location sent ✓",loc_fail:"Could not get location. Turn on GPS and allow the app",map:"📍 Open location on map",
+  heard_song:"🎵 We listened to a song:",heard_radio:"📻 We listened to radio:",
   mood:"My mood",mood_p:"Her mood",last:"First day of your last period",cyc:"Repeats every how many days?",len:"Lasts how many days?",share:"Let your partner see your mood indicator so he can be considerate? (Indicator only, no dates)",
   stop:"Delete my data",saved:"Saved ✓",update:"Update your last date to restore the indicator",
   p_rest:"Tired days",p_up:"Energy returning",p_glow:"Bright days",p_calm:"Calm days",p_soft:"Sensitive days",
   h_rest:"She may be tired or uncomfortable. Be patient and spoil her.",h_up:"Her energy may be returning. A good time to plan something.",h_glow:"She may be missing you. Say something sweet 💗",h_calm:"Likely calm days. Ask about her day.",h_soft:"She may be more sensitive than usual. Be gentle.",
-  nudges:"Miss you",nudge:"Send miss you",as_notify:"Quiet notice",as_alert:"Alert (sound and vibration)",sent:"Sent 💗",wait:"You can send again in",min:"min",got:"💗 Miss you… from",back_nudge:"Me too",close:"Close",seen:"Seen",unseen:"Not seen yet",from_me:"You",
+  nudges:"Miss you",nudge:"Send miss you",as_notify:"Quiet notice (no sound)",as_alert:"Alert (normal notification sound)",sent:"Sent 💗",wait:"You can send again in",min:"min",got:"💗 Miss you… from",back_nudge:"Me too",close:"Close",seen:"Seen",unseen:"Not seen yet",from_me:"You",
   occ:"Occasions",occ_title:"Occasion name",occ_note:"Note or preparations (optional)",add:"Add",left:"In",ago:"Passed",today:"Today! 🎉",none:"Nothing yet",remove:"Delete",id:"Email (a real one: we send you a confirmation code)",have:"I have an account",nohave:"Create a new account",bad_id:"Enter a valid email address",short:"Password needs at least 6 characters",
   wrong:"Wrong details or password",exists:"Account exists, please log in",closed:"New sign-ups are closed",
   chat:"Chat",settings:"Settings",back:"Back",since:"Together since",days:"days",msgs:"messages",words:"words",emojis:"emojis",
@@ -331,7 +333,7 @@ function showChat(){
   const list = $("list"), seen = new Set(), known = new Map(), picked = new Set(), hidden = new Set();
   let last = 0, busy = null, replyTo = null, older = false, loadingOld = false, editSince = new Date(Date.now()-3*86400000).toISOString();
   const boxOf = id => list.querySelector(`[data-id="${id}"]`);
-  const preview = m => !m ? "…" : m.deleted ? t("deleted") : m.kind==="text" ? (MAP.test(m.body) ? t("map") : m.body.slice(0,80)) : t({image:"photo",video:"vid",audio:"aud"}[m.kind]) + (m.body ? " · "+m.body.slice(0,60) : "");
+  const preview = m => !m ? "…" : m.deleted ? t("deleted") : m.kind==="text" ? (MAP.test(m.body) ? t("map") : (heardText(m.body) || m.body).slice(0,80)) : t({image:"photo",video:"vid",audio:"aud"}[m.kind]) + (m.body ? " · "+m.body.slice(0,60) : "");
 
   function quoteText(box, m){
     const q = box.querySelector(".q");
@@ -343,7 +345,7 @@ function showChat(){
     $("count").textContent = picked.size;
     $("b_mem").hidden = ![...picked].every(id => !known.get(id).deleted);
     $("b_reply").hidden = picked.size!==1 || known.get([...picked][0]).deleted;
-    $("b_edit").hidden = !(picked.size===1 && (m => m.sender===session.uid && !m.deleted && m.kind==="text" && !MAP.test(m.body))(known.get([...picked][0])));
+    $("b_edit").hidden = !(picked.size===1 && (m => m.sender===session.uid && !m.deleted && m.kind==="text" && !MAP.test(m.body) && !HEARD.test(m.body))(known.get([...picked][0])));
     $("b_all").hidden = ![...picked].every(id => known.get(id).sender===session.uid && !known.get(id).deleted);
   }
   const clear = ()=>{ picked.clear(); selection(); };
@@ -429,7 +431,7 @@ function showChat(){
       box.append(c);
     } else if (m.kind==="text"){
       const c = document.createElement("div");
-      c.className = "content"; c.textContent = m.body; box.append(c);
+      c.className = "content"; c.textContent = heardText(m.body) || m.body; box.append(c);
     } else {
       if (m.kind==="file"){
         box.append(fileCard(m, "media_ack"));
@@ -624,11 +626,11 @@ function showNudges(){
 }
 
 function ring(){
-  if (navigator.vibrate) navigator.vibrate([400,150,400,150,400]);
+  if (navigator.vibrate) navigator.vibrate([200,100,200]);
   try {
     const a = new AudioContext(), o = a.createOscillator(), g = a.createGain();
-    o.frequency.value = 880; g.gain.value = .2; o.connect(g); g.connect(a.destination);
-    o.start(); o.stop(a.currentTime + .7); o.onended = ()=>a.close();
+    o.frequency.value = 880; g.gain.value = .12; o.connect(g); g.connect(a.destination);
+    o.start(); o.stop(a.currentTime + .35); o.onended = ()=>a.close();
   } catch(e){}
 }
 
@@ -745,6 +747,8 @@ const ping = () => { if (live && live.ping_partner) live.ping_partner(); };
 setInterval(connectLive, 3000);
 
 // ---- الموقع: يُرسل مرة واحدة بطلب صاحبه ----
+const HEARD = /^🎧(song|radio)\|([\s\S]+)$/;
+const heardText = b => { const x = HEARD.exec(b||""); return x ? t(x[1]==="radio" ? "heard_radio" : "heard_song")+" "+x[2] : null; };
 const MAP = /^📍 (https:\/\/maps\.google\.com\/\?q=-?\d+\.\d+,-?\d+\.\d+)$/;
 async function sendLocation(btn){
   if (!(await askBox(t("loc_ask")))) return;

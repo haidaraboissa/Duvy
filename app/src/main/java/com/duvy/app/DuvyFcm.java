@@ -19,7 +19,7 @@ import org.json.JSONObject;
 
 /** إشعارات الأصدقاء عبر Firebase والتطبيق مغلق. الرسالة تحمل نوع الحدث واسم المرسل فقط، لا نص الرسالة. */
 public class DuvyFcm extends FirebaseMessagingService {
-    private static final String PREFS = "duvy_push", ALERT = "alert";
+    private static final String PREFS = "duvy_push", ALERT = "alert2", SOFT = "soft2";
     static final String EVENTS = "events";
 
     static SharedPreferences prefs(Context c) {
@@ -55,7 +55,8 @@ public class DuvyFcm extends FirebaseMessagingService {
         Map<String, String> d = message.getData();
         String key = d.get("t");
         if (key == null || MainActivity.visible) return;
-        boolean alert = "1".equals(d.get("a"));
+        String mode = d.get("a") == null ? "0" : d.get("a");
+        boolean alert = "1".equals(mode), soft = "2".equals(mode);
         String name = d.get("n") == null ? "" : d.get("n");
         String body = "Duvy";
         try {
@@ -66,7 +67,7 @@ public class DuvyFcm extends FirebaseMessagingService {
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
             channels(nm);
-            b = new Notification.Builder(this, alert ? ALERT : EVENTS);
+            b = new Notification.Builder(this, alert ? ALERT : soft ? SOFT : EVENTS);
         } else {
             b = new Notification.Builder(this).setDefaults(Notification.DEFAULT_ALL).setPriority(Notification.PRIORITY_HIGH);
         }
@@ -89,11 +90,18 @@ public class DuvyFcm extends FirebaseMessagingService {
                 new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
         ev.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
         nm.createNotificationChannel(ev);
+        nm.deleteNotificationChannel("alert");
         NotificationChannel alert = new NotificationChannel(ALERT, "Duvy 🔔", NotificationManager.IMPORTANCE_HIGH);
         alert.enableVibration(true);
-        alert.setVibrationPattern(new long[]{0, 500, 200, 500, 200, 500});
-        alert.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
-                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build());
+        alert.setVibrationPattern(new long[]{0, 250, 120, 250});
+        alert.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
         nm.createNotificationChannel(alert);
+        nm.deleteNotificationChannel("alert");
+        NotificationChannel soft = new NotificationChannel(SOFT, "Duvy 🤍", NotificationManager.IMPORTANCE_LOW);
+        soft.setSound(null, null);
+        soft.enableVibration(false);
+        soft.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+        nm.createNotificationChannel(soft);
     }
 }

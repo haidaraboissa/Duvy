@@ -248,7 +248,7 @@ function memoryCard(m){
   const date = d => new Date(d).toLocaleDateString(lang);
   if (m.type==="chat"){
     card.append(el("small","",t("m_chat")+" · "+date(m.rows[0].created_at)));
-    m.rows.forEach(r => card.append(el("div","said", nameOf(r.sender)+": "+(r.kind==="text" ? r.body : "📎 "+(r.body||"")))));
+    m.rows.forEach(r => card.append(el("div","said", nameOf(r.sender)+": "+(r.kind==="text" ? (heardText(r.body) || r.body) : "📎 "+(r.body||"")))));
   } else if (m.type==="photo"){
     const img = el("img"); signed(img, m.path).catch(()=>{});
     card.append(el("small","",t("m_photo")+" "+nameOf(m.sender)+" · "+date(m.at)), img);

@@ -204,7 +204,7 @@ function showMemories(){
     } else if (m.type==="drawing"){
       const img = el("img"); thumb.append(img); signed(img, m.media_path).catch(()=>{}); zoom(img);
     } else if (m.kind==="text"){
-      thumb.classList.add("tt"); thumb.textContent = "💬"; info.append(el("div","said",m.body));
+      thumb.classList.add("tt"); thumb.textContent = "💬"; info.append(el("div","said",(typeof heardText==="function" && heardText(m.body)) || m.body));
     } else if (m.kind==="audio"){
       thumb.classList.add("tt"); thumb.textContent = "🎵";
       const a = el("audio"); a.controls = true; a.preload = "metadata"; info.append(a); loadMedia(m, a, "media_ack");

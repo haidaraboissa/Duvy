@@ -40,7 +40,7 @@ import org.json.JSONTokener;
 /** تسأل السيرفر عن الجديد حتى والتطبيق مسكر. لا تستلم أي نص من الرسائل. */
 public class DuvyService extends Service {
     static final String PREFS = "duvy";
-    private static final String QUIET = "quiet2", EVENTS = "events", ALERT = "alert";
+    private static final String QUIET = "quiet2", EVENTS = "events", ALERT = "alert2", SOFT = "soft2";
     private HandlerThread thread;
     private Handler worker;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -137,12 +137,18 @@ public class DuvyService extends Service {
         quiet.setShowBadge(false);
         nm.createNotificationChannel(quiet);
         nm.createNotificationChannel(new NotificationChannel(EVENTS, "Duvy 💌", NotificationManager.IMPORTANCE_HIGH));
+        nm.deleteNotificationChannel("alert");
         NotificationChannel alert = new NotificationChannel(ALERT, "Duvy 🔔", NotificationManager.IMPORTANCE_HIGH);
         alert.enableVibration(true);
-        alert.setVibrationPattern(new long[]{0, 500, 200, 500, 200, 500});
-        alert.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
-                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build());
+        alert.setVibrationPattern(new long[]{0, 250, 120, 250});
+        alert.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
         nm.createNotificationChannel(alert);
+        NotificationChannel soft = new NotificationChannel(SOFT, "Duvy 🤍", NotificationManager.IMPORTANCE_LOW);
+        soft.setSound(null, null);
+        soft.enableVibration(false);
+        soft.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+        nm.createNotificationChannel(soft);
     }
 
     private Notification.Builder builder(String channel) {
@@ -195,12 +201,14 @@ public class DuvyService extends Service {
 
     private Floaty floaty;
 
-    private void notice(int id, String key, boolean alert) {
+    private void notice(int id, String key, boolean alert) { notice(id, key, alert ? ALERT : EVENTS); }
+
+    private void notice(int id, String key, String channel) {
         if (floaty != null) floaty.say(text(key));
-        Notification.Builder b = builder(alert ? ALERT : EVENTS).setSmallIcon(R.drawable.ic_g_heart)
+        Notification.Builder b = builder(channel).setSmallIcon(R.drawable.ic_g_heart)
                 .setContentTitle("Duvy").setContentText(text(key)).setAutoCancel(true)
                 .setVisibility(Notification.VISIBILITY_PRIVATE);
-        if (Build.VERSION.SDK_INT < 26) b.setDefaults(Notification.DEFAULT_ALL).setPriority(Notification.PRIORITY_HIGH);
+        if (Build.VERSION.SDK_INT < 26 && !SOFT.equals(channel)) b.setDefaults(Notification.DEFAULT_ALL).setPriority(Notification.PRIORITY_HIGH);
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(id, b.build());
     }
 
@@ -263,7 +271,7 @@ public class DuvyService extends Service {
         if (nudge != null && nudge.optLong("id") > p.getLong("nudge", 0)) {
             e.putLong("nudge", nudge.optLong("id"));
             e.apply();
-            if (tell) notice(20, "nudge", "alert".equals(nudge.optString("style")));
+            if (tell) notice(20, "nudge", "alert".equals(nudge.optString("style")) ? ALERT : SOFT);
         }
         for (String key : new String[]{"upset", "mood"}) {
             String now = r.isNull(key) ? "" : r.optString(key);
