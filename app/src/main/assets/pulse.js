@@ -25,10 +25,11 @@
     return inflight;
   }
   const clone = d => d == null ? d : JSON.parse(JSON.stringify(d));
+  window.__pulse = getPulse;
   window.api = api = async function(path, opt, retry){
     const method = ((opt && opt.method) || ((opt && (opt.json !== undefined || opt.body)) ? "POST" : "GET")).toUpperCase();
     if (method !== "GET") {
-      if (!/rpc\/(couple_pulse|heartbeat|partner_typing|game_news|friend_games|plus_info|app_config|couple_stats|my_couple|my_friends|has_plus)\b/.test(path)) { stale = Date.now(); for (const k in cache) delete cache[k]; pulseAt = 0; }
+      if (!/rpc\/(couple_pulse|heartbeat|partner_typing|game_news|friend_games|plus_info|app_config|couple_stats|my_couple|my_friends|has_plus|list_reactions)\b/.test(path)) { stale = Date.now(); for (const k in cache) delete cache[k]; pulseAt = 0; }
       return rawApi(path, opt, retry);
     }
     const topic = !off && typeof couple !== "undefined" && couple ? topicOf(path) : null;
