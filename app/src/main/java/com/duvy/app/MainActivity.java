@@ -47,12 +47,15 @@ public class MainActivity extends Activity {
         saveUri = null;
     }
 
+    private FrameLayout rootView;
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
         // Android 15+ draws edge-to-edge: pad the page by the system bars and the keyboard ourselves
         FrameLayout root = new FrameLayout(this);
+        rootView = root;
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         root.setOnApplyWindowInsetsListener((v, ins) -> {
@@ -269,6 +272,27 @@ public class MainActivity extends Activity {
                 Uri u = Uri.parse(c.getString("url"));
                 if (!"https".equals(u.getScheme()) || !("play.google.com".equals(u.getHost()) || "github.com".equals(u.getHost()) || "haidaraboissa.github.io".equals(u.getHost()))) return "no";
                 startActivity(new Intent(Intent.ACTION_VIEW, u));
+                return "ok";
+            }
+            case "bars": {
+                final boolean dark = c.optBoolean("dark");
+                runOnUiThread(() -> {
+                    if (rootView != null) {
+                        if (dark) rootView.setBackgroundColor(0xFF15121F); else rootView.setBackground(null);
+                    }
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        WindowInsetsController wc = getWindow().getInsetsController();
+                        if (wc != null) {
+                            int m = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                            wc.setSystemBarsAppearance(dark ? 0 : m, m);
+                        }
+                    }
+                });
+                return "ok";
+            }
+            case "widget": {
+                if (c.optBoolean("clear")) DuvyWidget.clear(this);
+                else DuvyWidget.save(this, c.optString("partner"), c.optLong("since"), c.optBoolean("locked"), c.optString("days"), c.optString("lock"));
                 return "ok";
             }
             case "share": {

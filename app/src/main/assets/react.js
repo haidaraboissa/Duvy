@@ -40,7 +40,7 @@
         }
       });
     };
-    const refresh = async () => { try { rx = await rpc("list_reactions") || []; paint(); } catch(e){} };
+    const refresh = async () => { try { const r0 = await rpc("list_reactions"); rx = Array.isArray(r0) ? r0 : []; paint(); } catch(e){} };
     new MutationObserver(paint).observe(list, {childList:true});
     refresh();
     (async function loop(){
