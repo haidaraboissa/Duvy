@@ -1,35 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="12dp"
     android:background="@drawable/widget_bg">
-    <TextView
-        android:id="@+id/w_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="💗 Duvy"
-        android:textColor="#FFFFFF"
-        android:textSize="14sp"
-        android:maxLines="1" />
-    <TextView
-        android:id="@+id/w_days"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="—"
-        android:textColor="#FFFFFF"
-        android:textStyle="bold"
-        android:textSize="26sp"
-        android:maxLines="1" />
-    <TextView
-        android:id="@+id/w_sub"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="#F3E8FF"
-        android:textSize="12sp"
-        android:maxLines="2"
-        android:gravity="center" />
-</LinearLayout>
+    <ViewFlipper
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:autoStart="true"
+        android:flipInterval="1800"
+        android:inAnimation="@android:anim/fade_in"
+        android:outAnimation="@android:anim/fade_out">
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_stars_0" />
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_stars_1" />
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_stars_2" />
+    </ViewFlipper>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="12dp">
+        <TextView
+            android:id="@+id/w_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="💗 Duvy"
+            android:textColor="#FFD9EC"
+            android:fontFamily="serif"
+            android:textStyle="italic"
+            android:textSize="16sp"
+            android:shadowColor="#FF5FB0"
+            android:shadowRadius="8"
+            android:maxLines="1" />
+        <TextView
+            android:id="@+id/w_days"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="—"
+            android:textColor="#FFE9A8"
+            android:fontFamily="serif"
+            android:textStyle="bold"
+            android:textSize="34sp"
+            android:shadowColor="#FFB300"
+            android:shadowRadius="14"
+            android:maxLines="1" />
+        <TextView
+            android:id="@+id/w_sub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#F3E8FF"
+            android:fontFamily="sans-serif-light"
+            android:letterSpacing="0.12"
+            android:textSize="12sp"
+            android:maxLines="2"
+            android:gravity="center" />
+    </LinearLayout>
+</FrameLayout>
