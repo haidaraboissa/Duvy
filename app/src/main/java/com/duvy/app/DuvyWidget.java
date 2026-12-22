@@ -54,7 +54,7 @@ public class DuvyWidget extends AppWidgetProvider {
             long days = Math.max(0, (System.currentTimeMillis() - since) / 86400000L);
             v.setTextViewText(R.id.w_title, "♥ " + partner + " ♥");
             v.setTextViewText(R.id.w_days, String.valueOf(days));
-            v.setTextViewText(R.id.w_sub, "✦ " + p.getString("days", "days") + " ✦");
+            v.setTextViewText(R.id.w_sub, p.getString("days", "days"));
         }
         Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));

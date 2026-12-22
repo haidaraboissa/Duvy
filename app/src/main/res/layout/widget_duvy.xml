@@ -18,42 +18,58 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:padding="12dp">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
         <TextView
             android:id="@+id/w_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="3"
+            android:gravity="center"
             android:text="💗 Duvy"
             android:textColor="#FFD9EC"
             android:fontFamily="serif"
             android:textStyle="italic"
             android:textSize="16sp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="26sp"
             android:shadowColor="#FF5FB0"
             android:shadowRadius="8"
-            android:maxLines="1" />
+            android:maxLines="2" />
         <TextView
             android:id="@+id/w_days"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="3"
+            android:gravity="center"
             android:text="—"
             android:textColor="#FFE9A8"
             android:fontFamily="serif"
             android:textStyle="bold"
-            android:textSize="34sp"
+            android:textSize="30sp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="12sp"
+            android:autoSizeMaxTextSize="64sp"
             android:shadowColor="#FFB300"
             android:shadowRadius="14"
             android:maxLines="1" />
         <TextView
             android:id="@+id/w_sub"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="2"
+            android:gravity="center"
             android:textColor="#F3E8FF"
             android:fontFamily="sans-serif-light"
-            android:letterSpacing="0.12"
             android:textSize="12sp"
-            android:maxLines="2"
-            android:gravity="center" />
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMaxTextSize="20sp"
+            android:maxLines="2" />
     </LinearLayout>
 </FrameLayout>
