@@ -5,7 +5,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-const MODEL = Deno.env.get("AI_MODEL") || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const MODEL_PLUS = Deno.env.get("AI_MODEL") || "@cf/meta/llama-3.3-70b-instruct-fp8-fast"; // أقوى: لمشتركي Plus
+const MODEL_FREE = Deno.env.get("AI_MODEL_FREE") || "@cf/meta/llama-3.1-8b-instruct"; // أخف وأرخص: للمجاني
+const COST_PLUS = 40, COST_FREE = 7, DAILY_CAP = Number(Deno.env.get("AI_DAILY_CAP") || 9000); // تقدير وحدات Neurons، الحصة المجانية 10000
 const TOPICS: Record<string, string> = {
   activity: "اقترح نشاطاً بسيطاً ينفّذه الشريكان معاً هذا الأسبوع.",
   gift: "اقترح فكرة هدية أو مفاجأة صغيرة مناسبة لهما.",
@@ -67,14 +69,32 @@ Deno.serve(async (req) => {
   const ctx = await db.rpc("ai_context");
   if (ctx.error) return json({ text: pick(topic), fallback: "ctx", left: st.data.left });
 
-  const messages: { role: string; content: string }[] = [{ role: "system", content: SYSTEM }, { role: "user", content: "<data>" + JSON.stringify(shape(ctx.data)) + "</data>" }];
+  const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const d = ctx.data || {};
+  const personal = (d.gifts?.length || 0) + (d.listened?.length || 0) + (d.games?.length || 0) + (d.occasions?.length || 0) > 0 || !!d.shared_messages;
+  // طلب عام (بدون نص من المستخدم): لا نرسل أي بيانات شخصية، ويمكن مشاركة الجواب عبر الذاكرة المؤقتة
+  const generic = !userText && chat.length === 0 && (topic === "question" || topic === "talk" || !personal);
+  if (generic) {
+    const since = new Date(Date.now() - 86400000).toISOString();
+    const { data: rows } = await svc.from("ai_cache").select("body").eq("topic", topic).gte("created_at", since).order("id", { ascending: false }).limit(8);
+    if (rows && rows.length >= 4) {
+      const left = await db.rpc("ai_take");
+      return json({ text: rows[Math.floor(Math.random() * rows.length)].body, left: typeof left.data === "number" ? left.data : st.data.left - 1, cached: true });
+    }
+  }
+  const plus = !!st.data.plus, model = plus ? MODEL_PLUS : MODEL_FREE;
+  const okBudget = await svc.rpc("ai_budget_take", { p_cost: plus ? COST_PLUS : COST_FREE, p_cap: DAILY_CAP });
+  if (!okBudget.data) return json({ text: pick(topic), fallback: "budget", left: st.data.left });
+
+  const messages: { role: string; content: string }[] = [{ role: "system", content: SYSTEM }];
+  if (!generic) messages.push({ role: "user", content: "<data>" + JSON.stringify(shape(ctx.data)) + "</data>" });
   for (const m of chat) messages.push({ role: m.r === "ai" ? "assistant" : "user", content: m.t });
   messages.push({ role: "user", content: userText || TOPICS[topic] });
 
   try {
     const acc = (Deno.env.get("CF_ACCOUNT_ID") || "").trim(), tok = (Deno.env.get("CF_AI_TOKEN") || "").trim();
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
-    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${acc}/ai/run/${MODEL}`, {
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${acc}/ai/run/${model}`, {
       method: "POST", signal: ctl.signal, headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" },
       body: JSON.stringify({ messages, max_tokens: 160, temperature: 0.7 }),
     });
@@ -82,6 +102,7 @@ Deno.serve(async (req) => {
     const j = await r.json();
     const text = String(j?.result?.response || "").trim();
     if (!j?.success || text.length < 4) return json({ text: pick(topic), fallback: "ai", left: st.data.left });
+    if (generic) await svc.from("ai_cache").insert({ topic, body: text.slice(0, 600) });
     const left = await db.rpc("ai_take");
     return json({ text: text.slice(0, 600), left: typeof left.data === "number" ? left.data : st.data.left - 1, shared: !!ctx.data?.shared_messages });
   } catch (_) {
