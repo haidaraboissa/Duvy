@@ -302,7 +302,8 @@ public class MainActivity extends Activity {
             }
             case "mail": {
                 open(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:appduvy94@gmail.com"))
-                        .putExtra(Intent.EXTRA_SUBJECT, "Duvy " + c.optString("subject")));
+                        .putExtra(Intent.EXTRA_SUBJECT, "Duvy " + c.optString("subject"))
+                        .putExtra(Intent.EXTRA_TEXT, c.optString("body")));
                 return "ok";
             }
             case "bgsettings": {
