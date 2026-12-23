@@ -18,7 +18,7 @@
   const css = document.createElement("style");
   css.textContent = `
   .rb{position:relative;aspect-ratio:1248/832;width:100%;max-width:420px;margin:0 auto;border-radius:22px;overflow:hidden;background:#0d1117 url(img/robot.webp) center/100% 100% no-repeat;box-shadow:0 10px 24px #0006}
-  .rb .scr{position:absolute;left:18.9%;top:13.4%;width:62.3%;height:70%;border-radius:11%/14%;background:radial-gradient(ellipse at 50% 40%,#08150b,#020403);box-shadow:inset 0 0 22px #000;overflow:hidden;color:${G};font-family:ui-monospace,Menlo,monospace;text-shadow:0 0 6px ${G}}
+  .rb .scr{position:absolute;left:18.4%;top:13%;width:63.2%;height:71%;border-radius:12%/16%;background:radial-gradient(ellipse at 50% 40%,#08150b,#020403);box-shadow:inset 0 0 22px #000;overflow:hidden;color:${G};font-family:ui-monospace,Menlo,monospace;text-shadow:0 0 6px ${G}}
   .rb .eyes{position:absolute;left:0;right:0;top:22%;height:46%;transition:top .5s,height .5s}
   .rb .eyes svg{width:100%;height:100%;overflow:visible}
   .rb .eyes .e{transform-box:fill-box;transform-origin:50% 55%;animation:rbBlink 4.6s infinite;filter:drop-shadow(0 0 9px ${G})}
