@@ -17,27 +17,24 @@
   const heart = (x, y, s, cls = "") => `<path class="${cls}" transform="translate(${x} ${y}) scale(${s})" d="M0 14 C-22 -2 -14 -26 0 -14 C14 -26 22 -2 0 14Z" fill="${G}"/>`;
   const css = document.createElement("style");
   css.textContent = `
-  .rb{position:relative;aspect-ratio:1.28;width:100%;max-width:360px;margin:0 auto;filter:drop-shadow(0 10px 18px #0005)}
-  .rb .head{position:absolute;inset:6% 6% 0;border-radius:34% / 30%;background:linear-gradient(160deg,#fff,#d9dde6);box-shadow:inset 0 -8px 14px #0002,inset 0 4px 8px #fff}
-  .rb .ear{position:absolute;top:36%;width:5%;height:24%;background:#2c3038;border-radius:8px}.rb .ear::after{content:"";position:absolute;inset:25% 25%;border-radius:6px;background:${G};box-shadow:0 0 8px ${G}}
-  .rb .ear.l{left:1%}.rb .ear.r{right:1%}
-  .rb .ant{position:absolute;left:50%;top:0;width:3px;height:9%;background:#cfd4de;margin-left:-1.5px}.rb .ant::before{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:${G};box-shadow:0 0 12px ${G};animation:rbPulse 1.6s ease-in-out infinite}
-  .rb .scr{position:absolute;inset:16% 14% 14%;border-radius:22%/26%;background:radial-gradient(ellipse at 50% 40%,#0b1a0e,#030504);box-shadow:inset 0 0 18px #000,0 0 0 4px #2a2e36;overflow:hidden;color:${G};font-family:ui-monospace,Menlo,monospace;text-shadow:0 0 6px ${G}}
-  .rb .eyes{position:absolute;left:0;right:0;top:20%;height:46%;transition:top .5s,height .5s,transform .5s}
+  .rb{position:relative;aspect-ratio:1248/832;width:100%;max-width:420px;margin:0 auto;border-radius:22px;overflow:hidden;background:#0d1117 url(img/robot.webp) center/100% 100% no-repeat;box-shadow:0 10px 24px #0006}
+  .rb .scr{position:absolute;left:18.9%;top:13.4%;width:62.3%;height:70%;border-radius:11%/14%;background:radial-gradient(ellipse at 50% 40%,#08150b,#020403);box-shadow:inset 0 0 22px #000;overflow:hidden;color:${G};font-family:ui-monospace,Menlo,monospace;text-shadow:0 0 6px ${G}}
+  .rb .eyes{position:absolute;left:0;right:0;top:22%;height:46%;transition:top .5s,height .5s}
   .rb .eyes svg{width:100%;height:100%;overflow:visible}
-  .rb .eyes .e{transform-box:fill-box;transform-origin:50% 55%;animation:rbBlink 4.6s infinite;filter:drop-shadow(0 0 7px ${G})}
-  .rb .smile{position:absolute;left:38%;right:38%;top:72%;height:8%;border-bottom:3px solid ${G};border-radius:0 0 50% 50%;box-shadow:0 6px 8px -6px ${G};transition:opacity .4s}
-  .rb .tag{position:absolute;font-size:clamp(6px,1.9vw,9px);line-height:1.2;opacity:.8;letter-spacing:.5px}.rb .tag.a{left:6%;top:8%}.rb .tag.b{right:6%;top:8%;text-align:right}
+  .rb .eyes .e{transform-box:fill-box;transform-origin:50% 55%;animation:rbBlink 4.6s infinite;filter:drop-shadow(0 0 9px ${G})}
+  .rb .smile{position:absolute;left:41%;right:41%;top:74%;height:6%;border-bottom:3px solid ${G};border-radius:0 0 50% 50%;box-shadow:0 6px 8px -6px ${G};transition:opacity .4s}
+  .rb .blush{position:absolute;top:66%;font-size:clamp(7px,2.4vw,11px);letter-spacing:2px;opacity:.75;transition:opacity .4s}.rb .blush.l{left:12%}.rb .blush.r{right:12%}
+  .rb .tag{position:absolute;font-size:clamp(6px,1.9vw,9px);line-height:1.2;opacity:.85;letter-spacing:.5px}.rb .tag.a{left:5%;top:6%}.rb .tag.b{right:5%;top:6%;text-align:right}
   .rb .fl{position:absolute;bottom:-10%;font-size:clamp(8px,2.6vw,13px);opacity:0;animation:rbFloat 5s linear infinite}
-  .rb .txt{position:absolute;left:7%;right:7%;top:36%;bottom:6%;overflow:hidden;font-size:clamp(11px,3.5vw,15px);line-height:1.55;text-align:center;direction:rtl;opacity:0;transition:opacity .3s;font-family:inherit;display:flex;align-items:center;justify-content:center}
-  .rb.talk .eyes{top:5%;height:26%}.rb.talk .smile{opacity:0}.rb.talk .txt{opacity:1}.rb.talk .tag{opacity:.35}
-  .rb .nm{position:absolute;left:0;right:0;bottom:3%;text-align:center;font-size:clamp(6px,1.9vw,9px);opacity:.7}
+  .rb .txt{position:absolute;left:6%;right:6%;top:34%;bottom:12%;overflow:hidden;font-size:clamp(11px,3.6vw,16px);line-height:1.6;text-align:center;direction:rtl;opacity:0;transition:opacity .3s;font-family:inherit;display:flex;align-items:center;justify-content:center}
+  .rb.talk .eyes{top:4%;height:24%}.rb.talk .smile,.rb.talk .blush{opacity:0}.rb.talk .txt{opacity:1}.rb.talk .tag{opacity:.35}
+  .rb .nm{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-size:clamp(6px,1.9vw,9px);opacity:.8}
   @keyframes rbBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
   @keyframes rbPulse{0%,100%{opacity:.5}50%{opacity:1}}
   @keyframes rbFloat{0%{transform:translateY(0) scale(.7);opacity:0}15%{opacity:.9}100%{transform:translateY(-190px) scale(1.2);opacity:0}}
   .rb .caret::after{content:"▌";animation:rbPulse .8s steps(2) infinite}
-  #aimini{display:flex;align-items:center;justify-content:center;padding:0;width:76px;height:60px;border-radius:18px;background:linear-gradient(160deg,#fff,#d9dde6)!important;box-shadow:0 4px 10px #0004;border:0;position:relative}
-  #aimini .ms{position:absolute;inset:11% 12% 12%;border-radius:10px;background:#050806;overflow:hidden}
+  #aimini{display:flex;align-items:center;justify-content:center;padding:0;width:82px;height:63px;border-radius:16px;background:#0d1117 url(img/robot_head.webp) center/cover no-repeat!important;box-shadow:0 4px 10px #0004;border:0;position:relative;overflow:hidden}
+  #aimini .ms{position:absolute;left:19%;top:16%;width:62%;height:62%;border-radius:9px;background:radial-gradient(#08150b,#020403);overflow:hidden}
   #aimini svg{width:100%;height:100%}
   #aimini .e{transform-box:fill-box;transform-origin:50% 55%;animation:rbBlink 4.6s infinite;filter:drop-shadow(0 0 3px ${G})}
   #aimini .h{animation:rbMini 3s ease-in-out infinite;opacity:0}#aimini .h2{animation-delay:1.4s}
@@ -50,13 +47,12 @@
   #aiscr .share label{display:flex;gap:8px;align-items:center;font-weight:700}#aiscr .share input{width:auto;flex:none;box-shadow:none}`;
   document.head.append(css);
 
-  function robot(withText){
+  function robot(){
     const w = el("div", "rb");
-    const eyes = `<svg viewBox="0 0 200 90"><g class="e">${heart(55, 45, 1.9)}</g><g class="e">${heart(145, 45, 1.9)}</g></svg>`;
+    const eyes = `<svg viewBox="0 0 200 90"><g class="e">${heart(58, 45, 2.1)}</g><g class="e">${heart(142, 45, 2.1)}</g></svg>`;
     let fl = ""; for (let i = 0; i < 6; i++) fl += `<span class="fl" style="left:${8 + i * 15}%;animation-delay:${i * .9}s">♥</span>`;
-    w.innerHTML = `<div class="ant"></div><div class="head"></div><div class="ear l"></div><div class="ear r"></div>
-      <div class="scr"><div class="tag a">♡ LOVE MODE<br>ON</div><div class="tag b">♡♡♡<br>STATUS<br>HAPPY</div>${fl}
-      <div class="eyes">${eyes}</div><div class="smile"></div><div class="txt"><span class="t"></span></div><div class="nm">DUVY ♡</div></div>`;
+    w.innerHTML = `<div class="scr"><div class="tag a">♡ LOVE MODE<br>ON</div><div class="tag b">♡♡♡<br>SYSTEM<br>STATUS<br>HAPPY</div>${fl}
+      <div class="eyes">${eyes}</div><span class="blush l">////</span><span class="blush r">////</span><div class="smile"></div><div class="txt"><span class="t"></span></div><div class="nm">YOU MAKE MY WORLD BRIGHTER ♡</div></div>`;
     return w;
   }
   function typeInto(w, text){
@@ -67,7 +63,7 @@
   }
   function miniButton(){
     const b = el("button", "", ""); b.id = "aimini"; b.setAttribute("aria-label", t("ai_mini"));
-    b.innerHTML = `<span class="ms"><svg viewBox="0 0 60 34"><g class="e">${heart(18, 17, .72)}</g><g class="e">${heart(42, 17, .72)}</g>
+    b.innerHTML = `<span class="ms"><svg viewBox="0 0 60 34"><g class="e">${heart(19, 19, .8)}</g><g class="e">${heart(41, 19, .8)}</g>
       <text class="h" x="6" y="30" font-size="7" fill="${G}">♥</text><text class="h h2" x="48" y="30" font-size="7" fill="${G}">♥</text></svg></span>`;
     b.onclick = showAI;
     return b;
