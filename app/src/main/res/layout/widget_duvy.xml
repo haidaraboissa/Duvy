@@ -40,7 +40,7 @@
             android:autoSizeMaxTextSize="26sp"
             android:shadowColor="#FF5FB0"
             android:shadowRadius="8"
-            android:maxLines="2" />
+            android:maxLines="1" />
         <TextView
             android:id="@+id/w_days"
             android:layout_width="0dp"
