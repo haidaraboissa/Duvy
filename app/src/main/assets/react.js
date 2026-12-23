@@ -1,27 +1,34 @@
-/* Emoji reactions on chat messages (couple mode). */
+/* Animated sticker reactions on chat messages (couple mode). */
 (() => {
-  const EMO = ["👍","❤️","😂","😮","😢","🔥"];
+  const IMG = {"😂":"laugh","😢":"sad","😮":"wow","👌":"ok","🔥":"fire","❤️":"heart"};
+  const EMO = Object.keys(IMG);
+  const pic = (e, cls) => { const n = IMG[e]; if (!n) return el("span", "", e); const i = el("img", "emo " + n + (cls ? " " + cls : "")); i.src = "emo/" + n + ".png"; i.alt = e; i.draggable = false; return i; };
   const css = document.createElement("style");
-  css.textContent = `#rxbar{display:flex;gap:6px;align-items:center}#rxbar button{padding:2px 6px;font-size:20px;background:transparent;border:0;box-shadow:none;min-width:0}
-  .rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.rx button{padding:1px 7px;font-size:13px;border-radius:12px;min-height:0;background:#0000001a;color:inherit;border:1px solid transparent;box-shadow:none}
-  .rx button.mine{border-color:var(--accent,#c36)}`;
+  css.textContent = `img.emo{width:28px;height:28px;display:block;pointer-events:none;transform-origin:50% 60%;-webkit-user-drag:none}
+  .rx{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+  .rx button{display:flex;align-items:center;gap:1px;padding:1px 4px;min-height:0;border-radius:14px;background:var(--card-bg,#fff);color:var(--ink,#222);border:1px solid #0002;box-shadow:0 2px 6px #0003;font-size:12px;font-weight:700}
+  .rx button.mine{border-color:var(--accent,#c36)}
+  .rx img.emo{width:22px;height:22px}
+  img.emo.heart{animation:ex-heart 1.1s ease-in-out infinite}
+  img.emo.fire{animation:ex-fire .9s ease-in-out infinite;transform-origin:50% 90%}
+  img.emo.laugh{animation:ex-laugh .8s ease-in-out infinite}
+  img.emo.sad{animation:ex-sad 1.8s ease-in-out infinite}
+  img.emo.wow{animation:ex-wow 1.6s ease-in-out infinite}
+  img.emo.ok{animation:ex-ok 1.4s ease-in-out infinite}
+  @keyframes ex-heart{0%,100%{transform:scale(1)}20%{transform:scale(1.22)}40%{transform:scale(1)}55%{transform:scale(1.14)}}
+  @keyframes ex-fire{0%,100%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.94,1.12) rotate(2deg)}}
+  @keyframes ex-laugh{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-3px) rotate(6deg)}}
+  @keyframes ex-sad{0%,100%{transform:translateY(0)}50%{transform:translateY(2px) scale(.96)}}
+  @keyframes ex-wow{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.2)}90%{transform:scale(.95)}}
+  @keyframes ex-ok{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.06)}}`;
   document.head.append(css);
+  window.__rx = { EMO, pic };
   const open = window.showChat;
   window.showChat = function(){
     open.apply(this, arguments);
-    const list = $("list"), bar = $("bar"); if (!list || !bar) return;
+    const list = $("list"); if (!list) return;
     let rx = [], tok = null, alive = true;
-    const bar2 = el("span"); bar2.id = "rxbar"; bar2.hidden = true;
-    for (const e of EMO){ const b = el("button","",e); b.onclick = () => send(e); bar2.append(b); }
-    bar.insertBefore(bar2, bar.firstChild);
-    const picked = () => [...list.querySelectorAll(".msg.sel")];
-    const sync = () => { const p = picked(); bar2.hidden = !(p.length === 1 && !p[0].querySelector(".gone")); };
-    new MutationObserver(sync).observe(list, {subtree:true, attributes:true, attributeFilter:["class"]});
-    const send = async e => {
-      const p = picked(); if (p.length !== 1) return;
-      const id = Number(p[0].dataset.id);
-      try { await rpc("react", {p_id:id, p_emoji:e}); $("b_x").click(); await refresh(); } catch(x){}
-    };
+    window.__rxSend = async (id, e) => { try { await rpc("react", {p_id:id, p_emoji:e}); await refresh(); } catch(x){} };
     const paint = () => {
       list.querySelectorAll(".msg").forEach(box => {
         const id = Number(box.dataset.id); if (!id) return;
@@ -29,12 +36,13 @@
         for (const r of rx) if (r.m === id){ cnt.set(r.e, (cnt.get(r.e)||0)+1); if (r.u === session.uid) mine.set(r.e, 1); }
         let box2 = box.querySelector(".rx");
         const key = [...cnt].map(([e,n]) => e+n+(mine.has(e)?"*":"")).join("");
-        if (!cnt.size){ if (box2) box2.remove(); return; }
+        if (!cnt.size){ if (box2) box2.remove(); box.classList.remove("hasrx"); return; }
+        box.classList.add("hasrx");
         if (box2 && box2.dataset.k === key) return;
         if (!box2){ box2 = el("div","rx"); const tm = box.querySelector(".time"); box.insertBefore(box2, tm || null); }
         box2.dataset.k = key; box2.replaceChildren();
         for (const [e,n] of cnt){
-          const b = el("button", mine.has(e) ? "mine" : "", e + (n > 1 ? " " + n : ""));
+          const b = el("button", mine.has(e) ? "mine" : ""); b.append(pic(e)); if (n > 1) b.append(document.createTextNode(String(n)));
           b.onclick = ev => { ev.stopPropagation(); rpc("react", {p_id:id, p_emoji:e}).then(refresh).catch(()=>{}); };
           box2.append(b);
         }

@@ -350,6 +350,7 @@ function showChat(){
   }
   const clear = ()=>{ picked.clear(); selection(); };
   const toggle = id => { picked.has(id) ? picked.delete(id) : picked.add(id); selection(); };
+  window.__chat = { picked, known, toggle, clear, list: () => list, reply: m => { setReply(m); $("text").focus(); }, edit: m => setEdit(m), erase: (everyone) => erase($("b_me"), everyone, true), mem: () => $("b_mem").click() };
   function setReply(m){
     replyTo = m ? m.id : null;
     $("quote").hidden = !m;
@@ -392,8 +393,8 @@ function showChat(){
   $("q_x").onclick = ()=>{ if (editId) setEdit(null); else setReply(null); };
   $("b_edit").onclick = ()=>{ setEdit(known.get([...picked][0])); clear(); };
   $("b_reply").onclick = ()=>{ setReply(known.get([...picked][0])); clear(); $("text").focus(); };
-  const erase = async (btn, everyone) => {
-    if (!(await askBox(t("sure_del")))) return;
+  const erase = async (btn, everyone, sure) => {
+    if (!sure && !(await askBox(t("sure_del")))) return;
     run(btn, async()=>{
       const ids = [...picked];
       const paths = everyone ? ids.map(id=>known.get(id).media_path).filter(Boolean) : [];
