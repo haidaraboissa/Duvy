@@ -71,7 +71,7 @@ html[data-theme] #app.home2 button.tile .round{width:clamp(46px,9.2dvh,72px);hei
 #app.home2 button.tile .round svg,#app.home2 button.tile .round .pokeicon{width:62%;height:62%;font-size:clamp(20px,3.6dvh,28px)}
 .sheet{position:fixed;bottom:8px;inset-inline:10px;z-index:15;display:flex;flex-direction:column;gap:6px;max-height:42%;overflow:auto}
 .sheet:empty,.sheet>div:empty{display:none}
-.pull{position:fixed;left:0;top:34%;width:30px;height:78px;padding:0;border:0;background:none;box-shadow:none;z-index:21;touch-action:none;display:flex;align-items:center;justify-content:flex-start}
+.pull{position:fixed;left:0;top:14%;width:22px;height:72%;padding:0;border:0;background:none;box-shadow:none;z-index:21;touch-action:none}
 .pull svg{width:20px;height:44px;filter:drop-shadow(1px 2px 3px #0005);animation:nudgeR 2.400s ease-in-out infinite}
 .pull.drag svg{animation:none}
 @keyframes nudgeR{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
@@ -87,10 +87,9 @@ function curtainPull(openFn){
   const sheet = el("div","curtain"), tab = el("button","pull");
   sheet.innerHTML = `${COG}<span>${t("settings")}</span>`;
   tab.setAttribute("aria-label", t("settings"));
-  tab.innerHTML = `<svg viewBox="0 0 20 44"><path d="M0 2Q0 0 2 1L19 20q2 2 0 4L2 43Q0 44 0 42z" fill="var(--accent)" stroke="#fff" stroke-opacity=".7" stroke-width="1.500"/></svg>`;
   let down = false, sx = 0, moved = 0, x = 0;
   const vw = ()=>innerWidth;
-  const set = v => { x = Math.min(Math.max(v, 0), vw()); sheet.style.transform = `translateX(${x - vw()}px)`; tab.style.transform = `translateX(${x}px)`; };
+  const set = v => { x = Math.min(Math.max(v, 0), vw()); sheet.style.transform = `translateX(${x - vw()}px)`;  };
   const settle = open => {
     sheet.style.transition = tab.style.transition = "transform .28s ease-out"; set(open ? vw() : 0);
     if (open) setTimeout(openFn || showSettings, 300);
@@ -98,7 +97,7 @@ function curtainPull(openFn){
   };
   tab.addEventListener("pointerdown", e => { down = true; sx = e.clientX; moved = 0; tab.setPointerCapture(e.pointerId); tab.classList.add("drag"); sheet.style.transition = tab.style.transition = ""; });
   tab.addEventListener("pointermove", e => { if (!down) return; moved = Math.max(moved, Math.abs(e.clientX - sx)); set(e.clientX - sx + 0); });
-  const end = ()=>{ if (!down) return; down = false; tab.classList.remove("drag"); settle(moved < 8 || x > vw() * .33); };
+  const end = ()=>{ if (!down) return; down = false; tab.classList.remove("drag"); settle(x > vw() * .33); };
   tab.addEventListener("pointerup", end); tab.addEventListener("pointercancel", end);
   return [sheet, tab];
 }
