@@ -10,9 +10,11 @@
 <ul>
 <li><b>الحساب:</b> الإيميل (يلي بتسجّل فيه، وبنأكّده برمز بيوصلك على الإيميل) وكلمة السر (بتنخزّن مشفّرة ولا حدا بيقدر يشوفها).</li>
 <li><b>الملف الشخصي:</b> الاسم، الجنس، تاريخ الميلاد (للتحقق من العمر ومعرفة الأعياد)، وإعدادات الشكل والمظهر.</li>
-<li><b>المحتوى يلي بتنشئه:</b> الرسائل، الصور، الفيديوهات، التسجيلات الصوتية، الرسومات، الهدايا، الرسائل المستقبلية، ومحتوى الألعاب والحديقة والحيوان الأليف.</li>
+<li><b>بيانات صحية اختيارية:</b> إذا فعّلت تتبّع الدورة الشهرية بتنخزّن التواريخ يلي بتدخلها، وبتظهر لشريكك بس إذا اخترت ذلك. هي البيانات ما بتنرسل أبداً للمساعد الذكي.</li>
+<li><b>المحتوى يلي بتنشئه:</b> أجوبة سؤال اليوم، ملاحظات برطمان الحب، المزاج، الرسائل، الصور، الفيديوهات، التسجيلات الصوتية، الرسومات، الهدايا، الرسائل المستقبلية، ومحتوى الألعاب والحديقة والحيوان الأليف.</li>
 <li><b>الموقع:</b> فقط إذا اخترت أنت إرسال موقعك لشريكك/صديقك. ما منتتبع موقعك بالخلفية.</li>
 <li><b>الإشعارات:</b> رمز الجهاز (Push token) لإرسال إشعارات الرسائل.</li>
+<li><b>الاشتراك:</b> عند شراء Duvy+ بيوصلنا من Google Play رمز الشراء ونوع الخطة وتاريخ الانتهاء فقط، وما بنشوف بيانات بطاقتك.</li>
 <li><b>الإشراف:</b> إذا بلّغ مستخدم عن رسالة، منحفظ نسخة من نص الرسالة المبلّغ عنها فقط، مع التحذيرات أو الحظر إن وُجدت.</li>
 </ul>
 <p>ما منبيع بياناتك، وما منعرض إعلانات، وما منستعمل بياناتك للتسويق أو التتبع.</p>
@@ -36,8 +38,12 @@
 <li><b>Google Firebase (FCM):</b> إرسال الإشعارات.</li>
 <li><b>Resend:</b> إرسال إيميل تنبيه للمشرف عند وصول بلاغ (بيحتوي نص الرسالة المبلّغ عنها).</li>
 <li><b>YouTube:</b> تشغيل الفيديوهات/الأغاني لما تختار مشاهدتها مع شريكك.</li>
-<li><b>Google Play:</b> لعمليات الشراء عند توفرها.</li>
+<li><b>Google Play:</b> لعمليات الشراء والاشتراكات (Duvy+).</li>
+<li><b>Cloudflare (Workers AI):</b> تشغيل مساعد Duvy الذكي، شوف البند 4.1.</li>
 </ul>
+
+<h2>4.1 المساعد العاطفي الذكي (اختياري)</h2>
+<p>لما بتسأل المساعد، بنرسل سؤالك مع ملخص نشاط الزوج/المجموعة (الأسماء، عدد الأيام سوا، آخر الألعاب والأغاني والهدايا والمناسبات، وإحصاءات استخدام عامة بدون محتواها) لخدمة Cloudflare Workers AI لتوليد الجواب. <b>آخر 30 رسالة نصية بتنرسل فقط إذا وافق الطرفين</b> على خيار «خلّي المساعد يقرأ رسائلنا الأخيرة»، وبتقدر تسحب موافقتك بأي وقت من شاشة المساعد. ما بنرسل أبداً بيانات الدورة الشهرية أو الصحة أو أجوبة سؤال اليوم أو الصور أو التسجيلات. ما بنحتفظ بنص أسئلتك أو أجوبة المساعد بقاعدة بياناتنا، وبنخزّن بس عدّاد الطلبات اليومي. أجوبة المساعد توجيهية عامة وليست نصيحة طبية أو نفسية أو قانونية.</p>
 
 <h2>5. مدة الاحتفاظ والحذف</h2>
 <p>منحتفظ ببياناتك طالما حسابك موجود. فيك تحذف حسابك وكل بياناتك نهائياً بأي وقت: <b>الإعدادات ← 🗑️ حذف حسابي</b>. الحذف فوري ونهائي، وبيمسح الحساب والملف الشخصي والرسائل والوسائط والهدايا، وبتختفي الدردشة عند الطرف الثاني. نسخ احتياطية تقنية ممكن تبقى مدة قصيرة (حتى 30 يوماً) ثم تنمسح.</p>
@@ -65,9 +71,11 @@
 <ul>
 <li>Account: email address (confirmed with a code we send to it) and a hashed password.</li>
 <li>Profile: name, gender, date of birth, appearance settings.</li>
-<li>Content you create: messages, photos, videos, voice recordings, drawings, gifts, future letters, game/garden/pet data.</li>
+<li>Optional health data: if you turn on menstrual-cycle tracking, we store the dates you enter; they are shown to your partner only if you choose. This data is never sent to the AI assistant.</li>
+<li>Content you create: daily-question answers, love-jar notes, mood, messages, photos, videos, voice recordings, drawings, gifts, future letters, game/garden/pet data.</li>
 <li>Location: only when you choose to share it with your partner/friend. No background tracking.</li>
 <li>Push notification token to deliver notifications.</li>
+<li>Subscription: when you buy Duvy+, Google Play gives us a purchase token, plan and expiry date only; we never see your card details.</li>
 <li>Moderation: if another user reports a message, we keep a copy of that reported message only, plus any warning/ban.</li>
 </ul>
 <p>We do not sell your data, show ads, or use it for tracking or marketing.</p>
@@ -76,7 +84,9 @@
 <h2>Who can see your messages</h2>
 <p>Only the partner/friend you are linked with. The administrator can see only messages reported by another user.</p>
 <h2>Service providers</h2>
-<p>Supabase (database, authentication, file storage), Google Firebase Cloud Messaging (notifications), Resend (admin e-mail alert about a report), YouTube (playing media you choose), Google Play (purchases, when available).</p>
+<p>Supabase (database, authentication, file storage), Google Firebase Cloud Messaging (notifications), Resend (admin e-mail alert about a report), YouTube (playing media you choose), Cloudflare Workers AI (generates replies for the Duvy assistant, see below), Google Play (purchases, when available).</p>
+<h2>AI emotional assistant (optional)</h2>
+<p>When you ask the assistant, we send your question and a summary of your couple/group activity (names, days together, latest games, songs, gifts and occasions, and general usage statistics without their content) to Cloudflare Workers AI to generate the reply. <b>Your last 30 text messages are sent only if both of you agree</b> to "Let the assistant read our latest messages"; you can withdraw at any time on the assistant screen. We never send menstrual-cycle or health data, daily-question answers, photos or recordings. We do not keep the text of your questions or the replies in our database, only a daily request counter. Replies are general guidance, not medical, psychological or legal advice.</p>
 <h2>Retention and deletion</h2>
 <p>We keep data while your account exists. You can delete your account and all its data at any time in the app: <b>Settings → Delete my account</b>. Deletion is immediate and permanent: it erases the account, profile, messages, media and gifts, and the chat disappears for the other person. Technical backups may remain for up to 30 days. If you can no longer access the app, request deletion here: <a href="delete-account.html">Delete account request</a>.</p>
 <h2>Your rights</h2>
