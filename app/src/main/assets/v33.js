@@ -94,7 +94,9 @@ function bgControls(){
   };
   range.oninput = ()=>{ try { localStorage.setItem("bgop", String(range.value / 100)); } catch(e){} applyBg(); };
   clear.onclick = ()=>{ try { localStorage.removeItem("bgimg"); localStorage.setItem("bgoff","1"); } catch(e){} applyBg(); };
-  row.append(pick, clear);
+  const def = el("button","alt",t("bg_def"));
+  def.onclick = ()=>{ try { localStorage.removeItem("bgimg"); localStorage.removeItem("bgoff"); } catch(e){} applyBg(); };
+  row.append(pick, def, clear);
   return [title, row, lab, range, file];
 }
 { const base = styleCard; styleCard = function(){ const c = base(); c.append(...bgControls()); return c; }; }
@@ -107,7 +109,6 @@ setInterval(()=>{
   for (const id of ["attach", "mic"]){ const b = document.getElementById(id); if (b && b.hidden !== typing) b.hidden = typing; }
   x.style.height = "auto"; x.style.height = Math.min(120, Math.max(46, x.scrollHeight)) + "px";
 }, 150);
-document.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && e.target && e.target.id === "text" && e.target.tagName === "TEXTAREA") e.preventDefault(); }, true);
 
 // ---------- أصوات خفيفة: إرسال واستقبال داخل الدردشة ----------
 let _ac = null;

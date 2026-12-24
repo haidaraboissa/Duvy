@@ -9,8 +9,8 @@ android {
         applicationId "com.duvy.app"
         minSdk 24
         targetSdk 36
-        versionCode 87
-        versionName "0.74"
+        versionCode 88
+        versionName "0.75"
     }
     // debug: test key only (never for publishing). release: upload key from CI secrets
     signingConfigs {

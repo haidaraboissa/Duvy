@@ -250,6 +250,9 @@ public class MainActivity extends Activity {
                 DuvyService.start(this);
                 return "ok";
             }
+            case "exit":
+                runOnUiThread(this::finish);
+                return "ok";
             case "stop":
                 prefs().edit().clear().apply();
                 stopService(new Intent(this, DuvyService.class));

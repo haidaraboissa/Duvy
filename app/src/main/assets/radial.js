@@ -41,10 +41,8 @@
       const mine = m.sender === session.uid, text = m.kind === "text" && !MAP.test(m.body) && !HEARD.test(m.body);
       const a = [];
       a.push({k:"mem", ic:"💾", lb:t("mem_add"), ask:true});
-      if (mine && text) a.push({k:"edit", ic:"✏️", lb:t("edit")});
       a.push({k:"me", ic:"🙈", lb:t("del_me"), ask:true});
       if (mine) a.push({k:"all", ic:"🗑️", lb:t("del_all"), ask:true});
-      a.push({k:"more", ic:"☑️", lb:"☑️ +"});
       return a;
     };
     function openMenu(box, x, y){
@@ -148,12 +146,33 @@
       const tc = e.changedTouches[0], now = Date.now();
       if (b === lastBox && now - lastTap < 320 && Math.hypot(tc.clientX - lx, tc.clientY - ly) < 40){
         const m = C.known.get(Number(b.dataset.id)); lastTap = 0; lastBox = null;
-        if (m && !m.deleted) C.reply(m);
+        if (m && !m.deleted) dbl(m);
       } else { lastTap = now; lastBox = b; lx = tc.clientX; ly = tc.clientY; }
     }, {passive:true});
     list.addEventListener("dblclick", e => {
       const b = boxOfEvt(e.target); if (!b || C.picked.size) return;
-      const m = C.known.get(Number(b.dataset.id)); if (m && !m.deleted) C.reply(m);
+      const m = C.known.get(Number(b.dataset.id)); if (m && !m.deleted) dbl(m);
     });
+    function dbl(m){ if (m.sender === session.uid && m.kind === "text" && !MAP.test(m.body) && !HEARD.test(m.body)) C.edit(m); }
+    // ---- swipe right = reply ----
+    let wx = 0, wy = 0, wb = null, wmode = 0;
+    list.addEventListener("touchstart", e => { if (e.touches.length !== 1 || C.picked.size) { wb = null; return; } wb = boxOfEvt(e.target); wx = e.touches[0].clientX; wy = e.touches[0].clientY; wmode = 0; }, {passive:true});
+    list.addEventListener("touchmove", e => {
+      if (!wb || menu) return;
+      const dx = e.touches[0].clientX - wx, dy = e.touches[0].clientY - wy;
+      if (!wmode && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.6 && dx > 0) wmode = 1;
+      if (wmode === 1){ cancel(); wb.style.transition = "none"; wb.style.transform = "translateX(" + Math.min(dx, 90) * .8 + "px)"; }
+    }, {passive:true});
+    const wend = e => {
+      if (!wb) return; const b = wb; wb = null;
+      if (wmode === 1){
+        const dx = (e.changedTouches ? e.changedTouches[0].clientX : wx) - wx;
+        b.style.transition = "transform .2s"; b.style.transform = "";
+        setTimeout(() => { b.style.transition = ""; }, 250);
+        if (dx > 70){ const m = C.known.get(Number(b.dataset.id)); if (m && !m.deleted){ if (navigator.vibrate) try { navigator.vibrate(12); } catch(x){} C.reply(m); } }
+      }
+      wmode = 0;
+    };
+    list.addEventListener("touchend", wend, {passive:true}); list.addEventListener("touchcancel", wend, {passive:true});
   };
 })();

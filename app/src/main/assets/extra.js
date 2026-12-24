@@ -321,16 +321,12 @@ function showMusic(from){
   back = leave;
   const countries = ["SY","LB","JO","EG","SA","AE","IQ","MA","DZ","TR","FR","DE","ES","BR","PT","US","GB","CN"];
   screen(t("music"), `<div class="page"><div id="note"></div>
-    <button id="y_find">${t("find_song")}</button>
     <div class="card"><b>📻 ${t("radio")}</b>
       <select id="r_c"><option value="">${t("all_c")}</option></select>
       <input id="r_name" placeholder="${t("station")}"><button id="r_go">${t("search")}</button><div id="items"></div></div></div>`, backButton());
   $("back").onclick = leave;
   let names = null; try { names = new Intl.DisplayNames([lang], {type:"region"}); } catch(e){}
   countries.forEach(c => { const o = el("option","",names ? names.of(c) : c); o.value = c; $("r_c").append(o); });
-  $("y_find").onclick = ()=>{
-    if (native({cmd:"song", send:t("song_send"), hint:t("song_hint")}) !== "ok") $("note").textContent = t("song_phone");
-  };
   $("r_go").onclick = e => run(e.target, async()=>{
     const items = $("items"), list = await stations($("r_c").value, $("r_name").value.trim());
     items.replaceChildren(...list.map(s => {

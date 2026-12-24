@@ -91,8 +91,15 @@
     const leftLine = n => { if (n <= 0) return t("ai_none"); return (plus ? t("ai_left") : t("ai_left_free")).replace("{n}", n).replace("{l}", lim).replace("{p}", 4); };
     const upd = s => { if (!s) return; plus = !!s.plus; lim = s.limit; $("ai_left").textContent = leftLine(s.left);
       $("ai_sh").checked = !!s.mine; $("ai_shs").textContent = s.mine && s.partner ? t("ai_share_both") : s.mine ? t("ai_share_wait") : ""; };
-    rpc("ai_state").then(upd).catch(()=>{});
-    $("ai_sh").onchange = async e => { try { await rpc("ai_set_share", {p_on: e.target.checked}); upd(await rpc("ai_state")); } catch(x){ e.target.checked = !e.target.checked; } };
+    const KEY = "duvy_ai_share", cached = () => { try { return localStorage.getItem(KEY) === "1"; } catch (x) { return false; } };
+    const keep = v => { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (x) {} };
+    $("ai_sh").checked = cached(); $("ai_sh").disabled = true;
+    const load = async n => { try { const s = await rpc("ai_state"); keep(!!s.mine); upd(s); $("ai_sh").disabled = false; } catch (x) { if (n < 4) setTimeout(() => load(n + 1), 1500 * (n + 1)); else $("ai_sh").disabled = false; } };
+    load(0);
+    $("ai_sh").onchange = async e => { const want = e.target.checked; e.target.disabled = true;
+      try { await rpc("ai_set_share", {p_on: want}); keep(want); } catch (x) { e.target.checked = !want; e.target.disabled = false; return; }
+      try { upd(await rpc("ai_state")); } catch (x) { $("ai_shs").textContent = want ? t("ai_share_wait") : ""; }
+      e.target.disabled = false; };
     const go = async text => {
       if (busy) return; busy = true; typeInto(rb, t("ai_think"));
       try {

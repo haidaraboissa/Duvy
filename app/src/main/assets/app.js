@@ -561,7 +561,6 @@ function showChat(){
       }
     });
   };
-  $("text").onkeydown = e => { if (e.key==="Enter") $("send").onclick(); };
   $("text").oninput = ()=>{
     if (!$("text").value) { if (typedAt) setTyping(false); }
     else if (Date.now() - typedAt > 3000) setTyping(true);
