@@ -201,15 +201,18 @@ async function checkGames(mine){
 }
 
 // ===== الستايلات: مشتركة بين الشريكين =====
-const STYLES = {clay:{a:"#6C63FF", b:"#FF6584"}, glass:{a:"#A78BFA", b:"#8EC5FC"}, neu:{a:"#4A90E2", b:"#50E3C2"}, vibrant:{a:"#FF4757", b:"#2ED573"}};
+const STYLES = {vibrant:{a:"#FF4757", b:"#2ED573"}, classic:{}, cute:{}, romantic:{}, fantasy:{}};
 const TONES = {pink:["#ffa0c8","#e8559a"], blue:["#7db6f7","#2f80ed"], classic:["#8f88ff","#ff6584"], night:["#8f7cf0","#3a2a8e"], sunset:["#ffb36b","#ff5a4e"], mint:["#9be8c4","#1fb87a"]};
 Object.assign(T.ar, {tn_night:"ليل", tn_sunset:"غروب", tn_mint:"نعناع"}); Object.assign(T.en, {tn_night:"Night", tn_sunset:"Sunset", tn_mint:"Mint"});
 // المظهر خاص بكل شخص: ستايل + درجة لون. الافتراضي للبنت وردي وللشب أزرق
 function look(){
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("look")) || {}; } catch(e){}
-  if (me) return {style: STYLES[me.style] ? me.style : "clay", tone: TONES[me.tone] ? me.tone : me.gender==="female" ? "pink" : "blue"};
-  return {style: STYLES[saved.style] ? saved.style : "clay", tone: TONES[saved.tone] ? saved.tone : "classic"};
+  let st = STYLES[me ? me.style : saved.style] ? (me ? me.style : saved.style) : "vibrant";
+  if (window.__prev && Date.now() < window.__prev.until) st = window.__prev.style;
+  else if (st !== "vibrant") { let lock = false; try { lock = plusLocked(); } catch(e){} if (lock) st = "vibrant"; }
+  const tone = me ? (TONES[me.tone] ? me.tone : me.gender==="female" ? "pink" : "blue") : (TONES[saved.tone] ? saved.tone : "classic");
+  return {style: st, tone};
 }
 const styleName = () => look().style;
 function applyLook(){
@@ -217,30 +220,8 @@ function applyLook(){
   const changed = root.dataset.theme!==style || root.dataset.tone!==tone;
   root.dataset.theme = style; root.dataset.tone = tone;
   if (changed && typeof paintTheme==="function") paintTheme();
-  try { localStorage.setItem("look", JSON.stringify({style, tone})); } catch(e){}
-}
-
-function styleCard(){
-  const card = el("div","card"), now = look();
-  const pick = (style, tone) => run(null, async()=>{
-    await rpc("save_look", {p_style:style, p_tone:tone}); me.style = style; me.tone = tone; applyLook(); ping();
-    card.replaceWith(styleCard());
-  });
-  card.append(el("b","",t("style_t")));
-  Object.keys(STYLES).forEach(name => {
-    const b = button(t("st_"+name)+plusMark(name!=="clay"), "swatch"+(now.style===name ? " on" : ""), ()=>pick(name, now.tone));
-    b.style.background = `linear-gradient(90deg,${STYLES[name].a},${STYLES[name].b})`;
-    card.append(b);
-  });
-  card.append(el("b","",t("tone_t")));
-  const tones = el("div","kinds");
-  Object.keys(TONES).forEach(name => {
-    const b = button(t("tn_"+name)+plusMark(["night","sunset","mint"].includes(name)), "swatch"+(now.tone===name ? " on" : ""), ()=>pick(now.style, name));
-    b.style.background = `linear-gradient(90deg,${TONES[name][0]},${TONES[name][1]})`;
-    tones.append(b);
-  });
-  card.append(tones);
-  return card;
+  if (!(window.__prev && Date.now() < window.__prev.until)) try { localStorage.setItem("look", JSON.stringify({style, tone})); } catch(e){}
+  try { applyDark(); } catch(e){}
 }
 
 // ===== تعليق الصورة قبل إرسالها: يعيد النص، أو null إن ألغى =====

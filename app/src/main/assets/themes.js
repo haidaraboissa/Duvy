@@ -2,9 +2,9 @@
 // تطبيق مبكر قبل ظهور أي شيء، حتى لا تظهر خلفية قديمة لحظة الفتح
 try {
   const saved = JSON.parse(localStorage.getItem("look") || "{}");
-  document.documentElement.dataset.theme = saved.style || "clay";
+  document.documentElement.dataset.theme = (["classic","cute","romantic","fantasy"].includes(saved.style) ? saved.style : "vibrant");
   document.documentElement.dataset.tone = saved.tone || "classic";
-} catch(e){ document.documentElement.dataset.theme = "clay"; document.documentElement.dataset.tone = "classic"; }
+} catch(e){ document.documentElement.dataset.theme = "vibrant"; document.documentElement.dataset.tone = "classic"; }
 
 const COMMON_CSS = `
 

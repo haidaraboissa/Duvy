@@ -31,7 +31,7 @@ html[data-dark] .card,html[data-dark] .row,html[data-dark] .said,html[data-dark]
 html[data-dark] input,html[data-dark] select,html[data-dark] textarea{color:#ece8f6}
 html[data-dark] input::placeholder,html[data-dark] textarea::placeholder{color:#8f89aa}
 html[data-dark] .rx button{background:#ffffff22}`;
-const darkWanted = () => { let v = ""; try { v = localStorage.getItem("dark") || ""; } catch(e){} return v === "1" || (v === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); };
+const darkWanted = () => { if (document.documentElement.dataset.theme && document.documentElement.dataset.theme !== "vibrant") return false; let v = ""; try { v = localStorage.getItem("dark") || ""; } catch(e){} return v === "1" || (v === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); };
 function applyDark(){
   const on = darkWanted(), h = document.documentElement;
   on ? h.setAttribute("data-dark","") : h.removeAttribute("data-dark");

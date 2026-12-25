@@ -99,7 +99,6 @@ function bgControls(){
   row.append(pick, def, clear);
   return [title, row, lab, range, file];
 }
-{ const base = styleCard; styleCard = function(){ const c = base(); c.append(...bgControls()); return c; }; }
 applyBg();
 
 // ---------- صندوق الكتابة: يكبر مع النص، ويخفي المرفق والتسجيل أثناء الكتابة ----------
