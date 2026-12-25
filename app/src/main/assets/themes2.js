@@ -86,8 +86,9 @@ html[data-theme=cute] .msg.me{border-end-end-radius:8px}html[data-theme=cute] .m
 html[data-theme=romantic] .msg{position:relative}
 html[data-theme=romantic] body .msg.me{background:linear-gradient(#ffffff40,#ffffff00 55%),var(--mine-bg)}
 html[data-theme=fantasy] .msg{border-radius:3px}
-html[data-theme=fantasy] body .msg.me{background:radial-gradient(circle 8px at calc(100% - 16px) calc(100% - 4px),#c0392b 0 6px,#7d1f14 7px,transparent 8px),repeating-linear-gradient(0deg,#0000 0 21px,#a67c3d22 21px 22px),var(--mine-bg);padding-bottom:16px!important}
-html[data-theme=fantasy] .msg:not(.me){background:linear-gradient(to bottom right,#0000 49%,#8a6a3a55 50%) left top/50% 13px no-repeat,linear-gradient(to bottom left,#0000 49%,#8a6a3a55 50%) right top/50% 13px no-repeat,var(--their-bg);padding-top:16px!important}
+html[data-theme=fantasy] body .msg.me{background:radial-gradient(circle 5px at calc(100% - 12px) calc(100% - 9px),#c0392b 0 4px,#7d1f14 5px,transparent 6px),var(--mine-bg);padding-bottom:14px!important}
+html[data-theme=fantasy] body .msg:not(.me){background:var(--their-bg)}
+html[data-theme=fantasy] .vp{background:#f6ead0;color:#3b2a14}html[data-theme=classic] .vp{background:#f6ead0;color:#3a1a10}
 html[data-theme=fantasy] .msg .time,html[data-theme=classic] .msg:not(.me) .time{opacity:.7}
 @keyframes thFlick{0%,100%{filter:brightness(1) drop-shadow(0 0 3px #ffb34755)}50%{filter:brightness(1.18) drop-shadow(0 0 7px #ffb347aa)}}
 @keyframes thFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}

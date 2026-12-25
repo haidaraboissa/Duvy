@@ -223,3 +223,62 @@
     raf = requestAnimationFrame(ts => { last = ts; step(ts); });
   };
 }
+
+// ===== الإعدادات: صفحة واحدة بأيقونات، والروابط الصغيرة بالأسفل =====
+{
+  const ic = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I = {
+    heart: ic('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+    palette: ic('<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.3 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/>'),
+    globe: ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z"/>'),
+    puzzle: ic('<path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4V4z"/>'),
+    gem: ic('<path d="M6 4h12l4 5-10 11L2 9l4-5z"/><path d="M2 9h20M9 4l3 5 3-5M12 20 9 9m3 11 3-11"/>'),
+    out: ic('<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>'),
+    unlink: ic('<path d="M9 15 6.500 17.500a3.500 3.500 0 0 1-5-5L4 10M15 9l2.500-2.500a3.500 3.500 0 0 1 5 5L20 14M3 3l18 18"/>'),
+    trash: ic('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+    gear: ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M4.900 19.100 7 17M17 7l2.100-2.100"/>'),
+    bot: ic('<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16.500h6"/>'),
+    smile: ic('<circle cx="12" cy="12" r="9"/><path d="M8 14s1.500 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>'),
+    shield: ic('<path d="M12 3 5 6v6c0 4.500 3 7.500 7 9 4-1.500 7-4.500 7-9V6l-7-3z"/>'),
+    bell: ic('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 21h4"/>'),
+    star: ic('<path d="m12 3 2.800 5.700 6.200.9-4.500 4.400 1.100 6.200L12 17.200 6.400 20.200l1.100-6.200L3 9.600l6.200-.9L12 3z"/>'),
+    img: ic('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.500"/><path d="m21 16-5-5-8 8"/>')
+  };
+  const KEYS = [[/ارتباط|relationship|together/i,"heart"],[/مظهر|style|theme/i,"palette"],[/لغة|language/i,"globe"],[/ودجت|widget/i,"puzzle"],[/مساعد|assistant|ذكاء|\bAI\b/i,"bot"],[/مزاج|mood/i,"smile"],[/خلفية|background/i,"img"],[/خصوصية|privacy|صحة|health|دورة|cycle/i,"shield"],[/تنبيه|إشعار|notif/i,"bell"]];
+  const pickIcon = txt => { for (const [re, k] of KEYS) if (re.test(txt)) return k; return "gear"; };
+  const css = document.createElement("style");
+  css.textContent = `
+.page .card.sc>b:first-child,.page .card.sc>h3:first-child{display:flex;align-items:center;gap:10px}
+.sico{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:12px;background:var(--soft-bg,#0001);color:var(--accent)}
+.srow{display:flex!important;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:start;font-weight:700;font-size:15px;margin:0 0 8px!important;padding:11px 14px!important;border-radius:16px!important;background:var(--card-bg)!important;color:var(--ink)!important;border:var(--card-bd,0)!important;box-shadow:none!important;min-height:0}
+.srow.dng .sico{color:#e5484d}.srow.dng{color:#e5484d!important}
+.srow.plus{background:var(--btn-bg)!important;color:var(--btn-fg)!important}.srow.plus .sico{background:#ffffff33;color:inherit}
+.sgh{font-size:12px;font-weight:700;opacity:.65;margin:14px 6px 6px}
+.sfoot{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:18px 0 8px;font-size:12px;color:var(--faded,#888)}
+.sfoot a{color:inherit;text-decoration:underline;cursor:pointer;padding:4px 2px}
+`;
+  document.head.append(css);
+  const unemoji = n => { for (const c of n.childNodes) if (c.nodeType === 3){ c.textContent = c.textContent.replace(/^[^\p{L}\p{N}]+/u, ""); break; } };
+  const tidy = () => {
+    const page = document.querySelector(".page"); if (!page) return;
+    const out = document.getElementById("out"); if (!out) return;
+    page.querySelectorAll(":scope > .card, :scope > div > .card").forEach(c => {
+      if (c.classList.contains("sc")) return;
+      const h = c.querySelector(":scope > b, :scope > h3"); if (!h) return;
+      c.classList.add("sc"); const s = document.createElement("span"); s.className = "sico"; s.innerHTML = I[pickIcon(h.textContent)]; h.prepend(s); unemoji(h);
+    });
+    let gh = page.querySelector(".sgh");
+    if (!gh){ gh = document.createElement("div"); gh.className = "sgh"; gh.textContent = (typeof lang !== "undefined" && lang === "en") ? "Account" : "الحساب"; out.before(gh); }
+    const row = (id, icon, cls, first) => { const btn = document.getElementById(id); if (!btn || btn.classList.contains("srow")) return; btn.className = "srow " + (cls||""); const s = document.createElement("span"); s.className = "sico"; s.innerHTML = I[icon]; btn.prepend(s); unemoji(btn); if (first) gh.after(btn); };
+    row("b_bill", "gem", "plus", true); row("out", "out"); row("unpair", "unlink", "dng"); row("b_del", "trash", "dng");
+    const unp = document.getElementById("unpair"), del = document.getElementById("b_del");
+    if (unp) out.after(unp); if (del && unp) unp.after(del);
+    let foot = page.querySelector(".sfoot"); if (!foot){ foot = document.createElement("div"); foot.className = "sfoot"; }
+    ["b_pp", "b_ct", "b_rate"].forEach(id => { const b = document.getElementById(id); if (!b || b.dataset.f) return; b.dataset.f = "1"; const a = document.createElement("a"); a.textContent = b.textContent.replace(/^[^\p{L}\p{N}]+/u, "").trim(); a.onclick = () => b.click(); b.style.display = "none"; foot.append(a); });
+    page.append(foot);
+  };
+  for (const name of ["showSettings", "showFriendSettings"]){
+    const open = window[name]; if (!open) continue;
+    window[name] = function(){ open.apply(this, arguments); tidy(); setTimeout(tidy, 400); setTimeout(tidy, 1500); };
+  }
+}

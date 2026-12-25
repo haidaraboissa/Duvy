@@ -74,7 +74,7 @@ css3.textContent = `
 button.rps-btn{flex:1;max-width:112px;aspect-ratio:1/1.12;padding:8px 4px 6px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(160deg,#ffffff,#e9edf6);color:var(--ink);box-shadow:0 8px 0 #c7cfe0,0 12px 18px #0003;border:1px solid #fff;transition:transform .12s,box-shadow .12s}
 button.rps-btn:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 #c7cfe0,0 4px 8px #0003}
 button.rps-btn svg{width:76%;height:auto;filter:drop-shadow(0 4px 3px #0004)}
-button.rps-btn small{font-weight:700;font-size:12px}
+button.rps-btn small{font-weight:700;font-size:12px;color:#3a2f55}
 button.rps-btn:disabled{opacity:.5;filter:grayscale(.4)}
 .rps-reveal{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}
 .rps-reveal>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;flex:1}
