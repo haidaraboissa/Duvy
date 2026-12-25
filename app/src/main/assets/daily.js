@@ -37,9 +37,9 @@ async function showDaily(){
     open.apply(this, arguments);
     const note = $("note"); if (!note || $("dq_btn")) return;
     const b = el("button","alt",t("dq_card")); b.id = "dq_btn"; b.onclick = showDaily;
-    const g = $("grid"); (g || note).before(b);
+    const g = $("grid"); g ? g.after(b) : note.before(b);
     rpc("daily_state", {p_day: dqDay()}).then(s => { if (!document.body.contains(b)) return; if (!s.mine) b.textContent = t("dq_card") + " •"; if (s.streak > 0) b.textContent += "  🔥" + s.streak; }).catch(()=>{});
   };
 }
 { const st = document.createElement("style"); st.textContent = "#pop small{display:block;margin:8px 0}#pop textarea{width:100%;box-sizing:border-box;margin-bottom:8px}"; document.head.append(st); }
-{ const st = document.createElement("style"); st.textContent = "#dq_btn{padding:6px 14px;min-height:0;font-size:14px;font-weight:700;border-radius:18px;background:rgba(255,255,255,.42)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.55)!important;box-shadow:0 2px 10px #0002!important;color:var(--accent)!important;text-shadow:0 1px 2px #fff8;margin:0 8px}html[data-dark] #dq_btn{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.2)!important;text-shadow:none}"; document.head.append(st); }
+{ const st = document.createElement("style"); st.textContent = "#dq_btn{display:block;width:calc(100% - 28px);margin:6px 14px 10px;padding:10px 14px;min-height:0;font-size:15px;font-weight:700;border-radius:18px;background:var(--btn-bg)!important;color:var(--btn-fg)!important;border:var(--btn-bd,0)!important;box-shadow:var(--btn-sh)!important}"; document.head.append(st); }

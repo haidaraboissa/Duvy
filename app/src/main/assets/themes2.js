@@ -108,7 +108,7 @@ html[data-theme=fantasy] .grid .round{animation:thFlick 2.8s ease-in-out infinit
 html[data-theme=${th}] #${k} .round>*{display:none!important}\n`;
     css += `html[data-theme=${th}] #jar_mini svg{display:none}html[data-theme=${th}] #jar_mini{background:url(themes/${th}/jar.webp) center/contain no-repeat!important;width:44px!important;height:44px!important}
 html[data-theme=${th}] #aimini{background:url(themes/${th}/ai.webp) center/contain no-repeat!important;border-radius:0!important;box-shadow:none!important;border:0!important;background-color:transparent!important}html[data-theme=${th}] #aimini>*{display:none!important}
-html[data-theme=${th}] #dq_btn{background:var(--btn-bg)!important;color:var(--btn-fg)!important}\n`;
+`;
   }
   return css;
 }

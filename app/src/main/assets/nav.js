@@ -198,3 +198,28 @@
     const d = $("l_day"); if (d && d.closest(".line")) d.closest(".line").classList.add("lt-day");
   };
 })();
+
+// ===== شريط العدادات: حلقة دائمة بلا قفزة =====
+{
+  let raf = 0;
+  const open = window.showHome;
+  window.showHome = function(){
+    open.apply(this, arguments);
+    cancelAnimationFrame(raf);
+    const tr = document.getElementById("trk2"); if (!tr) return;
+    tr.style.animation = "none";
+    let x = null, last = 0;
+    const step = ts => {
+      if (!document.body.contains(tr)) return;
+      const kids = tr.children, half = kids.length >> 1;
+      const period = half && kids[half] ? Math.abs(kids[half].offsetLeft - kids[0].offsetLeft) : 0;
+      if (period > 10){
+        if (x === null || x < -period || x > 0) x = -period;
+        x += (ts - last) * 0.03; if (x >= 0) x -= period;
+        tr.style.transform = `translateX(${x}px)`;
+      }
+      last = ts; raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(ts => { last = ts; step(ts); });
+  };
+}
