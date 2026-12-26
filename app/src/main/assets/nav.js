@@ -1,14 +1,14 @@
 /* nav.js (0.74+): back/exit handling, chat polish (ticks, media viewer, header), settings swipe-back,
    pet approval card, widget note, letter date layout. Loaded last. */
 (() => {
-  Object.assign(T.ar, {
+  Object.assign(T.ar, {acc_t:"الحساب", 
     exit_q:"تطلع من التطبيق؟", tk_save:"حفظ على الجهاز", tk_saved:"انحفظت ✓", tk_fail:"ما انحفظت",
     bg_def:"الافتراضية",
     w_t:"ودجت الشاشة الرئيسية", w_d:"بتقدر تحط ودجت Duvy على شاشة جوالك بدون ما تفوت على إعدادات الموبايل: اضغط مطوّلاً على مكان فاضي بالشاشة الرئيسية، اختار «ودجت»، دوّر على Duvy، واسحبه لمكانه. الودجت ميزة من Duvy+.",
     pp_from:"{n} بدو يختار {k} اسمه «{p}». بتوافق؟", pp_wait:"بانتظار موافقة شريكك على {k} «{p}»", pp_yes:"موافق ✓", pp_no:"لا", pp_cancel:"سحب الطلب",
     sw_hint:"اسحب لليمين للرد"
   });
-  Object.assign(T.en, {
+  Object.assign(T.en, {acc_t:"Account", 
     exit_q:"Exit the app?", tk_save:"Save to device", tk_saved:"Saved ✓", tk_fail:"Could not save",
     bg_def:"Default",
     w_t:"Home-screen widget", w_d:"You can add the Duvy widget to your phone's home screen without opening phone settings: long-press an empty spot on the home screen, choose “Widgets”, find Duvy and drag it into place. The widget is a Duvy+ perk.",
@@ -268,7 +268,7 @@
       c.classList.add("sc"); const s = document.createElement("span"); s.className = "sico"; s.innerHTML = I[pickIcon(h.textContent)]; h.prepend(s); unemoji(h);
     });
     let gh = page.querySelector(".sgh");
-    if (!gh){ gh = document.createElement("div"); gh.className = "sgh"; gh.textContent = (typeof lang !== "undefined" && lang === "en") ? "Account" : "الحساب"; out.before(gh); }
+    if (!gh){ gh = document.createElement("div"); gh.className = "sgh"; gh.textContent = t("acc_t"); out.before(gh); }
     const row = (id, icon, cls, first) => { const btn = document.getElementById(id); if (!btn || btn.classList.contains("srow")) return; btn.className = "srow " + (cls||""); const s = document.createElement("span"); s.className = "sico"; s.innerHTML = I[icon]; btn.prepend(s); unemoji(btn); if (first) gh.after(btn); };
     row("b_bill", "gem", "plus", true); row("out", "out"); row("unpair", "unlink", "dng"); row("b_del", "trash", "dng");
     const unp = document.getElementById("unpair"), del = document.getElementById("b_del");
