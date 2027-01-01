@@ -12,6 +12,7 @@ function showConfirm(email, fresh){
     <button class="faded" id="cf_back">${t("back")}</button></div>`);
   $("cf_back").onclick = ()=>showAuth(false);
   $("cf_code").focus();
+  $("cf_code").addEventListener("paste", () => setTimeout(() => { if (/^\d{6,8}$/.test(latin($("cf_code").value).replace(/\s/g,""))) $("cf_go").click(); }, 80));
   if (!fresh) api("/auth/v1/resend", {json:{type:"signup", email}}).catch(()=>{});
   $("cf_resend").onclick = e => run(e.target, async()=>{
     await api("/auth/v1/resend", {json:{type:"signup", email}});

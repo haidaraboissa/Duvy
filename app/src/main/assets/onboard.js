@@ -1,8 +1,8 @@
 // 0.60: الشروط وحد 18، جولة تعريفية، دعوة الشريك، تواصل وتقييم، تحسينات شاشة الدخول
-Object.assign(T.ar, {id_ph:"البريد الإلكتروني", code_ph:"رمز شريكك", terms_lbl:"أوافق على سياسة الخصوصية وعمري 18 سنة أو أكثر", terms_need:"لازم توافق على الشروط لتكمل", age18:"Duvy للبالغين 18 سنة وما فوق",
+Object.assign(T.ar, {pass2_ph:"أعد كتابة كلمة السر", pass_mismatch:"كلمتا السر غير متطابقتين", id_ph:"البريد الإلكتروني", code_ph:"رمز شريكك", terms_lbl:"أوافق على سياسة الخصوصية وعمري 18 سنة أو أكثر", terms_need:"لازم توافق على الشروط لتكمل", age18:"Duvy للبالغين 18 سنة وما فوق",
   tr_1t:"دردشة لإلنا الاثنين بس", tr_1d:"مساحة خاصة إلك ولشريكك: رسائل وصور وصوت وذكريات.", tr_2t:"اهتموا بأشياء سوا", tr_2d:"ازرعوا حديقة، وربّوا حيوان، والعبوا ألعاب تقرّبكم.", tr_3t:"فاجئوا بعض", tr_3d:"ابعتوا هدايا ورسومات ورسائل بتنفتح بالمستقبل.", tr_4t:"جاهزين للربط؟", tr_4d:"اعمل رمز وابعتو لشريكك، أو اكتب الرمز اللي وصلك منه.", tr_next:"التالي", tr_skip:"تخطّي", tr_go:"يلا نبدأ",
   inv_btn:"ادعُ شريكك", inv_text:"تعال نحكي عبر Duvy 💞 نزّل التطبيق: {url} وادخل رمز الربط: {code}", inv_btn_f:"شارك الدعوة", inv_text_f:"تعال نكون أصدقاء على Duvy 🎉 نزّل التطبيق: {url} وادخل رمز الدعوة: {code}", ct_btn:"تواصل معنا", rate_btn:"قيّم Duvy"});
-Object.assign(T.en, {id_ph:"Email address", code_ph:"Your partner's code", terms_lbl:"I agree to the Privacy Policy and I am 18 or older", terms_need:"Please accept the terms to continue", age18:"Duvy is for adults 18 and over",
+Object.assign(T.en, {pass2_ph:"Repeat the password", pass_mismatch:"The two passwords do not match", id_ph:"Email address", code_ph:"Your partner's code", terms_lbl:"I agree to the Privacy Policy and I am 18 or older", terms_need:"Please accept the terms to continue", age18:"Duvy is for adults 18 and over",
   tr_1t:"A chat just for two", tr_1d:"A private space for you and your partner: messages, photos, voice and memories.", tr_2t:"Care for things together", tr_2d:"Grow a garden, look after a pet and play games that bring you closer.", tr_3t:"Surprise each other", tr_3d:"Send gifts, drawings and letters that open in the future.", tr_4t:"Ready to link?", tr_4d:"Create a code and send it to your partner, or enter the code they sent you.", tr_next:"Next", tr_skip:"Skip", tr_go:"Let's start",
   inv_btn:"Invite your partner", inv_text:"Let's chat on Duvy 💞 Install the app: {url} and enter my link code: {code}", inv_btn_f:"Share invite", inv_text_f:"Join me on Duvy 🎉 Install the app: {url} and enter invite code: {code}", ct_btn:"Contact us", rate_btn:"Rate Duvy"});
 Object.entries({
@@ -35,12 +35,15 @@ addCss("#app.scrim .page{background:rgba(255,255,255,.78);border-radius:22px;mar
     if (!signup) return;
     const go = $("go"); if (!go) return;
     const orig = go.onclick;
+    const p2 = document.createElement("input"); p2.type = "password"; p2.id = "pass2"; p2.dir = "ltr"; p2.placeholder = t("pass2_ph"); p2.autocomplete = "new-password";
+    $("pass").after(p2);
     const row = el("label","terms"), box = document.createElement("input");
     box.type = "checkbox"; box.id = "agree"; row.append(box, el("span","",t("terms_lbl")));
     const pp = el("button","alt",t("pp_btn")); pp.type = "button";
     pp.onclick = () => nat({cmd:"openurl", url:"https://haidaraboissa.github.io/Duvy/privacy.html"});
     go.before(row, pp);
-    go.onclick = e => { if (!box.checked){ const er = $("err"); if (er) er.textContent = t("terms_need"); return; } return orig.call(go, e); };
+    go.onclick = e => { if ($("pass").value !== p2.value){ const er = $("err"); if (er) er.textContent = t("pass_mismatch"); return; }
+      if (!box.checked){ const er = $("err"); if (er) er.textContent = t("terms_need"); return; } return orig.call(go, e); };
   };
 }
 // ---- الملف الشخصي: حد 18
